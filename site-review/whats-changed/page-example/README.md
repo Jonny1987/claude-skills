@@ -1,0 +1,54 @@
+# The What's changed page: what it does, and one way it was built
+
+These files come from a working What's changed page on a React site (TanStack Start, Vite,
+Tailwind, shadcn/ui). They are an example to build from, not files to install. Build the same page
+in whatever this project uses. `change-records.ts` and `simple-markdown.ts` have no dependencies
+and can be used as they are in any TypeScript project.
+
+## What the page has to do
+
+- **Read every folder in `docs/changes/`** at build time: its `summary.md` and its screenshots.
+  No list to keep up to date by hand; adding a folder adds a record.
+- **Show one record at a time, newest first**, with a chooser ("22 Nov 2026 — title") when there
+  is more than one, and each record reachable by its own address (`/changes?record=<folder>`).
+- **Show the record's header**: date, the branch it was made on, title, and the one-line summary.
+  When a record has more than one `## N.` part, list the parts as links at the top.
+- **Show each `###` fix as its own panel** holding its heading, its sentences, and its pictures,
+  so it is plain which pictures belong to which fix.
+- **Show a pair side by side** on a computer and one under the other on a phone. Image lines that
+  follow one another with no blank line between are one group. Each picture carries a **Before**
+  or **After** label and its caption, both taken from the image's description
+  (`![Before: caption](…)`).
+- **Open a picture full size** when it is clicked, with a way to open it on its own.
+- **Draw tables.** A fix that can be measured but not seen (a faster page, say) has a table with
+  "Before" and "After" columns instead of pictures. Show it inside the fix's panel, with those two
+  columns labelled the way the pictures are, and let a wide table scroll sideways inside its
+  frame on a phone rather than stretching the page.
+- **Never insert a record's Markdown as HTML.** Read it into data and draw elements from that
+  (`simple-markdown.ts` does this), so nothing written in a record can run as code on the page.
+  Links work only within the page (`#heading`) or to other websites (`https://…`).
+- **Say so when there are no records yet**, instead of showing an empty page.
+- **Be linked from the main page of the development site**, somewhere the team will see it on
+  every visit: the example uses a thin strip across the top of every page.
+- **Stay out of the live site** when the project has a separate development or staging site: the
+  page, the link, the records and every screenshot are left out of the production build, and the
+  address answers "not found" there. The example does this with a build-time flag and a dynamic
+  import. If the project has only one site, ask its owner where the page should live.
+- Tell search engines not to index it (`noindex`).
+
+## The files
+
+| File                     | What it is                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `change-records.ts`      | Reads a `summary.md` (header and body) into a record; sorts records; formats dates. |
+| `simple-markdown.ts`     | Reads the small part of Markdown that records use into plain data.                  |
+| `doc-markdown.tsx`       | Draws that data: panels for fixes, side-by-side pairs with labels, full-size view.  |
+| `dev-site-content.ts`    | Finds every record and screenshot at build time (Vite's `import.meta.glob`).        |
+| `changes.route.tsx`      | The page itself: the chooser, the header, the list of parts, the record.            |
+| `dev-site-banner.tsx`    | The strip across the top of the development site that links to the page.            |
+| `vite-config-snippet.ts` | The build-time flag that keeps all of this out of production.                       |
+
+In another framework the same pieces exist under other names: Next.js reads the folder with `fs`
+in a server component and serves the screenshots from a route or copies them into `public/` at
+build time; Astro and SvelteKit have their own `import.meta.glob`; a static site can generate one
+HTML page from the folder with a small script.

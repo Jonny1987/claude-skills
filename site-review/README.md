@@ -1,0 +1,97 @@
+# site-review: a Claude Code skill
+
+Ask Claude Code to review your site and make the changes itself, and it runs the review in
+rounds. Each round a fresh AI agent tests the site in one particular way, usually as a particular
+person with their own role and aim, and reports what it found, a second agent fixes it, and the next round's tester checks that fix before looking
+further.
+
+It works in any project. Before starting it asks three things:
+
+1. **What kinds of improvement?** Choose any of:
+
+   | Kind                 | What it covers                                                 | How it's tested                              |
+   | -------------------- | -------------------------------------------------------------- | -------------------------------------------- |
+   | Ease of use          | Getting things done, confusing steps                           | An agent playing a real user with a task     |
+   | Wording and content  | Unclear labels, error messages, empty screens, typos           | An agent reading as a first-time visitor     |
+   | Look and consistency | Spacing, type, colours, layout at different screen sizes       | An agent comparing screens side by side      |
+   | Accessibility        | Keyboard-only use, screen readers, contrast, zoom              | Keyboard and screen-reader passes, a checker |
+   | Things that break    | Odd input, double taps, Back, slow connections, other browsers | An agent trying to break it                  |
+   | Speed                | How fast pages load, heavy pictures and code                   | Measured, several loads each                 |
+   | Search and sharing   | What search engines read, how links look when shared           | Read the way search engines read it          |
+   | Security and privacy | Who can see or do what, sign-in, exposed keys                  | A code review and probing a local copy       |
+
+   **Security is handled differently:** Claude reports what it finds and asks you which to fix.
+   It changes nothing about sign-in or permissions without your say-so.
+
+2. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
+   then the fixes.
+
+3. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
+   language with before-and-after evidence, on a page linked from your site's main page. The first
+   time, Claude adds that page to your repo, along with a `docs/changes/` folder and a rule that
+   later changes get recorded too. If no, you get the evidence in the chat and nothing is added
+   to your repo except the fixes.
+
+## How it works
+
+- **On a branch of its own.** The work goes on a branch called `site-review/` and the date,
+  started from whichever branch you have selected, so nothing lands on your own branch until you
+  merge it. On your computer it makes that branch. In a cloud session, which has already made a
+  branch for itself from the one you picked, it asks to rename that branch instead, since
+  renaming changes where the work is pushed. To never be asked, add a line to your project's
+  `CLAUDE.md`: "A site review may rename the session's branch to site-review/DATE." It follows
+  the session's usual rules about pushing, and otherwise doesn't push or open a pull request
+  unless you ask.
+- **Claude organises; other agents do the work.** The Claude you talk to asks the questions,
+  plans the rounds, decides what gets fixed and reports to you. The testing and the fixing each
+  happen in a separate agent that starts fresh, writes its detail to a notes folder outside your
+  repo, and hands back a few lines. That keeps a long review from running out of room in the
+  conversation, and keeps each tester from knowing what was changed before it.
+
+## Before-and-after evidence
+
+Every fix comes with proof that differs only in that fix:
+
+- **Something you can see** gets a pair of screenshots, taken by doing the same thing on the old
+  site and the new one.
+- **Something you can only measure** (a faster page, a button a screen reader now reads, a title
+  search engines now see) gets a small table with a Before and an After column, measured the same
+  way on both. Loading times are the middle of several loads, and a difference no bigger than
+  the variation between loads isn't reported.
+
+## Installing
+
+The whole `site-review` folder is the skill. Put it where Claude Code looks for skills:
+
+- **For all your projects, on your computer:** in your personal skills folder, so that this file
+  is at `~/.claude/skills/site-review/README.md`.
+- **For one project, shared with everyone who works on it:** in that repo, at
+  `.claude/skills/site-review/`, and commit it.
+- **For cloud sessions (claude.ai/code):** those don't see your computer's personal folder. Either
+  use the per-project option above, or upload the zip as a custom skill in your claude.ai
+  settings, which makes it available to your cloud sessions.
+
+## Using it
+
+Just ask, in a Claude Code session on your project:
+
+    Review the site and fix what you find.
+
+or be specific, and it skips the questions you've already answered:
+
+    Speed up the site and make it accessible, over 5 rounds, and put the results on What's changed.
+
+## What's inside
+
+|                                   |                                                                                                                                                                                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md`                        | The process Claude follows as organiser.                                                                                                                                                 |
+| `references/briefs.md`            | The written instructions it gives each agent: set-up, tester, fixer, reviewer, finisher.                                                                                                 |
+| `references/review-types.md`      | For each kind of improvement: who the tester is, how they test, and what counts as evidence.                                                                                             |
+| `references/add-whats-changed.md` | How Claude adds the What's changed page to a repo, the first time you say yes.                                                                                                           |
+| `whats-changed/change-record/`    | The record format and the scripts: matched before-and-after screenshots, measurements (speed, accessibility, search and sharing), and a checker. Copied into your repo when you say yes. |
+| `whats-changed/page-example/`     | A working What's changed page from another project, for Claude to rebuild in your site's own style.                                                                                      |
+
+You need your site in a git repository, and a site Claude can run a copy of: it works on two
+copies running side by side, the old code and the new, on made-up test data. Nothing touches your
+live site.

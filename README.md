@@ -1,0 +1,27 @@
+# Claude skills
+
+Skills for [Claude Code](https://claude.com/claude-code). Each folder is one skill.
+
+| Skill                         | What it does                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`site-review`](site-review/) | Reviews a website or web app and improves it over several rounds. Each round a fresh agent tests the site in one particular way, another agent fixes what it found, and every fix comes with before-and-after evidence. Optionally records the results on a "What's changed" page in your repo. |
+
+## Installing a skill
+
+Copy the skill's folder to where Claude Code looks for skills:
+
+- **For all your projects, on your computer:** your personal skills folder, for example
+  `~/.claude/skills/site-review/`.
+- **For one project, shared with everyone who works on it:** that repo's
+  `.claude/skills/site-review/`, committed.
+- **For cloud sessions (claude.ai/code):** those don't see your computer's personal folder. Use
+  the per-project option, or zip the folder and upload it as a custom skill in your claude.ai
+  settings.
+
+Then ask Claude Code for what the skill does, for example "review the site and fix what you find".
+Each skill's own `README.md` says more.
+
+## Changes
+
+[`CHANGELOG.md`](CHANGELOG.md) describes every change made to these skills, newest first. From
+the first commit on, each change is also its own commit.
