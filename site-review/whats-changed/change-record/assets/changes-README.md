@@ -92,6 +92,31 @@ The image description starts with "Before:" or "After:" and is shown as the capt
 only within the page (`#heading`) or to other websites (`https://…`). Write for someone who runs
 the site, not for a developer: name what people see on screen, not files or functions.
 
+## What was found but not changed
+
+When a part of the work comes from testing or a review, whatever was found and not changed is
+listed at the end of that part, after its fixes, so that nothing raised goes missing:
+
+```markdown
+### Found but not changed
+
+- **The green of the buttons felt too bright to the tester.** A matter of taste: it is the
+  site's own colour and is used the same way everywhere.
+- **No way to pay for an order on the site.** Adding payment would change what the site is for,
+  which is for its owner to decide.
+```
+
+- The heading is exactly `### Found but not changed`, and it is the last block of its part.
+- One line for each finding: what was found, in bold, in a few plain words; then why it wasn't
+  changed, in a sentence the site's owner would accept.
+- No screenshots and no table: nothing changed, so there is nothing to compare.
+- Leave the heading out when everything found in that part was fixed.
+- **A security weakness that is still open is never described here**, because an account of it
+  would tell people how to misuse it. The list for that part has one line saying only how many
+  there are: "**Two further findings were reported to the site's owner directly.** They aren't
+  described here, because an account of a weakness that is still open would tell people how to
+  misuse it."
+
 ## A before-and-after table
 
 For a fix that can be measured but not seen:

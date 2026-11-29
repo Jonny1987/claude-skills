@@ -164,8 +164,11 @@ exists), adjusting the wording to the project:
   files changed without a record or a fix has no evidence.
 - Records are written for the people who run the site, not for developers: name what is on
   screen, not files or functions.
-- Security findings are reported to the owner first, and nothing about sign-in or permissions is
-  changed without their say-so.
+- What a tester or reviewer found and that was not changed is listed in the record too, with the
+  reason, under "Found but not changed" in the part it belongs to.
+- A change to sign-in, or to who may see or do what, gets a separate security review before it is
+  merged. A security weakness that is still open is reported to the owner directly and never
+  described in the repo: not in a record, a commit message or a comment.
 - Test against a local copy or the development site with made-up people, never production.
 ```
 

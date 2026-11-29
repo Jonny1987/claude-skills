@@ -96,6 +96,31 @@ saying what it means for running the site. A set of changes that is all behind t
 gets a record with just that part. Don't use this part to skip a pair or a measurement that is
 merely awkward to take; the check counts them against the files you changed and will say so.
 
+## What was found but not changed
+
+When the work comes from testing or a review, not everything that was found gets changed: some
+of it is a matter of taste, some would change what the site is for, some couldn't be made to
+happen again. None of it is dropped silently. End the part it belongs to with a block headed
+exactly `### Found but not changed`, after that part's fixes:
+
+```markdown
+### Found but not changed
+
+- **The green of the buttons felt too bright to the tester.** A matter of taste: it is the
+  site's own colour and is used the same way everywhere.
+```
+
+One line for each finding: what was found, in bold, in a few plain words, then why it wasn't
+changed, in a sentence the site's owner would accept. It has no screenshots and no table, and it
+isn't counted as a fix. Leave the heading out when everything found in that part was fixed.
+
+**A security weakness that is still open is never described in the record**, in a commit
+message or anywhere else in the repo, because an account of it tells people how to misuse it.
+It is reported to the site's owner directly. The list for that part then has a single line
+saying only how many there are: "**Two further findings were reported to the site's owner
+directly.** They aren't described here, because an account of a weakness that is still open
+would tell people how to misuse it."
+
 ## Taking a pair
 
 `scripts/shoot-pair.mjs` runs one set of steps against both sites in two fresh browser windows of
@@ -223,6 +248,8 @@ The rules that make a pair honest hold for a table too:
 - A before-and-after table goes where the pair would: under the fix's sentences. Its first column
   says what was measured in words a visitor would understand ("Main content appears", not "LCP"),
   then a `Before` and an `After` column. Under it, one sentence on how it was measured.
+- What was found and not changed goes last in its part, under `### Found but not changed`, one
+  line each with its reason (see above).
 - Open the record with a short paragraph on how the work was done, one on the screenshots (they
   come from a test copy with made-up people), and one on database updates if there are any.
 - Finish the header last, in a small closing commit of its own: `commits` is the short hash of the
@@ -240,7 +267,8 @@ Run it before each commit and before you finish. With no arguments it looks at t
 fails if files changed and no record did, and it checks the record line by line (every `###` fix
 has a pair or a before-and-after table, the two pictures are the same size and not the same
 picture, a table's two columns aren't the same, names and captions are right, nothing in
-`screenshots/` is unused). It also warns when files changed after the record was
+`screenshots/` is unused, a "Found but not changed" list comes last in its part and gives a
+reason for each finding). It also warns when files changed after the record was
 last touched, which is how later fixes go unrecorded. `--all` checks every record.
 
 What "this branch" is compared with: the commit marked with `--mark-start` when the branch was

@@ -24,6 +24,9 @@ and can be used as they are in any TypeScript project.
   "Before" and "After" columns instead of pictures. Show it inside the fix's panel, with those two
   columns labelled the way the pictures are, and let a wide table scroll sideways inside its
   frame on a phone rather than stretching the page.
+- **Show lists inside a panel.** A part can end with a `### Found but not changed` block: a
+  bulleted list of what a tester found that wasn't changed, each with its reason, and no
+  pictures. It is drawn as a panel like any fix; the example needs nothing extra for it.
 - **Never insert a record's Markdown as HTML.** Read it into data and draw elements from that
   (`simple-markdown.ts` does this), so nothing written in a record can run as code on the page.
   Links work only within the page (`#heading`) or to other websites (`https://…`).

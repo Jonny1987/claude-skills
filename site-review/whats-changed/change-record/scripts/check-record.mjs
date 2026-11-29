@@ -66,7 +66,12 @@ const TEMPLATE_HEADER = {
   summary: "One or two sentences for the list of all change records.",
 };
 const TEMPLATE_WORDING =
-  /DAY MONTH YEAR|NAME, WHO THEY ARE|the-branch-it-was-made-on|A few words (saying what changed|for this part of the work)|^### The next fix$|^### A fix that can be measured|What was measured, on which page|Say how it was measured, in a sentence/;
+  /DAY MONTH YEAR|NAME, WHO THEY ARE|the-branch-it-was-made-on|A few words (saying what changed|for this part of the work)|^### The next fix$|^### A fix that can be measured|What was measured, on which page|Say how it was measured, in a sentence|What the tester found, in a few plain words/;
+
+// The heading of the list of what a tester or reviewer found and that was not changed. It closes
+// a part. It is not a fix: it has a line and a reason for each finding, and no evidence.
+const NOT_CHANGED = /^found but not changed$/i;
+const letters = (text) => text.replace(/[^\p{L}\p{N}]/gu, "").length;
 
 // Output cut short by the reader (piped into `head`, say) must not stop the work half-way.
 process.stdout.on("error", () => {});
@@ -155,9 +160,23 @@ function readSummary(source) {
       parts.push(part);
       fix = null;
     } else if (h3) {
-      fix = { title: h3[1].trim(), line: at, text: "", images: [], tables: [], part };
+      fix = {
+        title: h3[1].trim(),
+        line: at,
+        text: "",
+        images: [],
+        tables: [],
+        part,
+        notChanged: NOT_CHANGED.test(h3[1].trim()),
+        items: [],
+      };
       if (part) part.fixes.push(fix);
       else parts.push((part = { title: "", number: null, line: at, fixes: [fix] }));
+    } else if (line.trim() && fix?.notChanged) {
+      // One finding to a list line; a line that isn't the start of one carries the last one on.
+      const item = line.match(/^\s*[-*+]\s+(.*)$/);
+      if (item) fix.items.push({ line: at, text: item[1].trim() });
+      else if (fix.items.length > 0) fix.items[fix.items.length - 1].text += ` ${line.trim()}`;
     } else if (line.trim() && fix && fix.images.length === 0) {
       fix.text += ` ${line.trim()}`;
     } else if (line.trim() && fix) {
@@ -219,7 +238,7 @@ function checkRecord(folder) {
   const summaryPath = path.join(folder, "summary.md");
   if (!existsSync(summaryPath)) {
     problems.push("There is no summary.md in this folder.");
-    return { slug, problems, warnings, fixes: 0, pairs: 0, tables: 0 };
+    return { slug, problems, warnings, fixes: 0, pairs: 0, tables: 0, notChanged: 0 };
   }
   const { header, parts, strayImages, templateLines } = readSummary(
     readFileSync(summaryPath, "utf8"),
@@ -259,6 +278,7 @@ function checkRecord(folder) {
   let fixes = 0;
   let pairs = 0;
   let tables = 0;
+  let notChanged = 0;
   for (const part of parts) {
     if (part.fixes.length > 0 && part.number === null)
       strictly(
@@ -266,8 +286,37 @@ function checkRecord(folder) {
           `number ("## 3. …"); the screenshot names start with it.`,
       );
     for (const fix of part.fixes) {
-      fixes++;
       const where = `Line ${fix.line}, "${fix.title}"`;
+      if (fix.notChanged) {
+        // The list of what was found and not changed: a line and a reason each, no evidence.
+        notChanged += fix.items.length;
+        for (const image of fix.images) used.add(image.src);
+        if (fix.images.length > 0 || fix.tables.length > 0)
+          strictly(
+            `${where}: this list is for what was not changed, so it has no screenshots and no ` +
+              `table. A fix's evidence goes under the fix's own "###" heading.`,
+          );
+        if (fix !== part.fixes[part.fixes.length - 1])
+          strictly(
+            `${where}: put this list last in its part, after the part's fixes, and keep it to ` +
+              `one list a part.`,
+          );
+        if (fix.items.length === 0)
+          strictly(
+            `${where}: list each finding on a line of its own: "- **What was found.** Why it ` +
+              `wasn't changed." If everything found was fixed, take the heading out.`,
+          );
+        for (const item of fix.items) {
+          const said = item.text.match(/^\*\*(.+?)\*\*(.*)$/);
+          if (!said || letters(said[1]) < 8 || letters(said[2]) < 8)
+            strictly(
+              `Line ${item.line}: say what was found, in bold, then why it wasn't changed: ` +
+                `"- **What was found.** Why it wasn't changed."`,
+            );
+        }
+        continue;
+      }
+      fixes++;
       if (fix.text.replace(/[^\p{L}\p{N}]/gu, "").length < 20)
         strictly(`${where}: say in one to three sentences what was wrong and what happens now.`);
       const befores = fix.images.filter((i) => /^before:/i.test(i.alt));
@@ -436,7 +485,7 @@ function checkRecord(folder) {
     warnings.push(
       `The record is ${(total / 1024 / 1024).toFixed(1)} MB; keep a whole record under about 2 MB.`,
     );
-  return { slug, problems, warnings, fixes, pairs, tables, strict };
+  return { slug, problems, warnings, fixes, pairs, tables, notChanged, strict };
 }
 
 function git(...args) {
@@ -458,13 +507,14 @@ function gitOk(...args) {
 const list = (output) => (output ? output.split("\n").filter(Boolean) : []);
 
 function report(result, { showWarnings }) {
-  const { slug, problems, warnings, fixes, pairs, tables } = result;
+  const { slug, problems, warnings, fixes, pairs, tables, notChanged } = result;
   const shown = showWarnings ? warnings : [];
   if (problems.length === 0 && shown.length === 0) {
     console.log(
       `✓ ${slug}: ${fixes} ${fixes === 1 ? "fix" : "fixes"}, ${pairs} before-and-after ` +
         `${pairs === 1 ? "pair" : "pairs"}` +
-        (tables > 0 ? `, ${tables} before-and-after ${tables === 1 ? "table" : "tables"}` : ""),
+        (tables > 0 ? `, ${tables} before-and-after ${tables === 1 ? "table" : "tables"}` : "") +
+        (notChanged > 0 ? `, ${notChanged} found but not changed` : ""),
     );
     return;
   }

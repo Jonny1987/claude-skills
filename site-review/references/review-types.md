@@ -175,8 +175,11 @@ page.
 
 ## Security and privacy
 
-**This kind reports and asks.** Nothing found here is changed until the owner has seen the
-findings and said which to fix.
+**This kind gets extra care.** The organiser chooses which findings to fix, as in any round, and
+every fix is then reviewed a second time by a separate agent. A finding whose fix could lock
+people out or lose data, or that needs something only the owner knows or can do, is left as it
+is and reported to the owner in the chat. While it is still open it is never described in the
+record, a commit message or anywhere else in the repo.
 
 **Looks for:** people seeing or changing what isn't theirs (another person's page, order or
 profile by changing an address or an id; a signed-out visitor reaching signed-in pages or the
@@ -196,14 +199,22 @@ out-of-date packages with known holes.
    (`npm audit` or the project's equivalent).
 
 For each finding: what someone could do, how you tried it and what came back, how serious it is,
-what change would close it, and what that change could break. Only what you confirmed on the test
+what change would close it, what that change could break, and whether closing it needs anything
+only the owner knows or can do (a page that may be public on purpose, a key to replace, a
+setting outside the repo). Only what you confirmed on the test
 copy is a finding; say separately what you suspect but couldn't confirm. Only ever probe the
 local test copy, never the live site or a hosted database. If you find a key or password, say
 where it is and never copy its value anywhere.
 
-**Fixing it** (only findings the owner approved). Evidence is what the wrong person now gets
+**Fixing it** (only the findings your brief names). Evidence is what the wrong person now gets
 when they try: a pair if there is a screen to show, otherwise a hand-written before-and-after
 table ("A signed-out visitor asks for someone else's bookings | Got the list | Refused"). In the
 record, describe what is protected, not how to get at it. Check afterwards that the people who
-should get in still can: the usual way a security fix goes wrong is by locking them out. Say in
+should get in still can: the usual way a security fix goes wrong is by locking them out. If you
+can't close a finding without risking that, or without losing data, take your change back out,
+leave the finding as it was, and say so in what you send back. Say in
 your report that the fix needs the separate security review.
+
+Findings that were not changed are not described in the record. Its "Found but not changed" list
+for this round has one line, which says only how many there are and that they were reported to
+the site's owner directly.

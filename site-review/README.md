@@ -20,8 +20,10 @@ It works in any project. Before starting it asks three things:
    | Search and sharing   | What search engines read, how links look when shared           | Read the way search engines read it          |
    | Security and privacy | Who can see or do what, sign-in, exposed keys                  | A code review and probing a local copy       |
 
-   **Security is handled differently:** Claude reports what it finds and asks you which to fix.
-   It changes nothing about sign-in or permissions without your say-so.
+   **Security gets extra care:** every security fix is reviewed a second time by a separate
+   agent. A finding whose fix could lock people out or lose data, or that needs something only
+   you know or can do, is left as it is and reported to you in the chat with the reason. It is
+   never written into your repo while it is still open.
 
 2. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
    then the fixes.
@@ -58,6 +60,17 @@ Every fix comes with proof that differs only in that fix:
   search engines now see) gets a small table with a Before and an After column, measured the same
   way on both. Loading times are the middle of several loads, and a difference no bigger than
   the variation between loads isn't reported.
+
+## What gets fixed, and what doesn't
+
+Claude chooses which of a tester's findings to fix; you aren't asked to pick. It fixes what
+matters most to the people using the site, and leaves out matters of taste and anything that
+would change what the site is for.
+
+Nothing a tester raised is dropped silently. Every finding that wasn't changed is listed with
+the reason, in that round's part of the What's changed page under **Found but not changed** (or
+in the chat, if you chose not to record). The one exception is a security weakness that is still
+open: the page says only how many there were, and you get the details in the chat.
 
 ## Installing
 

@@ -18,6 +18,49 @@ commit and gets an entry here.
   by a fresh agent but not yet followed in a real run. Uploading the skill to claude.ai, and the
   branch rename in a real cloud session, are also untried.
 
+## 29 November 2026
+
+### Claude chooses what to fix, and what isn't changed is listed with its reason
+
+The skill asked the owner which security findings to fix and waited for the answer. In every
+other round it already chose for itself, but what it left out went into its private notes and
+surfaced only in a "Still to do" part at the very end, without reasons.
+
+- The organiser now chooses what to fix in every kind of round, security included, and never
+  asks the owner to pick findings.
+- Every finding that wasn't changed is listed with its reason in that round's part of the
+  record, under `### Found but not changed`, after the round's fixes. That covers what the
+  organiser left out and what a fixer couldn't fix. Without a What's changed page, the same list
+  goes in each round's summary in the chat.
+- The record checker understands the new block: it comes last in its part, has a line for each
+  finding with what was found in bold and then the reason, has no screenshots or table, and
+  isn't counted as a fix. The checker's one-line result counts them ("3 found but not changed").
+- The finisher no longer gathers leftovers into "Still to do". It checks that each part lists
+  what wasn't changed. "Still to do" stays in the template for plans no tester raised.
+- If the organiser chooses nothing to fix in a round, a fixer still writes that round's part.
+
+Security rounds, now that nobody is asked:
+
+- The reviewer also reports whether closing a finding needs anything only the owner knows or
+  can do. The organiser fixes what is serious and can be closed without changing what the right
+  people can do, and leaves a finding when the fix could lock people out or lose data, when it
+  depends on something only the owner knows, or when it needs something outside the repo.
+- Every fix from a security round still gets a second review by a separate agent, and a fix that
+  can't be made safe is taken back out.
+- **One exception to listing everything:** a security weakness that is still open is not
+  described on the What's changed page or anywhere in the repo, because an account of it tells
+  people how to misuse it. The record says only how many such findings there were; the owner
+  gets each one in full, with its reason, in the round's summary and the closing summary.
+- The rule the set-up writes into a project's instructions changed to match: it no longer says
+  nothing about sign-in is changed without the owner's say-so. It says such changes get a
+  separate security review, and that an open weakness is never described in the repo.
+
+Tested: the checker, against the three records of a real project (unchanged result), a record
+with a correct list in two parts, and five wrong ones (no list, no reason, not last, with
+pictures, and the untouched template), each refused with its own message. The list was also
+looked at on a real What's changed page, where it draws as a panel with no change to the page.
+Not tested: a live review round using the new instructions.
+
 ## 28 November 2026
 
 ### Set-up keeps what a project already has

@@ -57,16 +57,16 @@ rounds" the second).
 1. **What kinds of improvement?** They can choose several. Offer all eight, each with its few
    words of explanation:
 
-   | Kind                 | In a few words                                                                                                    |
-   | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-   | Ease of use          | Getting things done: finding, signing up, confusing steps                                                         |
-   | Wording and content  | Unclear labels, error messages, empty screens, typos, tone                                                        |
-   | Look and consistency | Spacing, type, colours, layout on different screen sizes                                                          |
-   | Accessibility        | Keyboard-only use, screen readers, contrast, zoom                                                                 |
-   | Things that break    | Odd input, double taps, the Back button, slow connections, other browsers                                         |
-   | Speed                | How fast pages load, heavy pictures and code                                                                      |
-   | Search and sharing   | What search engines read, how links look when shared                                                              |
-   | Security and privacy | Who can see or do what, sign-in, exposed keys. Reported to you first; nothing here is changed without your say-so |
+   | Kind                 | In a few words                                                                                                               |
+   | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+   | Ease of use          | Getting things done: finding, signing up, confusing steps                                                                    |
+   | Wording and content  | Unclear labels, error messages, empty screens, typos, tone                                                                   |
+   | Look and consistency | Spacing, type, colours, layout on different screen sizes                                                                     |
+   | Accessibility        | Keyboard-only use, screen readers, contrast, zoom                                                                            |
+   | Things that break    | Odd input, double taps, the Back button, slow connections, other browsers                                                    |
+   | Speed                | How fast pages load, heavy pictures and code                                                                                 |
+   | Search and sharing   | What search engines read, how links look when shared                                                                         |
+   | Security and privacy | Who can see or do what, sign-in, exposed keys. Each fix gets a second review; what is too risky to change is reported to you |
 
    If your question tool allows only a few choices per question, split them into two questions
    that each allow several answers: the first four ("what people see and do") and the last four
@@ -189,8 +189,9 @@ inside it.
    - **One kind per round.** Share the rounds between the chosen kinds, more to the ones the user
      stressed. With one kind chosen, every round is that kind, with a different person, device,
      task or part of the site each time.
-   - **Order them so later work doesn't undo earlier evidence:** security first, because its
-     findings wait for the user's answer while other rounds run; then things that break and ease
+   - **Order them so later work doesn't undo earlier evidence:** security first, so that every
+     later tester uses the site with those fixes in place and anyone locked out by mistake is
+     noticed; then things that break and ease
      of use, whose fixes change the most; then wording, look and accessibility; speed and search
      and sharing last, measured on the site as it will ship.
    - Between them the personas should cover the site: each kind of person it is for, people new
@@ -200,9 +201,9 @@ inside it.
    - Adjust the later rounds as you learn where the trouble is.
 
    Keep `NOTES/progress.md` up to date as you go: the branch and `START`, the answers to the
-   three questions, the plan, and for each finished round what was fixed, what was left, and the
-   next tester's opening task. If this conversation is ever cut short or summarised, that file is
-   how you carry on.
+   three questions, the plan, and for each finished round what was fixed, what was not changed
+   and why, and the next tester's opening task. If this conversation is ever cut short or
+   summarised, that file is how you carry on.
 
 ## Each round
 
@@ -213,21 +214,33 @@ inside it.
    It writes its full report to a file under `NOTES` and sends back a line on how the
    opening task went and a numbered list of findings, one line each.
 
-2. **Choose what to fix**, from that list. If the opening task went badly, the last round's fix
-   didn't work for a newcomer: that goes first. Then take what matters most to the people using
-   the site. Leave out matters of taste, and anything that would change what the site is for;
-   keep those in `NOTES/progress.md` for the user. Several small fixes in a round are fine.
-   **In a security round you choose nothing yet: see "Security rounds" below.**
+2. **Choose what to fix**, from that list. You decide; don't ask the user which findings to fix.
+   If the opening task went badly, the last round's fix didn't work for a newcomer: that goes
+   first. Then take what matters most to the people using the site. Leave out matters of taste,
+   and anything that would change what the site is for. Several small fixes in a round are fine.
+   A security round is chosen the same way, with more to weigh: see "Security rounds" below.
+
+   **Every finding you leave out needs its reason**, in a sentence the site's owner would accept
+   ("a matter of taste: the tester preferred a darker green", "would change what the site is
+   for: it asks for paid bookings"). Nothing a tester raised is dropped silently: what isn't
+   changed is listed, with its reason, in that round's part of the record. Write the numbers and
+   reasons in `NOTES/progress.md`.
 
 3. **Start a fresh fixer** with the fixer brief: the report's path, the numbers of the findings
-   to fix in order, and, when recording, the round's part heading (`## 3. Finding your booking
+   to fix in order, the numbers of the findings you left out with the reason for each, and, when
+   recording, the round's part heading (`## 3. Finding your booking
 again`) and its opening line on how it was tested ("Tested by someone new to the site, on a
    phone, trying to …", "Measured on the three busiest pages").
 
    It fixes one thing at a time, takes each fix's evidence from the old and new site side by
-   side, writes the record when recording, runs the project's checks, and commits. It sends back
+   side, writes the record when recording, runs the project's checks, and commits. When
+   recording, it ends the round's part with a "Found but not changed" list: the findings you
+   left out and any it could not fix itself, each with its reason. It sends back
    each fix with its evidence, what it didn't fix and why, anything that needs a security
    review, and an opening task for the next tester.
+
+   If you chose nothing to fix but the tester raised findings, still start a fixer, with no
+   findings to fix: its job is then to write the round's part with that list.
 
 4. **If the fixer flagged a fix** as changing the database, sign-in, or who may see or do what,
    start a reviewer with the "reviewer of a sensitive change" brief before going on. Problems it
@@ -242,55 +255,76 @@ again`) and its opening line on how it was tested ("Tested by someone new to the
 6. **Update `NOTES/progress.md` and tell the user how the round went**, briefly: how the check
    of the previous round's change went, what the tester found, and what was changed, with the
    evidence shown, not just named: attach the pictures by the paths the fixer gave (you don't
-   need to open them; the fixer has), and put its tables in the message. Then carry on to the
+   need to open them; the fixer has), and put its tables in the message. Then say what was found
+   and not changed, each with its reason. Then carry on to the
    next round without waiting, unless the user asked to approve each round.
 
-## Security rounds: report and ask
+## Security rounds: more to weigh, and a second review
 
-A mistaken security "fix" can lock people out of their accounts, expose what was private, or lose
-data, and the user may know a reason things are as they are. So this kind of round works
-differently:
+A security round runs like any other: the reviewer reports, you choose, a fixer fixes. You don't
+ask the user which findings to fix. But a mistaken security "fix" can lock people out of their
+accounts, expose what was private, or lose data, so three things are different:
 
-1. The tester is a reviewer who reads the code and probes the local test copy (the tester brief
-   covers this). It sends back findings it confirmed there.
-2. **Give the user the findings and ask which to fix. Change nothing first.** For each: what
-   someone could do that they shouldn't, in plain words; how serious it is; what would be
-   changed; and what that change could break. The reviewer sends all four back for each
-   finding, so you can put the question without reading its report. Use the question tool if
-   you have one.
-3. **Carry on with the other rounds while you wait.** When the answer comes, wait for the round
-   in hand to finish, then start a fixer for the approved findings only, and after it a reviewer
-   of a sensitive change for what it did.
-4. If the review finishes with findings still unanswered, list them again in the closing summary.
+1. **The tester is a reviewer** who reads the code and probes the local test copy (the tester
+   brief covers this). For each finding it confirmed there, it sends back what someone could do
+   that they shouldn't, how serious it is, what would be changed to close it, and what that
+   change could break. That is what you choose from, without reading its report.
+2. **Weigh what a fix could break against what it closes.** Fix what is serious and can be
+   closed without changing what the right people can do. Leave a finding unchanged, with the
+   reason, when:
+   - the fix could lock out people who should get in, or lose data, and that can't be ruled out
+     on the test copy;
+   - whether it is a problem depends on something only the owner knows (a page that may be
+     public on purpose);
+   - closing it needs something outside the repo: a key replaced, a setting in a hosting or
+     database dashboard, an account only the owner has.
+3. **Every fix from a security round gets a second review.** After the fixer, start a reviewer
+   of a sensitive change on what it did. Problems it finds go to a new fixer. If a fix can't be
+   made safe, have it taken back out, and treat the finding as not changed.
+
+**Security findings that were not changed go to the owner in the chat, not into the repo.** A
+written account of a weakness that is still open tells people how to misuse it, and the record
+and the What's changed page may be read by more people than the owner. So for these findings
+only:
+
+- In the round's summary, and again in the closing summary, give the user each one in full: what
+  someone could do, how serious it is, why you didn't change it, and what they would need to
+  decide or do.
+- In the record, the round's "Found but not changed" list says only how many there are and that
+  they were reported to the site's owner directly. Nothing about what they are, and no reasons.
+- They never go into `NOTES` files a tester reads, a commit message, or the "Still to do" part.
 
 Also:
 
 - **A key or password found in the code or its history:** tell the user where it is, never copy
   its value into the chat, a record or a commit message, and say it has to be replaced with a
   new one by them, since removing it from the code doesn't un-publish it.
-- **No recipes.** The record says what is now protected in plain words, not how to get at it.
-  Findings the user hasn't had fixed go to them in the chat only, never onto the What's changed
-  page or into the repo.
+- **No recipes.** For what was fixed, the record says what is now protected in plain words, not
+  how anyone could have got at it.
 
 ## Around the halfway point
 
 With five rounds or more, start a code reviewer (its brief is in `references/briefs.md`) on
 everything the rounds have changed, which is everything since `AFTER_SETUP`. Choose from its findings as you would a tester's and send a
-fixer after them. When recording, anything people would notice is a fix with its evidence, and
-the rest goes under "Behind the scenes".
+fixer after them. When recording, anything people would notice is a fix with its evidence, the
+rest goes under "Behind the scenes", and what you left out is listed with its reason like any
+other round's.
 
 ## After the last round
 
 1. **One broad pass over the whole site** by two fresh testers, each a persona not used before,
    one on a phone and then one on a computer (the tester brief says how to fill it in for this). It is there to catch anything
-   the rounds broke. Send one fixer after what the two of them find.
-2. **When recording, start the finisher**, with the list of what was left for later from
-   `NOTES/progress.md` (never unfixed security findings). It completes the record, runs the
-   check, and reads the record on the What's changed page as its readers will.
+   the rounds broke. Choose from what the two of them find as in any round, and send one fixer
+   after it, with what you left out and why.
+2. **When recording, start the finisher**, with what was not changed in each part and why, from
+   `NOTES/progress.md` (for security findings, only how many). It checks that every part lists
+   them, completes the record, runs the check, and reads the record on the What's changed page
+   as its readers will.
 3. **Give the user a closing summary**: the branch the work is on and the branch it was made
    from (and, if a session's branch was renamed, its old name, in case it is still on the remote
-   to delete); what changed round by round; what testers raised that was left
-   for later; any security findings still waiting for their answer; anything they need to do
+   to delete); what changed round by round; what testers raised that was not changed, and why;
+   every security finding that was not changed, in full, with its reason and what they would
+   need to decide or do; anything else they need to do
    (apply a database update, replace a key); and, when recording, where to read the record. Ask
    whether they want it pushed or a pull request opened (into the branch it was made from), if
    the session's rules haven't already settled that.
@@ -310,6 +344,9 @@ the rest goes under "Behind the scenes".
   production.
 - Follow the project's own rules (`CLAUDE.md`, `AGENTS.md`) and put them, where they matter, in
   the briefs.
+- You choose what gets fixed and say why the rest wasn't. The user is not asked to pick
+  findings, and no finding disappears: each one is either fixed, with its evidence, or listed as
+  not changed, with its reason.
 - If a round's tester finds nothing worth fixing, say so and give the next round a different
   person, task or part of the site rather than inventing changes. Stopping early with a reason is
   better than rounds of churn.
@@ -321,7 +358,9 @@ the repo. The set-up brief covers it: the set-up agent copies the scripts into `
 than the repo, and fixers save their pictures under `NOTES`. There is no record, so leave the
 recording lines out of the briefs, skip the record check and the finisher, and in each round's
 summary give each fix a short heading, one to three plain sentences on what was wrong and what
-happens now, and its two pictures (Before first) or its table.
+happens now, and its two pictures (Before first) or its table. After the fixes, list what was
+found and not changed, each with its reason: with no record, the chat is the only place it is
+written down.
 
 At the end, mention once that the same process can keep a What's changed page in the repo, in
 case they want it next time.

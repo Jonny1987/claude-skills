@@ -170,8 +170,9 @@ NOTES/LABEL/, the exact words on screen, or the measurement.
 Send back only:
 - [FROM ROUND 2] one line on how the opening task went;
 - the findings as a numbered list, one line each of at most 20 words, with how much each matters;
-- [SECURITY] under each finding, two more lines: what you would change to close it, and what
-  that change could break for people using the site;
+- [SECURITY] under each finding, three more lines: what you would change to close it; what that
+  change could break for people using the site; and whether closing it needs anything only the
+  owner knows or can do (or "nothing");
 - the path of your report.
 No screenshots and no long quotations in what you send back; they are in the report.
 ```
@@ -201,6 +202,8 @@ Read first:
 
 Fix these findings from the report, in this order: NUMBERS. Fix nothing else; if you notice
 something else worth fixing, list it in what you send back.
+These findings were left out on purpose, each for the reason given: NUMBERS LEFT OUT, WITH THE
+REASON FOR EACH (or "none"). Don't fix them.
 
 Before the first fix, move the "before" checkout to the commit the branch is at now
 (NOTES/site.md says how), so that your first pair shows only your first fix.
@@ -219,6 +222,15 @@ For each finding:
    check-record.mjs.
 5. Commit: one commit per fix, the record with the change.
 6. Move the "before" checkout up to that commit.
+
+[RECORDING] After the last fix, end this round's part of the record with what was found and not
+changed: the findings left out on purpose, and any you were asked to fix and couldn't (you
+couldn't make it happen, or couldn't fix it safely). Use the heading "### Found but not changed"
+and one line for each: "- **What the tester found, in a few plain words.** Why it wasn't
+changed." Write both for someone who runs the site. CHANGE_RECORD/SKILL.md has the format. Leave
+the heading out if every finding in the report was fixed. Commit it.
+[RECORDING] If there were no findings to fix, this list is the whole of your job: create the
+part with its heading and opening line, write the list, run the record check, and commit.
 
 Before you finish: run the project's type check, tests and build (NOTES/site.md), click through
 what you changed in a browser, and [RECORDING] run node SCRIPTS/check-record.mjs until no line is
@@ -246,8 +258,15 @@ Send back only, in at most 25 lines:
 
 Variations:
 
-- **A security round:** NUMBERS are only the findings the owner approved. Add: "Describe in the
-  record what is now protected, in plain words, not how anyone could have got at it."
+- **A security round:** add: "Describe in the record what is now protected, in plain words, not
+  how anyone could have got at it. If you can't close a finding without risking locking out
+  people who should get in, or losing data, take your change back out and say so in what you
+  send back. Findings that were not changed are NOT described in the record, in a commit message
+  or anywhere else in the repo: under '### Found but not changed' write one line only, with the
+  number filled in: '- **N further findings were reported to the site's owner directly.** They
+  aren't described here, because an account of a weakness that is still open would tell people
+  how to misuse it.'" In what it sends back, the findings it didn't fix are named by number
+  only, with why.
 - **After the code review:** the report is `NOTES/code-review.md`, and the part heading says so
   ("## N. Found in a review of the code").
 - **After the final pass:** there are two reports, `NOTES/final-phone-report.md` and
@@ -318,8 +337,12 @@ Read NOTES/site.md, and CHANGE_RECORD/SKILL.md on writing summary.md and checkin
    part whose opening line doesn't say how it was tested.
 2. Make the opening paragraphs true: how the work was done (ROUNDS rounds, each tested by a fresh
    agent in a different way: KINDS), and where the screenshots and measurements come from.
-3. Add a last part, "Still to do", with these, in plain words: ITEMS LEFT FOR LATER.
-   (Nothing about security goes in this part.)
+3. Check what was found and not changed. For each part, this is what was not changed and why:
+   FOR EACH PART, THE FINDINGS NOT CHANGED AND THE REASON FOR EACH (for a security part, only
+   how many). Every one of them must be in that part's "### Found but not changed" list, in
+   plain words, with its reason; add any that are missing, and the list itself where a part has
+   none. A security part's list has one line, saying only how many findings were reported to
+   the site's owner directly: never what they are. Don't add a "Still to do" part for these.
 4. Finish the header: commits is START's short hash, two dots, the last commit of the work;
    summary is one or two sentences for the list of records.
 5. Run node SCRIPTS/check-record.mjs until no line is marked ✗. Read any line marked ! and act

@@ -49,6 +49,11 @@ Use a table like this one instead of screenshots only when both pictures would l
 
 Say how it was measured, in a sentence.
 
+### Found but not changed
+
+- **What the tester found, in a few plain words.** Why it wasn't changed. (Leave this heading
+  out if everything found in this part was fixed.)
+
 ## 2. Behind the scenes
 
 These change nothing people see or could measure, but affect how the site is run:
@@ -57,5 +62,6 @@ These change nothing people see or could measure, but affect how the site is run
 
 ## Still to do
 
-- Anything testers asked for that this set of changes leaves for later. Leave the part out if
-  there is nothing.
+- Anything planned that this set of changes leaves for later and that no tester raised. What a
+  tester raised and wasn't changed goes under "Found but not changed" in its own part. Leave
+  this part out if there is nothing.
