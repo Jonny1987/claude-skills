@@ -344,6 +344,10 @@ other round's.
   production.
 - Follow the project's own rules (`CLAUDE.md`, `AGENTS.md`) and put them, where they matter, in
   the briefs.
+- What's changed and the site guide are about the site. Changes to the review process and its
+  tools (the skills, the agents' instructions, the record format, the What's changed and Site
+  guide pages' own code) get no record there and no mention in the guide; the record check leaves
+  them out.
 - You choose what gets fixed and say why the rest wasn't. The user is not asked to pick
   findings, and no finding disappears: each one is either fixed, with its evidence, or listed as
   not changed, with its reason.

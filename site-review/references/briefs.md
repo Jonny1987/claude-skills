@@ -64,6 +64,8 @@ Do these in order.
    - Check nothing broke: node SCRIPTS/check-record.mjs --all must pass every record that was
      already there, and a signed-in pair must still be takeable. Then commit, and say in what
      you send back that you updated it.
+   - This is the review's own tooling, not a change to the site: write no record for it in
+     docs/changes/, and don't mention it in the site guide or any page people read.
    [RECORDING, and it doesn't exist]
    Follow SKILL/references/add-whats-changed.md from start to finish. The commit this work
    starts at, which it asks you to mark, is START.

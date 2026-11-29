@@ -66,7 +66,9 @@ node .claude/skills/change-record/scripts/check-record.mjs --mark-start <that co
 
 ## 3. Fill in `.claude/skills/change-record/config.mjs`
 
-Set `seenByPeople`, `locale` and `timezone` for this project, and `baseBranches` to the branch
+Set `seenByPeople`, `locale` and `timezone` for this project, add the files of the What's changed
+page and the Site guide (its route, the markdown reader, the development-site strip) to
+`notRecorded`, and `baseBranches` to the branch
 finished work is merged into (it is only used for a branch nobody marked the start of; this
 review's branch has its start marked, so it is compared with the commit it was made from,
 whichever branch that was on). Set `hydration` to
@@ -162,6 +164,10 @@ exists), adjusting the wording to the project:
   because the "before" pictures come from the site as it was. Run
   `node .claude/skills/change-record/scripts/check-record.mjs` before every commit; it fails when
   files changed without a record or a fix has no evidence.
+- Changes to the review process and its tools are not changes to the site: the skills under
+  `.claude/`, these instructions, `docs/changes/README.md`, and the code of the What's changed and
+  Site guide pages. They get no record and are never mentioned on What's changed or in the site
+  guide. The record check leaves them out (`notRecorded` in the skill's `config.mjs`).
 - Records are written for the people who run the site, not for developers: name what is on
   screen, not files or functions.
 - What a tester or reviewer found and that was not changed is listed in the record too, with the
@@ -179,29 +185,27 @@ broken record fails the tests.
 Add to `.gitignore` anything the test copy creates inside the repo (local env files, a local
 database's working folders).
 
-## 7. Prove it works: record this set-up as the first record
+## 7. Prove it works, without a record
 
-This work is itself a set of changes, and it has something to see: the link to What's changed.
-Give it a record of its own, separate from the rounds of testing that follow.
+This set-up is the review process's own tooling, not a change to the site, so it gets no record
+in `docs/changes/` and no mention in the site guide: What's changed is for what changed on the
+site. Prove the tools work outside the repo instead:
 
-If the page and its link were already there, nothing a visitor sees has changed, so there is no
-pair to take: write the record with only a "Behind the scenes" part (the skill, its scripts, and
-anything you added to the page), skip steps 2 and 3, and rely on the same-code check in your
-brief (identical pictures refused, identical measurements reported as no difference) as the
-proof that the tools work here.
-
-1. Start a record folder `docs/changes/<today>-whats-changed-page/` from the template.
-2. Take one real pair with `shoot-pair.mjs`: the main page before (no link) and after (the link),
-   the "before" from a checkout at the commit before your work. If the link only shows on the
-   development site, take this pair with the team pages switched on for both sides.
-3. Open both pictures and check them, as the skill says.
-4. Write the record: that fix, plus a "Behind the scenes" part for the skill and its scripts.
-5. Run `check-record.mjs` until it passes, then the project's own checks (types, tests, build).
-6. Open the page in a browser and read the record there. Take a screenshot to show the user.
+1. Rely on the same-code check in your brief (identical pictures refused, identical measurements
+   reported as no difference).
+2. If you added the page and its link, take one real pair with `shoot-pair.mjs` to show the
+   user: the main page before (no link) and after (the link), the "before" from a checkout at
+   the commit before your work, saved under the notes folder (`--record <notes folder>/setup`),
+   not in the repo. If the link only shows on the development site, take it with the team pages
+   switched on for both sides. Open both pictures and check them, as the skill says.
+3. Run `check-record.mjs`: with only set-up files changed it should say there is nothing to
+   record. If it lists files, they are the page's own and belong under `notRecorded`. Then run
+   the project's own checks (types, tests, build).
+4. Open the page in a browser and check it shows the records already there, if any.
 
 ## 8. Commit, and report
 
 Commit the set-up on the branch you were given (don't push or open a pull request unless told
 to). Report in a few lines where the page is, where it is visible and how to reach it, and
-anything that couldn't be tried and what it needs. The rounds of testing that follow get a
-record folder of their own.
+anything that couldn't be tried and what it needs. The rounds of testing that follow get the
+first record folder.

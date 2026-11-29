@@ -73,8 +73,12 @@ onto two lines. It now sits at the same width on every page.
 - A fix that people would notice but that looks the same in a screenshot (a page that loads
   faster, a button a screen reader now announces, a title that search engines now read) gets a
   **before-and-after table** instead of, or as well as, a pair. See below.
-- A change that alters nothing on any screen and nothing that can be measured (tests, tooling, a
-  tidy-up of the code, a database update that only hardens what already worked) is not a `###`
+- Changes to the review process and its tools are not recorded at all, and are not mentioned in
+  the site guide: the skills under `.claude/`, the agents' instructions (`CLAUDE.md`,
+  `AGENTS.md`), this file, the record check and screenshot scripts, and the code of the What's
+  changed and Site guide pages themselves.
+- A change that alters nothing on any screen and nothing that can be measured (the site's tests
+  or build, a tidy-up of the code, a database update that only hardens what already worked) is not a `###`
   fix. List it, one plain sentence
   each, in a last part called `## N. Behind the scenes`. A set of changes that is all behind the
   scenes still gets a record with just that part.

@@ -16,6 +16,13 @@ export default {
   // components, styles and public files.
   seenByPeople: /^(src|app|pages|components|public|static|styles)\//,
 
+  // Files that are never recorded, because they are the review process and its tools rather than
+  // the site: the skills under .claude/, the agents' instructions, the record format, and the
+  // What's changed and Site guide pages' own code. A change to these alone needs no record, and
+  // the check leaves them out of what it counts. Add the files of the What's changed page and the
+  // Site guide (the route, the markdown reader, the development-site strip) to the last line.
+  notRecorded: [/^\.claude\//, /^(AGENTS|CLAUDE)\.md$/, /^docs\/changes\/README\.md$/],
+
   // Records dated before this day are only held to what the page needs to show them. Leave it
   // alone unless you bring in older records that have no before-and-after pairs.
   pairsFrom: "2000-01-01",

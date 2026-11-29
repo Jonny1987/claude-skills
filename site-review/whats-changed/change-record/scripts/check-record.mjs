@@ -57,6 +57,14 @@ const ABOUT_COMPUTERS = /computer|laptop|desktop|keyboard/i;
 const ROUGH_SIZE_LIMIT = 2.2 * 1024 * 1024;
 // Changes under these are ones people can see, so their record should have pictures.
 const SEEN_BY_PEOPLE = config.seenByPeople || /^(src|app|pages|components|public|static|styles)\//;
+// Changes to these are the review process and its tools (skills, agents' instructions, the record
+// format, the What's changed page itself), not the site, so they are never recorded or counted.
+const NOT_RECORDED = config.notRecorded || [
+  /^\.claude\//,
+  /^(AGENTS|CLAUDE)\.md$/,
+  new RegExp(`^${RECORDS.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/README\\.md$`),
+];
+const recorded = (file) => !NOT_RECORDED.some((pattern) => pattern.test(file));
 
 // What assets/summary-template.md starts with. A record that still says any of it isn't finished.
 const TEMPLATE_HEADER = {
@@ -630,7 +638,7 @@ function main() {
       file.startsWith(`${RECORDS}/`)
         ? file.slice(RECORDS.length + 1).match(/^([^/]+)\/.+/)?.[1]
         : undefined;
-    const work = changed.filter((file) => !inRecord(file));
+    const work = changed.filter((file) => !inRecord(file) && recorded(file));
     const touched = [...new Set(changed.map(inRecord).filter(Boolean))]
       .map((slug) => path.join(RECORDS, slug))
       .filter((folder) => existsSync(folder));
@@ -669,7 +677,7 @@ function main() {
                 ...list(tryGit("diff", "--name-only", last)),
                 ...list(tryGit("ls-files", "--others", "--exclude-standard")),
               ]),
-            ].filter((file) => !inRecord(file))
+            ].filter((file) => !inRecord(file) && recorded(file))
           : [];
         if (since.length > 0) {
           console.log(`  ! Changed since ${path.basename(newest)} was last updated:`);

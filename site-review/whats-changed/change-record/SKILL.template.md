@@ -1,6 +1,6 @@
 ---
 name: change-record
-description: Records every set of changes to this site for its What's changed page - a folder in docs/changes/ with a plain-language summary.md and, for each fix, a before-and-after screenshot pair (or a before-and-after table of measurements when the fix can be measured but not seen). Use this whenever you change anything in this repository (a bug fix, a feature, wording, styling, a database update, a round of user-testing improvements, tooling), and read it BEFORE you start editing, because the "before" pictures come from the site as it was. Also use it when asked to write, extend, retake or check a change record or its screenshots, and before committing, pushing or opening a pull request.
+description: Records every set of changes to this site for its What's changed page - a folder in docs/changes/ with a plain-language summary.md and, for each fix, a before-and-after screenshot pair (or a before-and-after table of measurements when the fix can be measured but not seen). Use this whenever you change the site in this repository (a bug fix, a feature, wording, styling, a database update, a round of user-testing improvements, the site's own tests or build), and read it BEFORE you start editing, because the "before" pictures come from the site as it was. Also use it when asked to write, extend, retake or check a change record or its screenshots, and before committing, pushing or opening a pull request.
 ---
 
 # Recording changes for What's changed
@@ -11,6 +11,16 @@ looked like from the **What's changed** page, which builds itself from the folde
 asks them to take it on trust. So every set of changes gets a record, and every fix in it gets a
 before-and-after pair that differs only in that fix, or, when the fix can be measured but not
 seen, a before-and-after table of measurements.
+
+**What never goes on What's changed or in the site guide.** Changes to the review process and its
+tools are not changes to the site, so they get no record, no line under "Behind the scenes", and
+no mention in the site guide: the skills under `.claude/` (this one included), the agents'
+instructions (`CLAUDE.md`, `AGENTS.md`), the record format (`docs/changes/README.md`), the record
+check and screenshot scripts, and the code of the What's changed and Site guide pages themselves
+(setting them up, teaching them to show tables). `config.mjs` lists these files under
+`notRecorded`, and the check leaves them out of what it counts. A set of changes made of nothing
+else needs no record at all. When such a change is committed alongside changes to the site, the
+record covers only the site's changes.
 
 The format is set out in `docs/changes/README.md`. Read it; this skill is how to get there without
 the usual mistakes: pairs that show different data, a different scroll position, or two fixes at
@@ -90,7 +100,7 @@ measurements; "Measuring a fix that can't be seen" below says how. Use a table o
 would show nothing: if the fix can be seen, it gets a pair, and may have a table as well.
 
 Only a change that alters nothing on any screen and nothing that can be measured has neither:
-tests, tooling, a tidy-up of the code, notes for developers, a database update that only hardens
+the site's tests or build, a tidy-up of the code, a database update that only hardens
 what already worked. Those are not `###` fixes. List them, one plain sentence each, in a last part called `## N. Behind the scenes`,
 saying what it means for running the site. A set of changes that is all behind the scenes still
 gets a record with just that part. Don't use this part to skip a pair or a measurement that is

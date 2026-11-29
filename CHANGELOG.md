@@ -20,6 +20,22 @@ commit and gets an entry here.
 
 ## 29 November 2026
 
+### Changes to the review process stay off What's changed and the site guide
+
+A site's owner found records of the review's own set-up and of updates to these skills on their
+What's changed page, mixed in with changes to the site, and a sentence about the review process
+in their site guide. Those pages are for what changed on the site.
+
+- Changes to the review process and its tools now get no record and no mention in the site
+  guide: the skills under `.claude/`, the agents' instructions, `docs/changes/README.md`, the
+  record check and screenshot scripts, and the What's changed and Site guide pages' own code.
+- `config.mjs` has a new `notRecorded` list of those files, and `check-record.mjs` leaves them out
+  of what it counts, so a change to them alone no longer fails for want of a record.
+- Setting up What's changed no longer writes a first record of its own. The set-up proves the
+  tools work with the same-code check and a trial pair kept in the notes folder.
+- The set-up brief, the change-record skill, the record format and the rules added to a
+  project's instructions all say so.
+
 ### Claude chooses what to fix, and what isn't changed is listed with its reason
 
 The skill asked the owner which security findings to fix and waited for the answer. In every
