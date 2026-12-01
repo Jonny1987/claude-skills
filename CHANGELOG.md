@@ -18,6 +18,41 @@ commit and gets an entry here.
   by a fresh agent but not yet followed in a real run. Uploading the skill to claude.ai, and the
   branch rename in a real cloud session, are also untried.
 
+## 1 December 2026
+
+### The What's changed page is off unless a build switches it on
+
+The example page was left out of a build only when that build said it was the live site
+(`SITE_ENV=production`). A live build whose setting was missing or misspelt would have published
+the page, its link, every record and every screenshot.
+
+- The team pages are now built in only when a build is given `SITE_REVIEW_PAGES=on`, exactly
+  that value. Missing, empty or anything else means off, so a mistake hides the page from the
+  team instead of publishing it. The example `vite-config-snippet.ts` works this way, and the
+  page example's README states the rule. A project with a switch of its own may keep its name
+  for it, but it must fail closed too.
+- The same holds locally: a plain start, with nothing set, is the hidden copy testers use. Only
+  the copy started for reading a record sets the variable. The test-copy guide and the set-up
+  brief say so, and the set-up agent now checks that the page answers "not found" on the
+  testers' copy.
+- Setting up What's changed now finds where the development site's build settings live (in the
+  repo, or outside it in a hosting dashboard), and proves the switch: with nothing set and with
+  a wrong value, the page answers "not found", no link shows and no record or screenshot is in
+  what would be published; with `SITE_REVIEW_PAGES=on`, it shows.
+- An existing page that is on unless told otherwise is switched round only when the development
+  site's setting can be made in the repo in the same change. Otherwise it is left as it is, and
+  the owner is told what to set, where, and what to change afterwards, so their development site
+  never silently loses its page. This applies to a page set up by an earlier version of this
+  skill too.
+- Whenever the setting lives outside the repo, the owner is told to set `SITE_REVIEW_PAGES=on`
+  on their development site's build, when set-up finishes and again in the closing summary.
+
+Tested: on a throwaway copy of a real project with such a page, switched to
+`SITE_REVIEW_PAGES === "on"`, built three ways and served. With nothing set, and with
+`SITE_REVIEW_PAGES=true`, the build held no screenshots and the page answered 404; with
+`SITE_REVIEW_PAGES=on` it held 250 screenshots and the page answered 200. Not tested: the new
+set-up steps followed by an agent, or a development site's build setting made outside the repo.
+
 ## 29 November 2026
 
 ### Changes to the review process stay off What's changed and the site guide

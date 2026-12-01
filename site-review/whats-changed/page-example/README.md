@@ -33,10 +33,16 @@ and can be used as they are in any TypeScript project.
 - **Say so when there are no records yet**, instead of showing an empty page.
 - **Be linked from the main page of the development site**, somewhere the team will see it on
   every visit: the example uses a thin strip across the top of every page.
-- **Stay out of the live site** when the project has a separate development or staging site: the
-  page, the link, the records and every screenshot are left out of the production build, and the
-  address answers "not found" there. The example does this with a build-time flag and a dynamic
-  import. If the project has only one site, ask its owner where the page should live.
+- **Stay out of the live site.** The page, the link, the records and every screenshot are built
+  in only when a build is explicitly told to, by `SITE_REVIEW_PAGES=on` (exactly that value).
+  Missing, empty or any other value means they are left out and the address answers "not found".
+  It fails closed so that a live build whose setting is missing or misspelt hides the pages
+  rather than publishing them. The same holds locally: a plain local start is the hidden copy,
+  and only a copy started for reading a record sets the variable. The development or staging
+  site's build sets it, wherever that site's build settings live. The example does this with a
+  build-time flag and a dynamic import. `SITE_REVIEW_PAGES` is this skill's name for the switch;
+  a project that already has one of its own may keep its name, but it must fail closed the same
+  way. If the project has only one site, ask its owner where the page should live.
 - Tell search engines not to index it (`noindex`).
 
 ## The files
@@ -49,7 +55,7 @@ and can be used as they are in any TypeScript project.
 | `dev-site-content.ts`    | Finds every record and screenshot at build time (Vite's `import.meta.glob`).        |
 | `changes.route.tsx`      | The page itself: the chooser, the header, the list of parts, the record.            |
 | `dev-site-banner.tsx`    | The strip across the top of the development site that links to the page.            |
-| `vite-config-snippet.ts` | The build-time flag that keeps all of this out of production.                       |
+| `vite-config-snippet.ts` | The build-time flag that leaves all of this out unless it is switched on.           |
 
 In another framework the same pieces exist under other names: Next.js reads the folder with `fs`
 in a server component and serves the screenshots from a route or copies them into `public/` at

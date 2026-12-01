@@ -81,10 +81,10 @@ rounds" the second).
 3. **Record the results on a What's changed page?**
    - **Yes.** Every fix is written up in plain language with before-and-after evidence (a pair of
      screenshots, or a table of measurements for fixes that can't be seen) and shown on a What's
-     changed page linked from the site's main page. Say plainly what this adds to the repo: the
-     page itself, a `docs/changes/` folder of records and screenshots, a `change-record` skill
-     under `.claude/skills/`, and a rule in the project's instructions so that later changes get
-     recorded too.
+     changed page linked from the main page of the development site (never the live one). Say
+     plainly what this adds to the repo: the page itself, a `docs/changes/` folder of records and
+     screenshots, a `change-record` skill under `.claude/skills/`, and a rule in the project's
+     instructions so that later changes get recorded too.
    - **No.** The before-and-after evidence is shown with each round's summary in the chat, and
      nothing is added to the repo except the fixes themselves.
 
@@ -172,7 +172,11 @@ inside it.
    If something it couldn't get working makes a chosen kind impossible (no way to run the old
    and new site side by side; no production build for speed), tell the user now, with what is
    needed, and agree what to do before spending rounds on it. Pass on anything it decided that
-   the user should know, such as where the What's changed page is visible.
+   the user should know, such as where the What's changed page is visible. If it says the user
+   must make a setting on their development site's build for the page to show there
+   (`SITE_REVIEW_PAGES=on`, where that site's settings live outside the repo), tell them now
+   what to set and where: the page is off unless a build is told to show it, so until they do,
+   it shows nowhere but a local copy.
 
 4. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind, and
    who the tester is, on what device, trying to do what (or which pages to measure or audit).
@@ -325,7 +329,8 @@ other round's.
    to delete); what changed round by round; what testers raised that was not changed, and why;
    every security finding that was not changed, in full, with its reason and what they would
    need to decide or do; anything else they need to do
-   (apply a database update, replace a key); and, when recording, where to read the record. Ask
+   (apply a database update, replace a key, set `SITE_REVIEW_PAGES=on` on the development
+   site's build if they haven't yet); and, when recording, where to read the record. Ask
    whether they want it pushed or a pull request opened (into the branch it was made from), if
    the session's rules haven't already settled that.
 

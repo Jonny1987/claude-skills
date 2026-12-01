@@ -63,11 +63,16 @@ which. Install with the command that keeps to the project's lock file (`npm ci`,
 `npm install`, and the like for other tools), and afterwards check `git status` shows nothing:
 getting the site running must not change any file git tracks.
 
-If the site shows anything only on its development copy (a banner, a link to **What's changed**),
-start it the way that hides that, so pictures look like the site people use. TODO(setup): say
-how (for example which environment variable switches the team pages off), and how to start a
-copy with them on, on a third port of its own, for reading your record on the What's changed
-page. Stop that copy when you have finished reading.
+The pages only the team sees (What's changed, its link, a development-site banner) are built in
+only when the site is started or built with `SITE_REVIEW_PAGES=on`, exactly that value; with
+nothing set, or any other value, they are left out. So a plain start, with nothing set, gives the
+copy that looks like the site people use, and that is how the "after" and "before" sites are
+started, for every picture and every tester. Check the variable isn't already set in the shell
+you start them from. TODO(setup): give the plain start command, and the command that starts a
+copy with `SITE_REVIEW_PAGES=on`, on a third port of its own, for reading your record on the
+What's changed page (if this project kept a switch of its own under another name, or one that
+is on unless told otherwise, say how each is started instead). Stop that copy when you have
+finished reading.
 
 For measuring speed, a development server that sends unoptimised code won't do. TODO(setup): the
 commands that build the site as it is built for the live site and serve what was built on a given
@@ -178,7 +183,8 @@ Stop the two development servers as well. Nothing here should show up in `git st
   `git -C "$SCRATCH/before" log -1 --oneline`), or the steps stop somewhere the fix doesn't show.
 - **The pictures differ all over.** Different data or scroll position: add `--reset`, and scroll
   the same element into view in the steps. If only the top differs by a strip's height, one site
-  is showing a development-only banner and the other isn't.
+  is showing a development-only banner and the other isn't: it was started with
+  `SITE_REVIEW_PAGES=on`. Restart it with nothing set.
 - **Dates or "Today" labels differ between sides, or the fix depends on the time.** Pass
   `--time 2026-11-24T11:00:00-05:00` to hold the browser's clock on both sides. This holds the
   browser's clock only: a server still draws pages, and checks what may be posted, with the real

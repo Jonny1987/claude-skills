@@ -5,9 +5,9 @@ import { formatRecordDate } from "@/lib/change-records";
 import { parseMarkdown } from "@/lib/simple-markdown";
 
 // EXAMPLE (TanStack Start + Tailwind). What's changed: the change records in docs/changes/, one
-// at a time, on the development site only. The production build drops the records and their
-// screenshots and answers "not found". Replace "this site" with the site's name, and add the
-// site's own header where marked.
+// at a time, only in a build told to switch the team pages on (the development site's). Any other
+// build, the live site's included, drops the records and their screenshots and answers "not
+// found". Replace "this site" with the site's name, and add the site's own header where marked.
 export const Route = createFileRoute("/changes")({
   validateSearch: (s: Record<string, unknown>): { record?: string | undefined } => ({
     record: typeof s["record"] === "string" ? s["record"] : undefined,

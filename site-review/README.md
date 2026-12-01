@@ -29,10 +29,10 @@ It works in any project. Before starting it asks three things:
    then the fixes.
 
 3. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
-   language with before-and-after evidence, on a page linked from your site's main page. The first
-   time, Claude adds that page to your repo, along with a `docs/changes/` folder and a rule that
-   later changes get recorded too. If no, you get the evidence in the chat and nothing is added
-   to your repo except the fixes.
+   language with before-and-after evidence, on a page linked from your development site's main
+   page (never the live one). The first time, Claude adds that page to your repo, along with a
+   `docs/changes/` folder and a rule that later changes get recorded too. If no, you get the
+   evidence in the chat and nothing is added to your repo except the fixes.
 
 ## How it works
 

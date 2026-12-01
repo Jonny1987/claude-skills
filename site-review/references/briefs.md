@@ -44,8 +44,12 @@ Do these in order.
 
 2. Get before-and-after evidence working.
    [RECORDING, and REPO/.claude/skills/change-record/ exists]
-   Read its SKILL.md and get the test copy running as its references/test-copy.md says. If it has
-   no scripts/measure-pair.mjs, it is an older copy. Bring it up to date from
+   Read its SKILL.md and get the test copy running as its references/test-copy.md says. Find how
+   the What's changed page is switched on. If it shows unless a build is told otherwise (it is
+   left out only when a build says it is the live one), follow "An existing page that is on
+   unless told otherwise" and the proof after it, in step 5 of
+   SKILL/references/add-whats-changed.md.
+   If it has no scripts/measure-pair.mjs, it is an older copy. Bring it up to date from
    SKILL/whats-changed/change-record/ without losing what was set up for this project:
    - Keep the repo's references/test-copy.md, and its scripts/test-data.sh if it has one.
    - If the repo's copy has no config.mjs, the project's details are written inside its old
@@ -89,9 +93,13 @@ Do these in order.
 6. Settle three addresses and keep to them:
    - the test copy: the site as it is now, started so that nothing only the team sees is showing
      (no link to What's changed, no development banner). Testers use this one and no other.
+     [RECORDING] The team pages are built in only when SITE_REVIEW_PAGES=on is set, so this is
+     a plain start with nothing set (unless the project kept a switch of its own, when
+     test-copy.md says how).
    - the "before" site: a second checkout outside the repo, on its own port, started the same way.
-   - [RECORDING] a third port for looking at the What's changed page, started with the team
-     pages showing. It is only run while someone is reading a record, and then stopped.
+   - [RECORDING] a third port for looking at the What's changed page, started with
+     SITE_REVIEW_PAGES=on. It is the only copy started that way, is only run while someone is
+     reading a record, and is then stopped.
 
 7. Write NOTES/site.md, for the agents who will fix things: those addresses; how to check each
    is answering and how to start it; how to move the "before" checkout to a commit; the
@@ -102,8 +110,8 @@ Do these in order.
    date, branch and "commits: START.." its header should carry.
 
 8. Write NOTES/for-testers.md, for the agents who will test: the address of the test copy and
-   nothing else's; how to check it is answering, and the command that starts it with the team
-   pages hidden if it isn't; the test people and passwords; how to open a browser on it from a
+   nothing else's; how to check it is answering, and the plain command that starts it if it
+   isn't, with nothing set; the test people and passwords; how to open a browser on it from a
    script (SCRIPTS/site-browser.mjs); where SCRIPTS is; and the production-build commands if any.
    Nothing in it about the review's plan, the record, the What's changed page, or what has been
    or will be changed.
@@ -115,8 +123,10 @@ Do these in order.
    copies aren't serving the same thing; put that right first.
 
 10. Leave the test copy running with the team pages hidden, and open it to check that no link to
-    What's changed shows on it. Run git status: getting the site running must have changed no
-    file that git tracks (apart from what you committed on purpose).
+    What's changed shows on it. [RECORDING] Check too that it really is a plain start: with
+    nothing set, the What's changed address answers "not found" on it. Run git status: getting
+    the site running must have changed no file that git tracks (apart from what you committed
+    on purpose).
 
 Send back only, in at most 30 lines:
 - what the site is for, in two or three sentences;
@@ -128,7 +138,10 @@ Send back only, in at most 30 lines:
 - the main public pages;
 - anything you couldn't get working, and what it needs;
 - anything you decided that the owner should know (where the What's changed page is visible,
-  an older change-record skill you updated), and any question only they can answer.
+  an older change-record skill you updated), and any question only they can answer;
+- [RECORDING] any setting the owner must make on their development site's build for What's
+  changed to show there (SITE_REVIEW_PAGES=on, and where), and whether an existing page that
+  was on unless told otherwise was switched round or left as it was.
 ```
 
 ## Tester
