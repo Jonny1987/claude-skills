@@ -80,8 +80,12 @@ onto two lines. It now sits at the same width on every page.
 - A change that alters nothing on any screen and nothing that can be measured (the site's tests
   or build, a tidy-up of the code, a database update that only hardens what already worked) is not a `###`
   fix. List it, one plain sentence
-  each, in a last part called `## N. Behind the scenes`. A set of changes that is all behind the
-  scenes still gets a record with just that part.
+  each, in a part called `## N. Behind the scenes`, after the parts with fixes. A set of changes
+  that is all behind the scenes still gets a record with just that part.
+- A record of a site review ends with a part called `## N. What was checked`, after every other
+  numbered part: a bulleted list, in plain words, of each thing people come to do that the
+  review tried and how it came out, and the parts of the site it didn't check. No `###`
+  headings, screenshots or tables.
 - The two screenshots of a pair show exactly the same thing: the same page, scroll position, test
   data, signed-in person and screen size, taken from the site just before and just after the
   change, so the only difference is the fix. Run the old and new versions against the same test

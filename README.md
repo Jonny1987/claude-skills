@@ -2,9 +2,9 @@
 
 Skills for [Claude Code](https://claude.com/claude-code). Each folder is one skill.
 
-| Skill                         | What it does                                                                                                                                                                                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`site-review`](site-review/) | Reviews a website or web app and improves it over several rounds. Each round a fresh agent tests the site in one particular way, another agent fixes what it found, and every fix comes with before-and-after evidence. Optionally records the results on a "What's changed" page in your repo. |
+| Skill                         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`site-review`](site-review/) | Reviews a website or web app and improves it over several rounds. It lists the site's areas so you can choose what gets reviewed, then each round a fresh agent tests the site in one particular way, another agent fixes what it found, and every fix comes with before-and-after evidence. It ends by saying what was checked and how each part came out. Optionally records the results on a "What's changed" page in your repo. |
 
 ## Installing a skill
 

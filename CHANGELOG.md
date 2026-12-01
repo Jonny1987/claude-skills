@@ -20,6 +20,54 @@ commit and gets an entry here.
 
 ## 1 December 2026
 
+### The owner chooses what gets reviewed, and is told what was checked
+
+The questions came before anything had looked at the site, so the owner couldn't be offered a
+choice of what to review, and a review of a large site covered whatever its testers happened to
+wander into. What people come to do existed only as aims made up for each round: never written
+down, never shown to the owner, never tracked, and a task that needs two people was never tried
+as one. Nothing said at the end what had been checked and what hadn't.
+
+- **A survey first.** A new survey agent reads the repo (pages, navigation, README, any guide,
+  feature flags) without running the site or changing anything, and writes `NOTES/flows.md`: the
+  site's areas, each with its pages, and every flow in them, with who does it, what "done"
+  looks like, whether it needs two people, and whether it can't be tried on a local copy. The
+  organiser now looks, then asks.
+- **Four questions instead of three.** The new one is which parts of the site: the core areas
+  (recommended), everything, or areas the owner chooses. The message shows the areas and their
+  flows so lines can be added or struck, gives sizes in flows and testers rather than time or
+  cost, and says that what is left out is not checked in any way, security included. A request
+  that names a part of the site sets the scope without asking; with nobody to ask, it is the
+  core areas.
+- **The scope holds for every kind of round.** Personas' aims come only from flows in it; speed
+  measures only its pages; search and sharing checks only its public pages and the site-wide
+  files they rely on; security reads its features and the sign-in and permission rules they rest
+  on, and only notes, without investigating, a serious weakness elsewhere. Findings outside it
+  are listed as not changed, "outside the agreed scope", except open security weaknesses, which
+  still go only to the owner in the chat.
+- **Rounds stay unscripted.** A round's tester is still a persona with an aim who never sees the
+  list or the scope. The organiser picks aims that pass through in-scope flows, core first, and
+  ticks flows off from one new line in the tester's return: what it set out to do, what it got
+  done, and what it couldn't finish.
+- **The set-up agent checks the list** against the running site for the scope, corrects and adds
+  flows, marks those that can't be tried locally, and makes the test people and data to walk
+  every one, including a second account for two-person flows. The list stays out of what
+  testers read.
+- **The final pass walks every flow in the scope** after the last fix, against what "done" looks
+  like: up to about eight flows per fresh tester, phone and computer in turn, one tester playing
+  both people of a two-person flow. The last tester also opens each left-out area's pages, only
+  to check they still load. A flow fixed after the final pass is walked once more.
+- **Coverage is reported.** The closing summary lists each flow as worked, fixed and now working,
+  still failing, or not possible locally, each with why, and names the areas left out as not
+  checked. When recording, the record's opening says what the scope was and a last part,
+  "What was checked", says the same in plain words. The record format describes that part.
+
+Tested: the record checker, unchanged, on a sample record whose last part is "## 2. What was
+checked" with only a bulleted list, after a part with one fix and a real phone-sized pair. It
+passed ("✓ 2026-12-01-sample: 1 fix, 1 before-and-after pair"). Every script still passes
+`node --check`, and every file passes Prettier. Not tested: a live review using the survey, the
+scope question, flow tracking or the new final pass; that needs a real run with agents.
+
 ### The What's changed page is off unless a build switches it on
 
 The example page was left out of a build only when that build said it was the live site

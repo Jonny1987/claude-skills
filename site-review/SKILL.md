@@ -1,6 +1,6 @@
 ---
 name: site-review
-description: Reviews a website or web app and improves it over several rounds - each round a fresh agent tests the site (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, another agent fixes it, and the next round's tester checks that fix before looking further. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first asks what kinds of improvement they want, how many rounds to run, and whether to record the results, with before-and-after evidence, on a "What's changed" page that it adds to the repo.
+description: Reviews a website or web app and improves it over several rounds - each round a fresh agent tests the site (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, another agent fixes it, and the next round's tester checks that fix before looking further. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first surveys the site's code to list its areas and the flows people go through, then asks what kinds of improvement they want, which areas to review, how many rounds to run, and whether to record the results, with before-and-after evidence, on a "What's changed" page that it adds to the repo. It ends by reporting which flows were checked and how each came out.
 ---
 
 # Reviewing and improving a site in rounds
@@ -30,29 +30,48 @@ What makes this work:
 - **A notes folder** outside the repo (`NOTES`) that agents read from and write to. The detail
   lives there: how to run the site, each tester's full report, each fixer's full account. You pass
   agents the paths, not the contents.
-- **Written briefs.** `references/briefs.md` in `SKILL` has one for each kind of agent: set-up,
-  tester, fixer, reviewer, finisher. Read that file now. Each brief says what the agent reads,
-  does, writes, and sends back.
+- **Written briefs.** `references/briefs.md` in `SKILL` has one for each kind of agent: survey,
+  set-up, tester, fixer, reviewer, finisher. Read that file now. Each brief says what the agent
+  reads, does, writes, and sends back.
 - **Short returns.** A brief asks for a few lines back. Don't ask an agent to send you its
   report, a diff, or a picture; if you need more, ask it one specific question.
 - **One agent at a time.** They share one working folder, one test copy of the site and one set
   of test data, so wait for each to finish before starting the next.
 - **A fresh agent every time.** Never reuse a tester, and never give a tester another agent's
-  report: someone who knows what was changed, or what is suspected, finds what they were told to
-  find.
+  report, the list of flows or the scope (a tester in the final pass is given only its own few
+  flows): someone who knows what was changed, what is suspected or what is being checked finds
+  what they were told to find.
 
 The few things you do read and run yourself are small: `git status`, `git log --oneline`, the
-record check's result, and your own `NOTES/progress.md`.
+record check's result, the list of flows in `NOTES/flows.md` (one line a flow), and your own
+`NOTES/progress.md`.
 
 If you have no way to start agents, tell the user the review will have to be shorter for it,
-suggest three rounds, and play each role yourself in turn, still writing the notes files so that
-you can pick the thread up from them.
+suggest three rounds, and play each role yourself in turn, starting with the survey, still
+writing the notes files so that you can pick the thread up from them.
 
-## Start by asking three things
+## Look, then ask
 
-Ask before doing anything else, in one go (with the question tool if you have one, otherwise in
-chat). Skip a question the request already answers ("speed it up" answers the first, "do five
-rounds" the second).
+You can't offer a choice of what to review until something has looked at the site, so a quick
+survey of its code comes before any question. Tell the user in a line that you are taking a few
+minutes to look at the site first.
+
+1. **Make the notes folder**, outside the repo: a folder of its own in your scratch space (or
+   `mktemp -d`). Everything below called `NOTES/…` goes in it.
+
+2. **Start the survey agent** with the survey brief. It only reads the repo: it doesn't run the
+   site, needs no test copy, changes no file, and should take minutes. It writes
+   `NOTES/flows.md`, the list of every **flow** on the site: one thing a person comes to do, with
+   who does it, what they do, and what "done" looks like ("a host lists a session, and sees it on
+   the map"). It sends back what the site is for; the site's **areas**, about five to twelve, in
+   plain words ("finding sessions", "hosting", "groups", "account"), each with what it lets
+   people do, how many flows it has, and whether it looks core or secondary and why; anything
+   that looks hidden or unfinished; and the public pages. Read `NOTES/flows.md`: you need it to
+   ask about the scope and to plan the rounds.
+
+Then ask four things, in one go (with the question tool if you have one, otherwise in chat).
+Skip a question the request already answers ("speed it up" answers the first, "the sign-up
+flow" the second, "do five rounds" the third).
 
 1. **What kinds of improvement?** They can choose several. Offer all eight, each with its few
    words of explanation:
@@ -73,12 +92,36 @@ rounds" the second).
    ("behind the page"), and say the second may be left empty. If they don't choose, or say "you
    decide", use ease of use, wording and content, and things that break.
 
-2. **How many rounds?** Offer 3 (a quick pass), 5, and 10 (thorough). Say in a few words what a
+2. **Which parts of the site?** Offer:
+   - **The core areas** (recommended), naming them ("finding sessions, hosting and your
+     account").
+   - **Everything**: say how many areas and flows that is, and that it takes proportionally
+     longer.
+   - **Let me choose**, followed by the areas to tick. If your question tool allows only four
+     choices per question, split the areas the way the kinds are split above, into questions of
+     up to four that each allow several answers, or give them as a numbered list in chat to
+     answer with numbers.
+
+   In the message that asks, show the areas with their flows, one line each, so the owner can
+   add or strike lines by replying. For a large site, show the flows of the core areas and only
+   how many the others have. Say plainly: "Features you leave out are not checked in any way,
+   including for security, even if their code is live." Give sizes in flows, rounds and
+   final-pass testers (one for about every eight flows in the scope; see "After the last
+   round"), never in time or cost, which you can't know: "Everything: 9 areas, 64 flows, about 8
+   testers at the end. The core areas: 3 areas, 21 flows, 3 testers at the end."
+
+   **If the request named a part of the site** (the sign-up flow, hosting), that is the scope:
+   skip this question, and say in the same message which areas and flows it covers and that the
+   rest won't be checked.
+
+3. **How many rounds?** Offer 3 (a quick pass), 5, and 10 (thorough). Say in a few words what a
    round is: one fresh tester looking at one kind of improvement, then the fixes for what they
    found. More rounds take proportionally longer. If they chose more kinds than rounds, say so
-   and ask whether to add rounds or which kinds matter most.
+   and ask whether to add rounds or which kinds matter most. If the scope has many more flows
+   than the rounds can pass through, say that the rounds will reach only some of them and the
+   final pass walks every one.
 
-3. **Record the results on a What's changed page?**
+4. **Record the results on a What's changed page?**
    - **Yes.** Every fix is written up in plain language with before-and-after evidence (a pair of
      screenshots, or a table of measurements for fixes that can't be seen) and shown on a What's
      changed page linked from the main page of the development site (never the live one). Say
@@ -101,21 +144,19 @@ renamed, and the session's own rules usually say to push only to the branch it m
 changes where the work is pushed, so that is the user's to agree to. Ask it as one more question:
 "Put the review on `site-review/YYYY-MM-DD`? This session's branch `NAME` would be renamed to
 it." Skip the question when the branch is already called `site-review/…`, or when the user's
-request or the project's instructions already say the session's branch may be renamed. If they say no, keep the session's branch as it is.
+request or the project's instructions already say the session's branch may be renamed. If they
+say no, keep the session's branch as it is.
 
-If there is nobody to ask, run ten rounds of ease of use, wording and content, and things that
-break, record on a What's changed page only when the repo already has one, and leave a session's
-own branch under the name it has.
+If there is nobody to ask, review the core areas over ten rounds of ease of use, wording and
+content, and things that break, record on a What's changed page only when the repo already has
+one, and leave a session's own branch under the name it has.
 
-If the user named an area to focus on (the sign-up flow, the phone layout), keep every round
-inside it.
+Write the scope in `NOTES/progress.md`: the areas in it, the areas left out, and any flow lines
+the owner added or struck (change `NOTES/flows.md` to match).
 
 ## Set up
 
-1. **Make the notes folder**, outside the repo: a folder of its own in your scratch space (or
-   `mktemp -d`). Everything below called `NOTES/…` goes in it.
-
-2. **Put the review on a branch of its own, `site-review/YYYY-MM-DD`** (today's date; add `-2`
+1. **Put the review on a branch of its own, `site-review/YYYY-MM-DD`** (today's date; add `-2`
    if that name is taken, here or on the remote). It starts from where the user is now, because
    that is what they chose to have reviewed. Don't switch to `main`, `development` or any other
    branch first.
@@ -159,12 +200,17 @@ inside it.
    - Follow the session's own rules about when to push. Without any, don't push and don't open a
      pull request unless the user asks.
 
-3. **Start the set-up agent** with the set-up brief. It finds out how the project runs, gets the
-   before-and-after evidence working (adding the What's changed page to the repo if the user
-   said yes and it isn't there), makes up test people, and writes `NOTES/site.md` and
-   `NOTES/for-testers.md` for the agents that follow. It sends back what the site is for, the
-   kinds of people who use it and what each wants from it, the kinds of account, the main things
-   people come to do, and anything it couldn't get working.
+2. **Start the set-up agent** with the set-up brief and the scope. It finds out how the project
+   runs, gets the before-and-after evidence working (adding the What's changed page to the repo
+   if the user said yes and it isn't there), and writes `NOTES/site.md` and
+   `NOTES/for-testers.md` for the agents that follow. Once the site runs, it checks
+   `NOTES/flows.md` against the real site for the areas in the scope: it corrects flows that
+   aren't as described, adds any the survey missed, marks those that can't be walked on a local
+   copy and why, and makes the test people and data needed to walk every flow in the scope,
+   including a second account for flows that need two people. The flow list stays out of
+   `NOTES/for-testers.md`. It sends back the kinds of people who use the site and what each wants
+   from it, the kinds of account, what it changed in the flow list, and anything it couldn't get
+   working.
 
    When it has finished, note the commit the branch is now at as `AFTER_SETUP`
    (`git rev-parse HEAD`); the code reviewer looks at what changed after it.
@@ -178,18 +224,20 @@ inside it.
    what to set and where: the page is off unless a build is told to show it, so until they do,
    it shows nowhere but a local copy.
 
-4. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind, and
-   who the tester is, on what device, trying to do what (or which pages to measure or audit).
+3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind; who
+   the tester is, on what device, trying to do what; and which flows in the scope that aim should
+   pass through (or, for a round that measures or audits, which pages or features in the scope it
+   examines).
    - **A different person every round.** Every round in which the tester uses the site (ease of
      use, wording and content, look and consistency, accessibility, things that break) gets a
      persona of its own, drawn from the kinds of people who really use this site: who they are in
-     life, why they have come today, and what they want to get done. "A retired teacher who
-     wants to book a walking tour for her club of twelve", not "a new user". Give each a
-     different role and a different aim, so that between them they want different things from
-     the site and take different paths through it. No two rounds share a persona. If the set-up
-     agent couldn't say who uses the site, ask the user rather than guess. Rounds that measure
-     or audit (speed, search and sharing, security) have no persona; choose their pages from the
-     paths the personas take.
+     life, why they have come today, and what they want to get done, an aim drawn only from
+     flows in the scope. "A retired teacher who wants to book a walking tour for her club of
+     twelve", not "a new user". Give each a different role and a different aim, so that between
+     them they want different things from the site and take different paths through it. No two
+     rounds share a persona. If the set-up agent couldn't say who uses the site, ask the user
+     rather than guess. Rounds that measure or audit (speed, search and sharing, security) have
+     no persona; "Keeping to the scope" below says what each examines.
    - **One kind per round.** Share the rounds between the chosen kinds, more to the ones the user
      stressed. With one kind chosen, every round is that kind, with a different person, device,
      task or part of the site each time.
@@ -198,16 +246,43 @@ inside it.
      noticed; then things that break and ease
      of use, whose fixes change the most; then wording, look and accessibility; speed and search
      and sharing last, measured on the site as it will ship.
-   - Between them the personas should cover the site: each kind of person it is for, people new
-     to it and people coming back, each kind of account, a phone (most rounds), a computer, and
-     the main things people come to do. A persona's aim is something that person would really
-     want ("find something for Thursday evening and sign up for it"), not a feature to inspect.
+   - **Between them, the rounds pass through as many flows in the scope as they can**, core flows
+     first, and the personas cover each kind of person the site is for, people new to it and
+     people coming back, each kind of account, a phone (most rounds) and a computer. A persona's
+     aim is something that person would really want ("find something for Thursday evening and
+     sign up for it"), chosen so that it takes them through one or more flows; it is not a list
+     of flows or a feature to inspect. The tester is never told which flows its aim passes through,
+     or that there is a list: rounds are for finding what nobody thought to look for, and the
+     final pass is where the list is walked.
    - Adjust the later rounds as you learn where the trouble is.
 
    Keep `NOTES/progress.md` up to date as you go: the branch and `START`, the answers to the
-   three questions, the plan, and for each finished round what was fixed, what was not changed
-   and why, and the next tester's opening task. If this conversation is ever cut short or
-   summarised, that file is how you carry on.
+   four questions (the scope as the areas in it and the areas left out), the plan, each flow in
+   the scope with where it stands (not walked yet; worked; failed, with the finding; fixed in
+   round N; can't be walked on a local copy, with why), and for each finished round what was
+   fixed, what was not changed and why, and the next tester's opening task. If this
+   conversation is ever cut short or summarised, that file is how you carry on.
+
+## Keeping to the scope
+
+The scope the owner chose holds for every kind of round, because they were told that what they
+left out would not be checked, and a review that wanders outside it spends their rounds on what
+they didn't ask for.
+
+- **Rounds in which a tester uses the site:** the persona's aim is drawn only from flows in the
+  scope. The tester isn't told the scope; its aim keeps it there.
+- **Speed:** only the pages of features in the scope are measured.
+- **Search and sharing:** only public pages in the scope, and the site-wide files they depend on,
+  such as `robots.txt` and the sitemap.
+- **Security:** the pages, server functions and data rules of the features in the scope, and the
+  sign-in and permission rules those features rest on. Those rules are part of checking the
+  features' security, not a widening of the scope. If the reviewer notices a serious weakness
+  outside the scope while reading shared code, it says so in one line and doesn't investigate.
+- These three are the exception to testers not knowing the scope: they read code or measure
+  pages, so their brief names the features or pages in the scope.
+- **A finding outside the scope is not fixed.** It goes under "Found but not changed" with the
+  reason "outside the agreed scope". A security weakness outside the scope is treated like any
+  open one: it goes to the owner in the chat, never into the repo (see "Security rounds").
 
 ## Each round
 
@@ -216,32 +291,39 @@ inside it.
    to do. It never learns that this is a check, or what was changed.
 
    It writes its full report to a file under `NOTES` and sends back a line on how the
-   opening task went and a numbered list of findings, one line each.
+   opening task went, a line on what it set out to do, what it got done and what it couldn't
+   finish, and a numbered list of findings, one line each.
+
+   From that one line, update in `NOTES/progress.md` each flow the round's aim passed through:
+   worked, or failed with the finding that stopped it. That is how flows are ticked off without
+   the tester knowing about them. Rounds that measure or audit walk no flows.
 
 2. **Choose what to fix**, from that list. You decide; don't ask the user which findings to fix.
    If the opening task went badly, the last round's fix didn't work for a newcomer: that goes
    first. Then take what matters most to the people using the site. Leave out matters of taste,
-   and anything that would change what the site is for. Several small fixes in a round are fine.
-   A security round is chosen the same way, with more to weigh: see "Security rounds" below.
+   and anything that would change what the site is for, and anything outside the scope. Several
+   small fixes in a round are fine. A security round is chosen the same way, with more to weigh:
+   see "Security rounds" below.
 
    **Every finding you leave out needs its reason**, in a sentence the site's owner would accept
    ("a matter of taste: the tester preferred a darker green", "would change what the site is
-   for: it asks for paid bookings"). Nothing a tester raised is dropped silently: what isn't
-   changed is listed, with its reason, in that round's part of the record. Write the numbers and
-   reasons in `NOTES/progress.md`.
+   for: it asks for paid bookings", "outside the agreed scope"). Nothing a tester raised is
+   dropped silently: what isn't changed is listed, with its reason, in that round's part of the
+   record. Write the numbers and reasons in `NOTES/progress.md`.
 
 3. **Start a fresh fixer** with the fixer brief: the report's path, the numbers of the findings
    to fix in order, the numbers of the findings you left out with the reason for each, and, when
-   recording, the round's part heading (`## 3. Finding your booking
-again`) and its opening line on how it was tested ("Tested by someone new to the site, on a
-   phone, trying to …", "Measured on the three busiest pages").
+   recording, the round's part heading (`## 3. Finding your booking again`) and its opening line
+   on how it was tested ("Tested by someone new to the site, on a phone, trying to …", "Measured
+   on the three busiest pages of finding and hosting sessions").
 
    It fixes one thing at a time, takes each fix's evidence from the old and new site side by
    side, writes the record when recording, runs the project's checks, and commits. When
    recording, it ends the round's part with a "Found but not changed" list: the findings you
-   left out and any it could not fix itself, each with its reason. It sends back
-   each fix with its evidence, what it didn't fix and why, anything that needs a security
-   review, and an opening task for the next tester.
+   left out and any it could not fix itself, each with its reason. It sends back each fix with
+   its evidence, what it didn't fix and why, anything that needs a security
+   review, and an opening task for the next tester. When it fixed what stopped a flow, mark that
+   flow fixed in this round; the final pass walks it again.
 
    If you chose nothing to fix but the tester raised findings, still start a fixer, with no
    findings to fix: its job is then to write the round's part with that list.
@@ -269,10 +351,11 @@ A security round runs like any other: the reviewer reports, you choose, a fixer 
 ask the user which findings to fix. But a mistaken security "fix" can lock people out of their
 accounts, expose what was private, or lose data, so three things are different:
 
-1. **The tester is a reviewer** who reads the code and probes the local test copy (the tester
-   brief covers this). For each finding it confirmed there, it sends back what someone could do
-   that they shouldn't, how serious it is, what would be changed to close it, and what that
-   change could break. That is what you choose from, without reading its report.
+1. **The tester is a reviewer** who reads the code and probes the local test copy, for the
+   features in the scope (the tester brief covers this). For each finding it confirmed there, it
+   sends back what someone could do that they shouldn't, how serious it is, what would be
+   changed to close it, and what that change could break. That is what you choose from,
+   without reading its report.
 2. **Weigh what a fix could break against what it closes.** Fix what is serious and can be
    closed without changing what the right people can do. Leave a finding unchanged, with the
    reason, when:
@@ -296,6 +379,8 @@ only:
   decide or do.
 - In the record, the round's "Found but not changed" list says only how many there are and that
   they were reported to the site's owner directly. Nothing about what they are, and no reasons.
+- A serious weakness the reviewer noticed outside the scope is one of them. Pass on its line as
+  it came, and say that it was not looked into because it is outside the agreed scope.
 - They never go into `NOTES` files a tester reads, a commit message, or the "Still to do" part.
 
 Also:
@@ -309,30 +394,49 @@ Also:
 ## Around the halfway point
 
 With five rounds or more, start a code reviewer (its brief is in `references/briefs.md`) on
-everything the rounds have changed, which is everything since `AFTER_SETUP`. Choose from its findings as you would a tester's and send a
-fixer after them. When recording, anything people would notice is a fix with its evidence, the
-rest goes under "Behind the scenes", and what you left out is listed with its reason like any
-other round's.
+everything the rounds have changed, which is everything since `AFTER_SETUP`. Choose from its
+findings as you would a tester's and send a fixer after them. When recording, anything people
+would notice is a fix with its evidence, the rest goes under "Behind the scenes", and what you
+left out is listed with its reason like any other round's.
 
 ## After the last round
 
-1. **One broad pass over the whole site** by two fresh testers, each a persona not used before,
-   one on a phone and then one on a computer (the tester brief says how to fill it in for this). It is there to catch anything
-   the rounds broke. Choose from what the two of them find as in any round, and send one fixer
-   after it, with what you left out and why.
+1. **Walk every flow in the scope**, after the last fix, against what "done" looks like for it.
+   The rounds passed through only some flows, and a fix in a later round can break one an
+   earlier round found working; this is where each is shown to work as the site now stands.
+   - Share the flows out among fresh testers, up to about eight each, with the outcome for each.
+     These testers see their own flows, but not the whole list, the scope, or what was changed.
+     Leave out flows that can't be walked on a local copy.
+   - Each is still a persona not used before, for whom those flows make sense. Alternate phone and
+     computer, and give the core flows to the testers on a phone. One tester at a time.
+   - A flow that needs two people is walked by one tester playing both, with two accounts in two
+     browser windows.
+   - The last of them also opens the pages of each area outside the scope, signed out and signed
+     in, only to confirm that each loads without an error: a fix to a shared piece can break a
+     page nobody was testing. This is not a review of those pages.
+
+   The tester brief says how to fill it in for this. Update each flow's state from what they send
+   back, choose from all they found as in any round, and send one fixer after it, with what you
+   left out and why. A flow that failed and was then fixed is walked once more, by one more fresh
+   tester given only those flows. If it still fails, it stays failed, with why, and goes among
+   what wasn't changed in the final check's part.
+
 2. **When recording, start the finisher**, with what was not changed in each part and why, from
-   `NOTES/progress.md` (for security findings, only how many). It checks that every part lists
-   them, completes the record, runs the check, and reads the record on the What's changed page
-   as its readers will.
+   `NOTES/progress.md` (for security findings, only how many), the scope, and the coverage below.
+   It checks that every part lists them, says in the record's opening what the scope was, adds a
+   last part on what was checked, completes the record, runs the check, and reads the record on
+   the What's changed page as its readers will.
 3. **Give the user a closing summary**: the branch the work is on and the branch it was made
    from (and, if a session's branch was renamed, its old name, in case it is still on the remote
-   to delete); what changed round by round; what testers raised that was not changed, and why;
-   every security finding that was not changed, in full, with its reason and what they would
-   need to decide or do; anything else they need to do
-   (apply a database update, replace a key, set `SITE_REVIEW_PAGES=on` on the development
-   site's build if they haven't yet); and, when recording, where to read the record. Ask
-   whether they want it pushed or a pull request opened (into the branch it was made from), if
-   the session's rules haven't already settled that.
+   to delete); what changed round by round; **what was checked**: every flow in the scope, as
+   worked, fixed (in which round) and now works, still fails (with why; it is also among what
+   wasn't changed), or couldn't be walked on a local copy (with why), and the areas outside the
+   scope named as not checked; what testers raised that was not changed, and why; every
+   security finding that was not changed, in full, with its reason and what they would need to
+   decide or do; anything else they need to do (apply a database update, replace a key, set
+   `SITE_REVIEW_PAGES=on` on the development site's build if they haven't yet); and, when
+   recording, where to read the record. Ask whether they want it pushed or a pull request opened
+   (into the branch it was made from), if the session's rules haven't already settled that.
 
 ## Rules that hold throughout
 
@@ -356,8 +460,10 @@ other round's.
 - You choose what gets fixed and say why the rest wasn't. The user is not asked to pick
   findings, and no finding disappears: each one is either fixed, with its evidence, or listed as
   not changed, with its reason.
+- The scope holds for every kind of round. What is outside it is not reviewed, not fixed, and
+  named at the end as not checked, so the owner never takes an area for checked when it wasn't.
 - If a round's tester finds nothing worth fixing, say so and give the next round a different
-  person, task or part of the site rather than inventing changes. Stopping early with a reason is
+  person, task or part of the scope rather than inventing changes. Stopping early with a reason is
   better than rounds of churn.
 
 ## Without a What's changed page
@@ -369,7 +475,7 @@ recording lines out of the briefs, skip the record check and the finisher, and i
 summary give each fix a short heading, one to three plain sentences on what was wrong and what
 happens now, and its two pictures (Before first) or its table. After the fixes, list what was
 found and not changed, each with its reason: with no record, the chat is the only place it is
-written down.
+written down. What was checked goes in the closing summary only.
 
 At the end, mention once that the same process can keep a What's changed page in the repo, in
 case they want it next time.

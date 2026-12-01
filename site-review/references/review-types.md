@@ -131,9 +131,9 @@ say so in your report: it gets a separate security review.
 they show (oversized pictures, unused code, fonts), content that jumps about as it loads, a page
 that freezes while scripts run, and things loaded up front that could wait.
 
-**Testing it.** Measure rather than play a person. Measure the pages people land on and use most,
-say which are slowest and heaviest, and look into why (the largest files, what holds up the first
-paint):
+**Testing it.** Measure rather than play a person. Measure the pages your brief names, which are
+those of the parts of the site this review covers, and no others. Say which are slowest and
+heaviest, and look into why (the largest files, what holds up the first paint):
 
 ```sh
 node SCRIPTS/measure-pair.mjs --kind speed --after http://localhost:8080 --path /
@@ -157,8 +157,9 @@ are told to stay out of by mistake (or aren't, when they should be: admin and ac
 content that only exists after scripts run, which link previews never see; several main headings
 or none; no stated language; missing `robots.txt` or sitemap on a public site.
 
-**Testing it.** Audit rather than play a person. Check each kind of public page (home, a listing,
-a detail page, an article) and report what is missing or wrong:
+**Testing it.** Audit rather than play a person. Check each kind of public page among those your
+brief names (home, a listing, a detail page, an article), and the site-wide files they depend on
+(`robots.txt`, the sitemap), and report what is missing or wrong:
 
 ```sh
 node SCRIPTS/measure-pair.mjs --kind sharing --after http://localhost:8080 --path /
@@ -189,10 +190,10 @@ keys, passwords or tokens in the code, its history or what is sent to the browse
 data sent to the browser than the page shows; sign-in and password reset that can be abused;
 out-of-date packages with known holes.
 
-**Testing it.** Read the code and probe the local test copy:
+**Testing it.** Read the code and probe the local test copy, for the features your brief names:
 
-1. Read how sign-in, sessions and permissions work, and every place the server or database decides
-   who may read or write what.
+1. Read how sign-in, sessions and permissions work, which those features rest on, and every place
+   the server or database decides who may read or write what in those features.
 2. Try it as the wrong person on the local test copy, with two made-up accounts and signed out:
    ask for each other's things, call the server's functions directly, skip steps.
 3. Search the repo and what the browser receives for secrets, and run the package manager's audit
@@ -205,6 +206,11 @@ setting outside the repo). Only what you confirmed on the test
 copy is a finding; say separately what you suspect but couldn't confirm. Only ever probe the
 local test copy, never the live site or a hosted database. If you find a key or password, say
 where it is and never copy its value anywhere.
+
+Stay with the features your brief names. The owner chose what gets reviewed, and was told the
+rest would not be checked. If, while reading code those features share with others, you notice a
+serious weakness in another part of the site, say so in one line, marked as outside what you
+were asked to review, and don't investigate it further.
 
 **Fixing it** (only the findings your brief names). Evidence is what the wrong person now gets
 when they try: a pair if there is a screen to show, otherwise a hand-written before-and-after

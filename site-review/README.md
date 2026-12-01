@@ -5,7 +5,8 @@ rounds. Each round a fresh AI agent tests the site in one particular way, usuall
 person with their own role and aim, and reports what it found, a second agent fixes it, and the next round's tester checks that fix before looking
 further.
 
-It works in any project. Before starting it asks three things:
+It works in any project. It first takes a few minutes to read through your site's code and list
+its areas and what people do in each, then asks four things:
 
 1. **What kinds of improvement?** Choose any of:
 
@@ -25,10 +26,14 @@ It works in any project. Before starting it asks three things:
    you know or can do, is left as it is and reported to you in the chat with the reason. It is
    never written into your repo while it is still open.
 
-2. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
+2. **Which parts of the site?** The core areas (recommended), everything, or areas you choose.
+   You see the areas and what people do in each, and can add or strike lines. Parts you leave
+   out are not checked in any way, security included, even if their code is live.
+
+3. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
    then the fixes.
 
-3. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
+4. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
    language with before-and-after evidence, on a page linked from your development site's main
    page (never the live one). The first time, Claude adds that page to your repo, along with a
    `docs/changes/` folder and a rule that later changes get recorded too. If no, you get the
@@ -49,6 +54,27 @@ It works in any project. Before starting it asks three things:
   happen in a separate agent that starts fresh, writes its detail to a notes folder outside your
   repo, and hands back a few lines. That keeps a long review from running out of room in the
   conversation, and keeps each tester from knowing what was changed before it.
+
+## Choosing what gets reviewed
+
+A large site has more in it than a few rounds can cover, and a review that wanders into whatever
+its testers happen to find leaves you not knowing what was looked at. So before any question,
+an agent reads the site's code (without running it or changing anything) and lists its areas,
+such as "finding sessions", "hosting" or "account", and every **flow** in them: one thing a
+person comes to do, with who does it and what they see when it has worked. It marks which areas
+look core to the site and points out anything that looks hidden or unfinished.
+
+You choose the areas, and everything the review does keeps to them: who the testers play, which
+pages are measured, and what the security review reads (plus the sign-in and permission rules
+those areas rely on). Something a tester notices outside them is listed as not changed, with
+that reason.
+
+The testers in each round still aren't shown the list: each is a person with an aim of their
+own, and Claude only chooses aims that pass through the flows you chose. After the last fix, fresh
+testers walk every flow in your scope and check it ends as it should. The closing summary, and
+the last part of the What's changed record, list each flow as worked, fixed and now working,
+still failing (with why), or not possible to try on a local copy (with why), and name the areas
+you left out as not checked.
 
 ## Before-and-after evidence
 
@@ -99,7 +125,7 @@ or be specific, and it skips the questions you've already answered:
 |                                   |                                                                                                                                                                                          |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SKILL.md`                        | The process Claude follows as organiser.                                                                                                                                                 |
-| `references/briefs.md`            | The written instructions it gives each agent: set-up, tester, fixer, reviewer, finisher.                                                                                                 |
+| `references/briefs.md`            | The written instructions it gives each agent: survey, set-up, tester, fixer, reviewer, finisher.                                                                                         |
 | `references/review-types.md`      | For each kind of improvement: who the tester is, how they test, and what counts as evidence.                                                                                             |
 | `references/add-whats-changed.md` | How Claude adds the What's changed page to a repo, the first time you say yes.                                                                                                           |
 | `whats-changed/change-record/`    | The record format and the scripts: matched before-and-after screenshots, measurements (speed, accessibility, search and sharing), and a checker. Copied into your repo when you say yes. |

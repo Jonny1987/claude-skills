@@ -101,8 +101,9 @@ would show nothing: if the fix can be seen, it gets a pair, and may have a table
 
 Only a change that alters nothing on any screen and nothing that can be measured has neither:
 the site's tests or build, a tidy-up of the code, a database update that only hardens
-what already worked. Those are not `###` fixes. List them, one plain sentence each, in a last part called `## N. Behind the scenes`,
-saying what it means for running the site. A set of changes that is all behind the scenes still
+what already worked. Those are not `###` fixes. List them, one plain sentence each, in a part
+called `## N. Behind the scenes` after the parts with fixes, saying what it means for running the
+site. A set of changes that is all behind the scenes still
 gets a record with just that part. Don't use this part to skip a pair or a measurement that is
 merely awkward to take; the check counts them against the files you changed and will say so.
 
@@ -260,6 +261,9 @@ The rules that make a pair honest hold for a table too:
   then a `Before` and an `After` column. Under it, one sentence on how it was measured.
 - What was found and not changed goes last in its part, under `### Found but not changed`, one
   line each with its reason (see above).
+- A record of a site review ends with `## N. What was checked`, after every other numbered
+  part: a bulleted list of each thing people come to do that the review tried and how it came
+  out, and the parts of the site it didn't check. No `###` headings, screenshots or tables.
 - Open the record with a short paragraph on how the work was done, one on the screenshots (they
   come from a test copy with made-up people), and one on database updates if there are any.
 - Finish the header last, in a small closing commit of its own: `commits` is the short hash of the
