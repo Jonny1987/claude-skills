@@ -26,7 +26,7 @@ commit and gets an entry here.
 The survey brief was followed by a fresh agent on a throwaway copy of a real project. Reading
 only, in about three minutes, it listed 11 areas and 71 flows, each with a unique id and what
 "done" looks like, 14 of them needing two people, and left the repo untouched. It also listed
-the team's own pages as an area of the site, and marked 8 of the 11 areas core, so "the core
+the team's own pages as an area of the site, and marked 7 of the 11 areas core, so "the core
 areas" would hardly have narrowed anything. A second fresh agent then read the whole skill cold,
 as each role in turn, and found gaps in the two changes above.
 
@@ -72,7 +72,10 @@ as each role in turn, and found gaps in the two changes above.
   flows in the scope can't be walked locally and what would make them walkable.
 
 Tested: the survey brief, by a fresh agent on a real project, as above; Prettier and
-`node --check` on every file. Not tested: a full live review, and the briefs as changed here.
+`node --check` on every file. The survey brief as changed here was then followed again by another
+fresh agent on the same project: 10 areas and 66 flows in under three minutes, the team's pages
+left out, and three areas recommended as the core. Not tested: a full live review, and the other
+briefs as changed here.
 
 ### The owner chooses what gets reviewed, and is told what was checked
 
