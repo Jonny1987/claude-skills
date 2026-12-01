@@ -32,14 +32,18 @@ Find out, and tell the user in a few lines:
   hosted backend);
 - whether there is a development or staging site separate from the live one, and how a build knows
   which it is;
+- whether the live site is served from the same build as the development or staging one (a build
+  made once and promoted from staging to live, say). If it is, a switch read while building
+  would publish everything the moment that build went live, so step 5 needs another way;
 - where that development or staging site's build settings live: in the repo (a CI workflow, a
   config file) or outside it (a hosting dashboard). The page is switched on there by a setting
   (step 5), so you need to know whether you can make it yourself or the owner has to;
 - which branch work is merged into.
 
 One thing is the owner's to decide: **where the What's changed page is visible.** If you can ask
-them, ask: on a separate development or staging site only (recommended when there is one), or,
-when there is only one site, on an unlisted address there, or locally only. If you can't ask
+them, ask: on a separate development or staging site only (recommended when there is one), or
+locally only. Never offer the live site, not even at an unlisted address: an address nobody links
+to is still public, and a record's screenshots can be found. If you can't ask
 (you are an agent working from a brief), take the cautious choice and say in your report what
 you chose and that it can be changed: the development or staging site only when there is one,
 and otherwise only in a local copy started with the page switched on, never on the live site.
@@ -119,23 +123,31 @@ copy in as they are. The page has to draw before-and-after tables as well as pic
 page with what this project already uses, in its own style, reusing the site's header, colours
 and components.
 
-**The page is off unless a build is told to switch it on.** The page, its link, the records and
-the screenshots are built in only when the build is given `SITE_REVIEW_PAGES=on`, exactly that
-value. Missing, empty or any other value (`true`, `yes`, a typo) means off. The reason is what
-happens when a setting goes wrong: a switch that is on unless told otherwise publishes the
-records and screenshots the first time the live site's setting is missing or misspelt, while one
-that is off unless told otherwise only hides a page from the team, who notice and put it right.
-This holds locally too: a plain local start, with nothing set, is the hidden copy that testers
-use, and only a copy started for reading a record sets the variable. The development or staging
-site's build sets it, in the place you found in step 1. `SITE_REVIEW_PAGES` is this skill's name
-for the switch; if the project already has a switch of its own, keep its name, but it must fail
-closed the same way.
+**The page is off unless a build is told to switch it on.** The page, its link, the records and the
+screenshots are built in only when the build is given `SITE_REVIEW_PAGES=on`, exactly that value
+(or, in the two cases below where it is read when the server starts, served only then). Missing,
+empty or any other value (`true`, `yes`, a typo) means off. The reason is what happens when a
+setting goes wrong: a switch that is on unless told otherwise publishes the records and screenshots
+the first time the live site's setting is missing or misspelt, while one that is off unless told
+otherwise only hides a page from the team, who notice and put it right. This holds locally too: a
+plain local start, with nothing set, is the hidden copy that testers use, and only a copy started
+for reading a record sets the variable. The development or staging site's build sets it, in the
+place you found in step 1. `SITE_REVIEW_PAGES` is this skill's name for the switch; if the project
+already has a switch of its own, keep its name, but it must fail closed the same way.
 
 How that is done depends on how the site is made:
 
 - **A site with a build step** reads `docs/changes/` while building only when the switch is on,
   and otherwise leaves all of it out of what it builds (the example does this with a build-time
   flag).
+- **A site whose live copy is the same build as its development or staging copy** (one build,
+  promoted from staging to live): a switch read while building can't tell the two apart, so the
+  page would go live with the build. Either keep the page local only, or have the server read
+  `SITE_REVIEW_PAGES` when it starts, not when the site is built, under the same rule (off
+  unless it is exactly `on`), and set it only on the development or staging server.
+- **A site drawn by a server, with no build step** (the server makes each page as it is asked
+  for): the server reads `SITE_REVIEW_PAGES` when it starts, under the same rule, and serves the
+  page, its link, the records and the screenshots only when it is exactly `on`.
 - **A site with no build step**, whose files are served just as they are in the repo, can't read
   a folder at build time, and anything put in its published folder goes live. Don't generate the
   page into that folder. Write a small script, kept with the project's other scripts, that

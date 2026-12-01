@@ -28,7 +28,8 @@ its areas and what people do in each, then asks four things:
 
 2. **Which parts of the site?** The core areas (recommended), everything, or areas you choose.
    You see the areas and what people do in each, and can add or strike lines. Parts you leave
-   out are not checked in any way, security included, even if their code is live.
+   out are not checked in any way, security included, even if their code is live, apart from a
+   search of the whole repo for exposed keys and out-of-date packages when security is chosen.
 
 3. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
    then the fixes.
@@ -60,21 +61,25 @@ its areas and what people do in each, then asks four things:
 A large site has more in it than a few rounds can cover, and a review that wanders into whatever
 its testers happen to find leaves you not knowing what was looked at. So before any question,
 an agent reads the site's code (without running it or changing anything) and lists its areas,
-such as "finding sessions", "hosting" or "account", and every **flow** in them: one thing a
-person comes to do, with who does it and what they see when it has worked. It marks which areas
-look core to the site and points out anything that looks hidden or unfinished.
+such as "browsing tours", "booking" or "account", and every **flow** in them: one thing a person
+comes to do, with who does it and what has happened when it worked. It recommends the few areas
+the site couldn't do without as the core, and points out anything that looks hidden or
+unfinished, which is left out unless you include it.
 
-You choose the areas, and everything the review does keeps to them: who the testers play, which
-pages are measured, and what the security review reads (plus the sign-in and permission rules
-those areas rely on). Something a tester notices outside them is listed as not changed, with
-that reason.
+You choose the areas, and can strike or add single flows. Everything the review does keeps to
+that choice: who the testers play, which pages are measured, and what the security review reads
+(plus the sign-in and permission rules those areas rely on, and a search of the whole repo for
+exposed keys and out-of-date packages). Something a tester notices outside it is listed as not
+changed, with that reason. The one exception is damage the review itself did: if a page you left
+out stops loading because of a fix, that is put right.
 
 The testers in each round still aren't shown the list: each is a person with an aim of their
-own, and Claude only chooses aims that pass through the flows you chose. After the last fix, fresh
-testers walk every flow in your scope and check it ends as it should. The closing summary, and
-the last part of the What's changed record, list each flow as worked, fixed and now working,
-still failing (with why), or not possible to try on a local copy (with why), and name the areas
-you left out as not checked.
+own, and Claude only chooses aims that pass through the flows you chose. After the last round,
+fresh testers walk every flow in your scope and check it ends as it should, and the pages you
+left out are opened to check they still load; whatever is fixed after that is tried once more.
+The closing summary, and the last part of the What's changed record, list each flow as worked,
+fixed and now working, still failing (with why), or not possible to try on a local copy (with
+why), and name what you left out as not checked.
 
 ## Before-and-after evidence
 

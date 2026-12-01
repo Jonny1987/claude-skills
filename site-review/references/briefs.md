@@ -10,9 +10,12 @@ marked for a case that doesn't apply. Give full paths: an agent starts with noth
   recording, `NOTES/change-record` when not. `SCRIPTS` is `CHANGE_RECORD/scripts`.
 - `START` the commit the review's branch was made at. `AFTER_SETUP` the commit the branch was at
   when the set-up agent finished.
-- `LABEL` names an agent's files: `round-01`, `round-02` … for a round's tester and fixer,
-  `final-1`, `final-2` … for the testers of the final pass, `final` for their fixer, and
-  `final-again` for the tester who walks again the flows that fixer mended.
+- `LABEL` names an agent's files: `round-01`, `round-02` … for a round's tester and fixer;
+  `code-review` for the fixer after the code review; `final-1`, `final-2` … for the testers of
+  the final pass, `final` for their fixer, and `final-again` for the tester who checks that
+  fixer's work. A second or third fixer in the same round adds a letter (`round-03b`,
+  `final-b`). A reviewer of a sensitive change takes the label of the fixer whose work it
+  reviews, so its file is `NOTES/round-03-security-review.md`.
 
 Every brief ends by saying what to send back, and it is short on purpose. The detail goes in a
 file under `NOTES`, where the next agent reads it. Don't ask for more to be sent back to you.
@@ -42,36 +45,47 @@ Notes folder (outside the repo): NOTES
    main page's links). Look for feature flags and settings that switch parts of it on or off.
 
 2. Group what the site lets people do into areas, about five to twelve, named in words a
-   visitor would use ("finding sessions", "hosting", "groups", "account"), not after folders or
-   code. Decide whether each looks core or secondary. Core is what the site exists for, what a
-   first-time visitor must do, and what the main navigation leads to.
+   visitor would use ("browsing tours", "booking", "your bookings", "account"), not after
+   folders or code. Leave out pages that only the site's own team sees on its development copy
+   (a What's changed page, a guide for the team): they are not part of what visitors do. Give
+   them no area and no flows, and mention them in one line in what you send back.
 
-3. Write NOTES/flows.md: every flow on the site, grouped by area. A flow is one thing a person
-   comes to do, from where they start to what they see when it worked. Under a heading for each
-   area, give a line saying whether it is core or secondary and why, a line listing the area's
-   pages by their addresses, and then one bullet per flow, with:
-   - an id, unique in the file (H2 for the second flow of "Hosting");
+3. Decide which areas are core: the few, usually two to four, without which the site would have
+   no point. That is what the site exists for, and what a first-time visitor must do to get it.
+   Being in the main navigation doesn't make an area core; most areas are there. Every other
+   area is secondary.
+
+4. Write NOTES/flows.md: every flow on the site, grouped by area. A flow is one thing a person
+   comes to do, from where they start to what has happened when it worked. Under a heading for
+   each area, give a line saying whether it is core or secondary and why, a line listing the
+   area's pages by their addresses, and then one bullet per flow, with:
+   - an id, unique in the file (B2 for the second flow of "Booking");
    - who does it, and what they do;
-   - what "done" looks like: what they would see on screen when it worked;
+   - what "done" looks like: what has happened when it worked, as the person would see it.
+     Describe the outcome, not the exact words on screen, which a later change may reword; quote
+     words only as a pointer to where to look;
    - one person, or two people and who the second is;
    - if it plainly can't be walked on a local copy (it needs an email to arrive, a sign-in with
      another company's account, a payment, a key), a note saying which.
    For example:
-   - H2. A guest asks to join a session and the host accepts. Done: the guest sees "You're in"
-     and the host sees them in the session's list. Two people: a host and a guest.
+   - B2. A customer asks to book a tour and the guide accepts. Done: the customer sees the
+     booking confirmed and the guide sees them on the tour's list. Two people: a guide and a
+     customer.
 
-4. Note anything that looks hidden or unfinished: behind a flag, not linked from anywhere,
+5. Note anything that looks hidden or unfinished: behind a flag, not linked from anywhere,
    placeholder content. Give its flows in their area like any other, marked "hidden" or
    "unfinished", and say how you can tell.
 
-5. List the public pages, those a signed-out visitor can reach, at the end of NOTES/flows.md
+6. List the public pages, those a signed-out visitor can reach, at the end of NOTES/flows.md
    under "Public pages", each with its address and the area it belongs to.
 
 Send back only, in at most 30 lines:
 - what the site is for, in two or three sentences;
 - the areas, one line each: its name, what it lets people do, how many flows it has, and core
   or secondary with a few words on why;
+- the areas you recommend as the core, and why those;
 - anything that looks hidden or unfinished, and how you can tell;
+- in one line, any pages only the team sees that you left out;
 - the public pages;
 - the path of NOTES/flows.md.
 ```
@@ -86,8 +100,9 @@ it. You make no improvements to the site yourself.
 Project: REPO, on the branch BRANCH, which starts at commit START. Stay on this branch.
 Notes folder (outside the repo): NOTES
 The review: ROUNDS rounds, covering KINDS.
-The scope: the areas IN-SCOPE AREAS. NOTES/flows.md lists every flow on the site by area; the
-flows of these areas are the ones this review covers.
+The scope: NOTES/flows.md lists every flow on the site by area, each marked "in scope" or "left
+out". The flows marked "in scope" are the ones this review covers; they are in the areas
+AREAS IN THE SCOPE.
 Results are recorded on a What's changed page: YES / NO
 
 Do these in order.
@@ -102,7 +117,9 @@ Do these in order.
    the What's changed page is switched on. If it shows unless a build is told otherwise (it is
    left out only when a build says it is the live one), follow "An existing page that is on
    unless told otherwise" and the proof after it, in step 5 of
-   SKILL/references/add-whats-changed.md.
+   SKILL/references/add-whats-changed.md. If you switch it round, update the start commands in
+   its references/test-copy.md to match (the hidden copy, and the one with the page showing):
+   the next part keeps that file as it is.
    If it has no scripts/measure-pair.mjs, it is an older copy. Bring it up to date from
    SKILL/whats-changed/change-record/ without losing what was set up for this project:
    - Keep the repo's references/test-copy.md, and its scripts/test-data.sh if it has one.
@@ -140,19 +157,34 @@ Do these in order.
 4. Make up test people: two ordinary accounts, and one of each other kind of account the site
    has. Never real names or emails. Check each can sign in on the test copy.
 
-5. Check NOTES/flows.md against the running site, for the areas in the scope only. Correct each
-   flow that isn't as described, add any the survey missed, and mark each that can't be walked
-   on the test copy, with why. Then make the test people and data needed to walk every flow in
-   the scope, using the site as those people would: a second account for each flow that needs
-   two people, and whatever must exist first (something to find, join or reply to). Next to each
-   flow, note which test people walk it. Don't walk every flow to judge it; that is the testers'
-   job.
+5. Check the flows marked "in scope" in NOTES/flows.md against the running site. Correct each
+   that isn't as described, add any the survey missed in the areas in the scope (marked "in
+   scope"), and mark each that can't be walked on the test copy, with why and what would make it
+   walkable (a key that works locally, a tool that catches the site's emails). Never delete a
+   line, and never put back or re-mark one marked "left out": the owner left it out. Then make
+   the test people and data needed to walk every flow in the scope, using the site as those
+   people would: a second account for each flow that needs two people, and whatever must exist
+   first (something to find, book or reply to). Next to each flow, note which test people walk
+   it. Don't walk every flow to judge it; that is the testers' job.
 
-6. [SPEED among the kinds] Work out, and try, the commands that make a production build of the
-   site and serve it on a given port, for the working tree and for the "before" checkout.
+6. Save the test data as it now is, as the baseline the final pass starts from: run the
+   test-data save command into a file under NOTES, and write in NOTES/site.md the one command
+   that puts it back. Earlier agents book, cancel, delete and change passwords; this is how each
+   tester at the end starts from the same data. If the site keeps no data on a server, write
+   "nothing to put back: each browser window starts empty" instead.
+
+7. Open each page of the areas with no flow in the scope once, signed out and signed in as an
+   ordinary test person, using only addresses that need no id (a list, not one item's page).
+   Note in NOTES/site.md, under "Pages left out", each address and whether it loaded without an
+   error. The final pass checks them again, to find anything the review broke.
+
+8. [SPEED among the kinds] Work out, and try, the commands that make a production build of the
+   site and serve it on a port of its own, for the working tree and for the "before" checkout,
+   and settle the two addresses.
    [ACCESSIBILITY among the kinds] Run in REPO: npm install --no-save axe-core
 
-7. Settle three addresses and keep to them:
+9. Settle three addresses and keep to them (with [SPEED among the kinds] the two production
+   builds besides):
    - the test copy: the site as it is now, started so that nothing only the team sees is showing
      (no link to What's changed, no development banner). Testers use this one and no other.
      [RECORDING] The team pages are built in only when SITE_REVIEW_PAGES=on is set, so this is
@@ -163,33 +195,36 @@ Do these in order.
      SITE_REVIEW_PAGES=on. It is the only copy started that way, is only run while someone is
      reading a record, and is then stopped.
 
-8. Write NOTES/site.md, for the agents who will fix things: those addresses; how to check each
-   is answering and how to start it; how to move the "before" checkout to a commit; the
-   test-data save and restore commands; the test people and passwords; the production-build
-   commands if any; the commands for the project's type check, tests and build; where SCRIPTS
-   is; and [RECORDING] the record folder to use for this review
-   (docs/changes/YYYY-MM-DD-<short name from the branch>/, not created yet), with the title,
-   date, branch and "commits: START.." its header should carry.
+10. Write NOTES/site.md, for the agents who will fix things: those addresses; how to check each
+    is answering and how to start it; how to move the "before" checkout to a commit; the
+    test-data save and restore commands, and the one that puts the baseline back; the test
+    people and passwords; the pages left out and whether each loaded; the commands for the
+    project's type check, tests and build; where SCRIPTS is; and [RECORDING] the record folder
+    to use for this review (docs/changes/YYYY-MM-DD-<short name from the branch>/, not created
+    yet), with the title, date, branch and "commits: START.." its header should carry.
 
-9. Write NOTES/for-testers.md, for the agents who will test: the address of the test copy and
-   nothing else's; how to check it is answering, and the plain command that starts it if it
-   isn't, with nothing set; the test people and passwords; how to open a browser on it from a
-   script (SCRIPTS/site-browser.mjs); where SCRIPTS is; and the production-build commands if any.
-   Nothing in it about the review's plan, its scope, the list of flows, the record, the What's
-   changed page, or what has been or will be changed: a tester who has seen the list tests the
-   list, not the site.
+11. Write NOTES/for-testers.md, for the agents who will test: the address of the test copy and
+    nothing else's, apart from [SPEED among the kinds] the working tree's production build, for
+    measuring; how to check each is answering, and the command that starts the test copy with
+    the team pages hidden (test-copy.md's, when the project kept a switch of its own), and the
+    production build if any; the test people and passwords, and what each already has on the
+    site (what they have booked, posted or belong to, what is waiting for them), so that a
+    tester knows who to sign in as; how to open a browser on it from a script
+    (SCRIPTS/site-browser.mjs); and where SCRIPTS is. Nothing in it about the review's plan, its
+    scope, the list of flows, the pages left out, the record, the What's changed page, or what
+    has been or will be changed: a tester who has seen the list tests the list, not the site.
 
-10. Check the two copies before anyone relies on them. With the "before" checkout on the same
-   commit as the working tree, the scripts must find no difference: shoot-pair.mjs on the main
-   page refuses to save ("the pictures are identical"), and [SPEED among the kinds]
-   measure-pair.mjs --kind speed says nothing differs. If either finds a difference, the two
-   copies aren't serving the same thing; put that right first.
+12. Check the two copies before anyone relies on them. With the "before" checkout on the same
+    commit as the working tree, the scripts must find no difference: shoot-pair.mjs on the main
+    page refuses to save ("the pictures are identical"), and [SPEED among the kinds]
+    measure-pair.mjs --kind speed says nothing differs. If either finds a difference, the two
+    copies aren't serving the same thing; put that right first.
 
-11. Leave the test copy running with the team pages hidden, and open it to check that no link to
-    What's changed shows on it. [RECORDING] Check too that it really is a plain start: with
-    nothing set, the What's changed address answers "not found" on it. Run git status: getting
-    the site running must have changed no file that git tracks (apart from what you committed
-    on purpose).
+13. Leave the test copy running, started with the command in NOTES/for-testers.md, and open it
+    to check that no link to What's changed shows on it. [RECORDING] Check too that the command
+    really hides the team pages: on the copy it started, the What's changed address answers
+    "not found". Run git status: getting the site running must have changed no file that git
+    tracks (apart from what you committed on purpose).
 
 Send back only, in at most 30 lines:
 - the kinds of people who use it, up to eight, one line each: who they are in life and what they
@@ -197,7 +232,9 @@ Send back only, in at most 30 lines:
   them from what the site says about itself and what it lets people do, not from imagination;
 - the kinds of account;
 - what you changed in NOTES/flows.md: how many flows you corrected and added, and each flow in
-  the scope that can't be walked on the test copy, with why, one line each;
+  the scope that can't be walked on the test copy, with why and what would make it walkable,
+  one line each;
+- the command that puts the test data back (or "nothing to put back");
 - anything you couldn't get working, and what it needs;
 - anything you decided that the owner should know (where the What's changed page is visible,
   an older change-record skill you updated), and any question only they can answer;
@@ -222,13 +259,17 @@ WHAT DEVICE YOU ARE ON.
 You want to: WHAT THIS PERSON IS TRYING TO GET DONE.
 Stay this person throughout. Judge the site by whether it lets them do what they came for, in
 words they would use, and say so when something would matter to them in particular.
-   (or, for speed or search and sharing, in place of those lines: "Examine these pages and
-   nothing else: THE PAGES OF THE FEATURES IN THE SCOPE." For search and sharing, add: "and the
-   site-wide files they depend on, such as robots.txt and the sitemap.")
-   (or, for security, in place of those lines: "Review these features and nothing else: THE
-   FEATURES IN THE SCOPE. Cover their pages, server functions and data rules, and the sign-in
-   and permission rules they rest on. If, while reading shared code, you notice a serious
-   weakness in another part of the site, say so in one line and don't investigate it.")
+   (or, for speed, in place of those lines: "Measure these pages and nothing else: THE PAGES OF
+   THE FEATURES IN THE SCOPE, on the production build at ADDRESS, which NOTES/for-testers.md
+   says how to start.")
+   (or, for search and sharing: "Examine these pages and nothing else: THE PUBLIC PAGES OF THE
+   FEATURES IN THE SCOPE, and the site-wide files they depend on, such as robots.txt and the
+   sitemap.")
+   (or, for security: "Review these features and nothing else: THE FEATURES IN THE SCOPE. Cover
+   their pages, server functions and data rules, and the sign-in and permission rules they rest
+   on. Two checks cover the whole repo all the same: the search for exposed keys and passwords,
+   and the package audit. If, while reading shared code, you notice any other serious weakness
+   in another part of the site, say so in one line and don't investigate it.")
 [FROM ROUND 2] Start with this, as part of what you came to do: OPENING TASK. Then carry on.
 
 Read first:
@@ -236,10 +277,14 @@ Read first:
   accounts, how to drive a browser.
 - The "KIND" section of SKILL/references/review-types.md, the part called "Testing it".
 
-Don't read anything else under NOTES, or the folder docs/changes: you are here to see the site
-as someone who hasn't been told anything about it.
+Don't read anything else under NOTES, anything else in SKILL (this skill's folder) beyond the
+one section named above, or the folder docs/changes: you are here to see the site as someone
+who hasn't been told anything about it.
 [EVERY KIND BUT SECURITY] For the same reason, don't read the site's code or its git history.
-Only ever use the test copy at the address in NOTES/for-testers.md, and the made-up accounts.
+[SECURITY] Read the code, but search the git history for secrets only: don't read its commit
+messages, which say what has been changed.
+Only ever use the test copy at the address in NOTES/for-testers.md [SPEED] (or the production
+build it names), and the made-up accounts.
 If part of the site can't be judged from a browser script (how a sound or a video comes across,
 a payment, a text message), check what you can (that it loads and plays) and say plainly what
 you couldn't judge. Don't guess.
@@ -265,26 +310,33 @@ No screenshots and no long quotations in what you send back; they are in the rep
 ```
 
 **For the final pass**, each tester walks up to about eight flows from the scope after the last
-fix. It still gets a persona of its own, one not used in any round, for whom those flows make
-sense, and a device: alternate phone and computer, with the core flows on a phone. The kind is
-"a last check that what people come to do works", and in place of "You want to":
+round. It still gets a persona of its own, one not used in any round, for whom those flows make
+sense, and a device: alternate phone and computer, with the core flows on a phone. Put the test
+data back before each one (NOTES/site.md has the command). The kind is "a last check that what
+people come to do works", and in place of "You want to":
 
 ```text
-Today you want to do these things, one after another. Each says what you should see when it
-has worked; if you don't see that, it didn't work.
-FLOWS, EACH AS A TASK IN THIS PERSON'S WORDS, WITH WHAT "DONE" LOOKS LIKE
-[A FLOW FOR TWO PEOPLE] For this one you play both people: SECOND PERSON, signed in as SECOND
-ACCOUNT in a second browser window (a separate browser context), switching between the two.
-[THE LAST FINAL-PASS TESTER] Then open each of these pages, signed out and then signed in as
-TEST PERSON, only to check that each loads without an error (a blank or broken page, an error
-message, an error in the browser console): THE PAGES OF THE AREAS OUTSIDE THE SCOPE. Don't
-review them; report only a page that fails to load.
+Today you want to do these things, one after another. Each says what should have happened when
+it has worked: judge by whether that happened, not by the exact words on screen.
+TASKS: EACH FLOW AS A TASK IN THIS PERSON'S WORDS, WITH WHAT SHOULD HAVE HAPPENED, AND ENDING
+WITH THE TEST ACCOUNT TO SIGN IN AS
+[A FLOW FOR TWO PEOPLE] For this one you play both people: the second is SECOND PERSON, signed
+in as SECOND ACCOUNT in a second browser window (a separate browser context). Switch between
+the two.
+A task you couldn't finish is a finding: number it with your other findings, saying where it
+stopped.
+[THE LAST TESTER OF THE FINAL PASS, AND THE ONE WHO CHECKS AGAIN] Then open each of these
+addresses, signed out and then signed in as TEST PERSON, and report any that doesn't load
+without an error (a blank or broken page, an error message, an error in the browser console):
+THE ADDRESSES UNDER "PAGES LEFT OUT" IN NOTES/site.md THAT LOADED AT SET-UP. Do nothing else
+with them.
 ```
 
 Leave out the line about review-types.md and the opening task. The line on what you set out to
 do becomes one line per task: done, or not done and where it stopped. Never give these testers
-the whole list, the scope, or what was changed. Labels are `final-1`, `final-2` …, and
-`final-again` for the fresh tester who walks once more the flows that failed and were fixed.
+the whole list, the scope, or what was changed, and give the addresses to open without saying
+why. The tester who checks the final fixer's work (`final-again`) gets the flows that failed
+and were fixed, as tasks the same way, and the same addresses.
 
 ## Fixer
 
@@ -300,7 +352,8 @@ Read first:
   checks.
 - CHANGE_RECORD/SKILL.md, all of it: how a before-and-after pair is taken, how a fix that can't
   be seen is measured, and what makes either honest.
-- The "KIND" section of SKILL/references/review-types.md, the part called "Fixing it".
+- The "KIND" section of SKILL/references/review-types.md, the part called "Fixing it" (the
+  variations below say which section when there is no round kind).
 - The report: NOTES/LABEL-report.md
 
 Fix these findings from the report, in this order: NUMBERS. Fix nothing else; if you notice
@@ -343,6 +396,8 @@ pages hidden: the next tester must not find a link to What's changed on it.
 
 If a fix changes the database, sign-in, or who may see or do what, make it, and say so in what
 you send back: it gets a separate review.
+If a fix includes a database update, save the test-data baseline again once it is applied
+(NOTES/site.md says how), so that putting the data back later keeps the update.
 If you can't take the evidence for a fix, say so plainly and leave it without. Never substitute
 a picture from elsewhere, a mock-up, or a number you didn't measure on both sides.
 
@@ -370,12 +425,20 @@ Variations:
   aren't described here, because an account of a weakness that is still open would tell people
   how to misuse it.'" In what it sends back, the findings it didn't fix are named by number
   only, with why.
-- **After the code review:** the report is `NOTES/code-review.md`, and the part heading says so
-  ("## N. Found in a review of the code").
+- **After the code review:** the report is `NOTES/code-review.md`, the label `code-review`, the
+  section to read "Things that break", and the part heading says so ("## N. Found in a review of
+  the code").
 - **After the final pass:** there is one report per tester (`NOTES/final-1-report.md`,
   `NOTES/final-2-report.md` and so on). Name the findings by report ("1.2, 3.1, 1.5"), use the
-  label `final`, and the part heading "## N. Found in the final check".
-- **After a reviewer of a sensitive change found problems:** the report is that review's file.
+  label `final`, the section "Things that break", and the part heading "## N. Found in the final
+  check". A page that no longer loads is among the findings to fix, even though it belongs to a
+  part of the site this review otherwise leaves alone.
+- **After a reviewer of a sensitive change found problems:** the report is that review's file,
+  the section "Security and privacy", and the label the round's next letter (`round-03b`).
+- **A second fixer in the same round** (after a check failed): the report is the first fixer's
+  account, `NOTES/round-03-fixes.md`, with what failed; the same section as the round's; and the
+  label with the next letter (`round-03b`), so that it doesn't overwrite the first fixer's
+  files.
 
 ## Reviewer of a sensitive change
 
@@ -439,28 +502,30 @@ Read NOTES/site.md, and CHANGE_RECORD/SKILL.md on writing summary.md and checkin
    or function names, developer words), any caption that doesn't say what to look at, and any
    part whose opening line doesn't say how it was tested.
 2. Make the opening paragraphs true: how the work was done (ROUNDS rounds, each tested by a fresh
-   agent in a different way: KINDS); what the review covered (THE AREAS IN THE SCOPE), and that
-   the rest of the site (THE AREAS LEFT OUT) was not checked; and where the screenshots and
-   measurements come from.
+   agent in a different way: KINDS); what the review covered (THE AREAS IN THE SCOPE, AND ANY
+   FLOWS THE OWNER STRUCK FROM THEM OR ADDED), and that the rest of the site (WHAT WAS LEFT OUT)
+   was not checked; and where the screenshots and measurements come from.
 3. Check what was found and not changed. For each part, this is what was not changed and why:
    FOR EACH PART, THE FINDINGS NOT CHANGED AND THE REASON FOR EACH (for a security part, only
    how many). Every one of them must be in that part's "### Found but not changed" list, in
    plain words, with its reason; add any that are missing, and the list itself where a part has
    none. A security part's list has one line, saying only how many findings were reported to
    the site's owner directly: never what they are. Don't add a "Still to do" part for these.
+   Then add to the final check's list what was found after the last fix: WHAT THE LAST TESTER
+   FOUND, AND EACH FLOW STILL FAILING (or "none"). Each gets the reason "Found after the last
+   fix, when there was no round left to change it", or its own reason if it has one.
 4. Add a last numbered part, "## N. What was checked", after every other numbered part (a
    "Behind the scenes" part included) and before "Still to do" if there is one. One sentence
-   on how it was checked (after the last fix, a fresh tester tried each of these and judged it
-   by whether it ended as it should), then a bulleted list and nothing else: no "###" headings,
-   screenshots or tables. One line for each of these, in
-   plain words, naming what a person does, with no flow ids and no file names:
-   COVERAGE: EACH FLOW IN THE SCOPE AS WORKED; FIXED (IN WHICH ROUND) AND NOW WORKS; STILL
-   FAILS, WITH WHY; OR COULD NOT BE WALKED ON A LOCAL COPY, WITH WHY; AND THE AREAS OUTSIDE THE
-   SCOPE.
-   For example: "- **Asking to join a session.** Fixed in part 2, and now works." A flow that
-   still fails is also in its part's "Found but not changed" list. End with a line naming the
-   areas outside the scope as not checked. A security weakness that is still open is not
-   described here either.
+   on how it was checked (after the last round, a fresh tester tried each of these and judged it
+   by whether it ended as it should; those fixed after that were tried once more), then a
+   bulleted list and nothing else: no "###" headings, screenshots or tables. One line for each
+   of these, in plain words, naming what a person does, with no flow ids and no file names:
+   COVERAGE: EACH FLOW IN THE SCOPE AS WORKED; FIXED (IN WHICH PART OF THE RECORD) AND NOW
+   WORKS; STILL FAILS, WITH WHY; OR COULD NOT BE WALKED ON A LOCAL COPY, WITH WHY; WHETHER THE
+   PAGES OF THE AREAS LEFT OUT STILL LOAD; AND WHAT WAS LEFT OUT.
+   For example: "- **Adding a note to an order.** Fixed in part 2, and now works." A flow that
+   still fails is also in a "Found but not changed" list. End with a line naming what was left
+   out as not checked. A security weakness that is still open is not described here either.
 5. Finish the header: commits is START's short hash, two dots, the last commit of the work;
    summary is one or two sentences for the list of records.
 6. Run node SCRIPTS/check-record.mjs until no line is marked ✗. Read any line marked ! and act

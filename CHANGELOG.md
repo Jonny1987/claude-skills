@@ -15,10 +15,64 @@ commit and gets an entry here.
   a second real project built very differently from the first.
 - **Not yet tested:** a complete review run from start to finish with live agents. The written
   instructions (the main skill file, the briefs, the set-up guide) have been read through cold
-  by a fresh agent but not yet followed in a real run. Uploading the skill to claude.ai, and the
+  by a fresh agent but not yet followed in a real run, apart from the survey brief, which a
+  fresh agent has followed on a copy of a real project. Uploading the skill to claude.ai, and the
   branch rename in a real cloud session, are also untried.
 
 ## 1 December 2026
+
+### Gaps found by trying the survey and reading the skill cold
+
+The survey brief was followed by a fresh agent on a throwaway copy of a real project. Reading
+only, in about three minutes, it listed 11 areas and 71 flows, each with a unique id and what
+"done" looks like, 14 of them needing two people, and left the repo untouched. It also listed
+the team's own pages as an area of the site, and marked 8 of the 11 areas core, so "the core
+areas" would hardly have narrowed anything. A second fresh agent then read the whole skill cold,
+as each role in turn, and found gaps in the two changes above.
+
+- **Scope by flow, not only by area.** Every flow in `NOTES/flows.md` is marked "in scope" or
+  "left out" and no line is deleted, so the owner can strike or add single flows. The set-up
+  agent never puts back a line the owner left out. Flows that look hidden or unfinished are left
+  out unless the owner includes them.
+- **The survey is narrower and plainer.** Pages only the team sees are not an area. Core means
+  the two to four areas without which the site has no point; being in the navigation doesn't
+  make an area core, and the survey says which it recommends. "Done" is what has happened, not
+  the exact words on screen, which a wording round may change, and the final pass judges by
+  that. The survey's examples, and others across the skill, came from one real site; they are
+  now neutral and vary the kind of site.
+- **Test data is put back.** The set-up agent saves a baseline and gives the organiser one
+  command to restore it, run before each tester of the final pass; a fixer whose fix updates
+  the database saves it again.
+- **What the final pass checks, and what it claims.** The set-up agent opens the pages of the
+  areas left out and notes which load. The last final-pass tester is handed those addresses with
+  no reason given; a page that loaded at set-up and now fails was broken by the review and is
+  fixed, the one exception to leaving out-of-scope findings alone. When the final fixer changes
+  anything, one more tester walks again what was fixed and repeats that check; what it finds is
+  not fixed but listed as found after the last fix. The summary and record say what happened:
+  every flow walked after the last round, and those fixed afterwards walked once more.
+- **Final-pass tasks name the account to sign in as**, testers' notes say what each test person
+  already has, and a task that couldn't be done is a numbered finding a fixer can be sent after.
+- **Security:** the search for exposed keys and the package audit always cover the whole repo,
+  and the scope question says so. Security reviewers search git history for secrets only, not
+  its commit messages, and read nothing else in the skill's folder but their section. A step
+  everyone must pass to reach a flow in the scope, such as signing in, counts as part of it.
+- **Testers learn less.** The skill's description, which every agent sees, no longer says that
+  a later tester checks an earlier fix, or mentions a list or a scope.
+- **The What's changed switch for other kinds of site.** Where the live site is the same build
+  as the development one, or a server draws pages with no build step, the server reads
+  `SITE_REVIEW_PAGES` when it starts. The live site at an unlisted address is no longer offered.
+  For a project that kept an older page on by default, testers' copy is started with the
+  command that hides it, and that command is what the set-up agent checks. Switching such a page
+  round now updates its `test-copy.md` too.
+- **Smaller gaps:** the organiser notes each round's part number, so coverage can name parts;
+  the speed tester is given a production build's address; fixers after the code review, the
+  final pass or a sensitive-change review are told which section to read, and a second fixer in a
+  round, and each reviewer, get labels of their own; a fixer names other places with the same
+  mistake instead of fixing them; and the organiser tells the owner straight after set-up which
+  flows in the scope can't be walked locally and what would make them walkable.
+
+Tested: the survey brief, by a fresh agent on a real project, as above; Prettier and
+`node --check` on every file. Not tested: a full live review, and the briefs as changed here.
 
 ### The owner chooses what gets reviewed, and is told what was checked
 
@@ -36,15 +90,17 @@ as one. Nothing said at the end what had been checked and what hadn't.
 - **Four questions instead of three.** The new one is which parts of the site: the core areas
   (recommended), everything, or areas the owner chooses. The message shows the areas and their
   flows so lines can be added or struck, gives sizes in flows and testers rather than time or
-  cost, and says that what is left out is not checked in any way, security included. A request
+  cost, and says that what is left out is not checked in any way, security included, apart from
+  a search of the whole repo for exposed keys and out-of-date packages. A request
   that names a part of the site sets the scope without asking; with nobody to ask, it is the
   core areas.
 - **The scope holds for every kind of round.** Personas' aims come only from flows in it; speed
   measures only its pages; search and sharing checks only its public pages and the site-wide
   files they rely on; security reads its features and the sign-in and permission rules they rest
-  on, and only notes, without investigating, a serious weakness elsewhere. Findings outside it
-  are listed as not changed, "outside the agreed scope", except open security weaknesses, which
-  still go only to the owner in the chat.
+  on, searches the whole repo for keys and out-of-date packages, and only notes, without
+  investigating, any other serious weakness elsewhere. Findings outside it are listed as not
+  changed, "outside the agreed scope", except open security weaknesses, which still go only to
+  the owner in the chat, and damage the review itself did, which is fixed.
 - **Rounds stay unscripted.** A round's tester is still a persona with an aim who never sees the
   list or the scope. The organiser picks aims that pass through in-scope flows, core first, and
   ticks flows off from one new line in the tester's return: what it set out to do, what it got
@@ -53,10 +109,10 @@ as one. Nothing said at the end what had been checked and what hadn't.
   flows, marks those that can't be tried locally, and makes the test people and data to walk
   every one, including a second account for two-person flows. The list stays out of what
   testers read.
-- **The final pass walks every flow in the scope** after the last fix, against what "done" looks
+- **The final pass walks every flow in the scope** after the last round, against what "done" looks
   like: up to about eight flows per fresh tester, phone and computer in turn, one tester playing
-  both people of a two-person flow. The last tester also opens each left-out area's pages, only
-  to check they still load. A flow fixed after the final pass is walked once more.
+  both people of a two-person flow. The last tester also opens each left-out area's pages, only to
+  check they still load. A flow fixed after the final pass is walked once more.
 - **Coverage is reported.** The closing summary lists each flow as worked, fixed and now working,
   still failing, or not possible locally, each with why, and names the areas left out as not
   checked. When recording, the record's opening says what the scope was and a last part,

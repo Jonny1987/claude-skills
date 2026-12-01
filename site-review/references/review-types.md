@@ -121,8 +121,10 @@ Playwright tools: `context.setOffline(true)` and slowed routes for bad connectio
 `chromium` for other browsers (Safari is `webkit`).
 
 **Fixing it.** Evidence is a pair: the failure as people met it, and the same steps now working
-or explaining themselves. Fix the cause, not just the symptom the tester hit, and check the same
-mistake isn't in the neighbouring forms. If the fix changes what the server accepts or stores,
+or explaining themselves. Fix the cause where it was found, not just the symptom the tester hit.
+If the same mistake is in other places (the neighbouring forms, say), don't fix them: name them
+in what you send back, and the organiser decides whether they are part of this review. If the
+fix changes what the server accepts or stores,
 say so in your report: it gets a separate security review.
 
 ## Speed
@@ -140,7 +142,8 @@ node SCRIPTS/measure-pair.mjs --kind speed --after http://localhost:8080 --path 
 ```
 
 Measure a production build, not a development server, which sends unoptimised code and whose
-numbers say little about the live site. Your brief or its notes say how to build and serve one.
+numbers say little about the live site. Your brief gives its address, and
+`NOTES/for-testers.md` says how to start it.
 
 **Fixing it.** Evidence is the before-and-after table from `measure-pair.mjs --kind speed`, with
 the rows the fix changed, measured on production builds of both sides. If the fix can also be
@@ -196,8 +199,11 @@ out-of-date packages with known holes.
    the server or database decides who may read or write what in those features.
 2. Try it as the wrong person on the local test copy, with two made-up accounts and signed out:
    ask for each other's things, call the server's functions directly, skip steps.
-3. Search the repo and what the browser receives for secrets, and run the package manager's audit
-   (`npm audit` or the project's equivalent).
+3. Search the whole repo, its git history and what the browser receives for secrets, and run the
+   package manager's audit (`npm audit` or the project's equivalent). These two checks always
+   cover the whole repo, not only the features your brief names: a leaked key or a package with
+   a known hole puts the whole site at risk wherever it sits, so what they find counts as in
+   the review. Search the history for secrets only; don't read its commit messages.
 
 For each finding: what someone could do, how you tried it and what came back, how serious it is,
 what change would close it, what that change could break, and whether closing it needs anything
@@ -207,14 +213,14 @@ copy is a finding; say separately what you suspect but couldn't confirm. Only ev
 local test copy, never the live site or a hosted database. If you find a key or password, say
 where it is and never copy its value anywhere.
 
-Stay with the features your brief names. The owner chose what gets reviewed, and was told the
-rest would not be checked. If, while reading code those features share with others, you notice a
-serious weakness in another part of the site, say so in one line, marked as outside what you
-were asked to review, and don't investigate it further.
+Apart from those two checks, stay with the features your brief names. The owner chose what gets
+reviewed, and was told the rest would not be checked. If, while reading code those features share
+with others, you notice any other serious weakness in another part of the site, say so in one line,
+marked as outside what you were asked to review, and don't investigate it further.
 
 **Fixing it** (only the findings your brief names). Evidence is what the wrong person now gets
 when they try: a pair if there is a screen to show, otherwise a hand-written before-and-after
-table ("A signed-out visitor asks for someone else's bookings | Got the list | Refused"). In the
+table ("A signed-out visitor asks for someone else's orders | Got the list | Refused"). In the
 record, describe what is protected, not how to get at it. Check afterwards that the people who
 should get in still can: the usual way a security fix goes wrong is by locking them out. If you
 can't close a finding without risking that, or without losing data, take your change back out,

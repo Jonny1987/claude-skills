@@ -40,9 +40,12 @@ and can be used as they are in any TypeScript project.
   rather than publishing them. The same holds locally: a plain local start is the hidden copy,
   and only a copy started for reading a record sets the variable. The development or staging
   site's build sets it, wherever that site's build settings live. The example does this with a
-  build-time flag and a dynamic import. `SITE_REVIEW_PAGES` is this skill's name for the switch;
+  build-time flag and a dynamic import. Where the live site is the same build as the development
+  one, or pages are drawn by a server with no build step, the server reads the switch when it
+  starts instead, under the same rule. `SITE_REVIEW_PAGES` is this skill's name for the switch;
   a project that already has one of its own may keep its name, but it must fail closed the same
-  way. If the project has only one site, ask its owner where the page should live.
+  way. If the project has only one site, the page is shown on local copies only, never at an
+  unlisted address on the live site.
 - Tell search engines not to index it (`noindex`).
 
 ## The files
