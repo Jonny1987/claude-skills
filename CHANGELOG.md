@@ -19,6 +19,22 @@ commit and gets an entry here.
   fresh agent has followed on a copy of a real project. Uploading the skill to claude.ai, and the
   branch rename in a real cloud session, are also untried.
 
+## 4 December 2026
+
+### The core areas are the default scope
+
+The question about which parts of the site to review recommended the core areas, and they were
+used when there was nobody to ask. But nothing said what happens when the owner is asked and
+doesn't choose, and the list under "Let me choose" started blank.
+
+- If the owner doesn't choose, says "you decide", or ticks nothing in the list, the scope is the
+  core areas the survey recommended, and the organiser says which they are in its next message.
+- In the "Let me choose" list the core areas come first, each marked "(recommended)". A question
+  tool can't tick boxes in advance, so the message says that ticking nothing means the core
+  areas.
+
+Tested: Prettier on the changed files. Not tested: the question as asked in a live review.
+
 ## 1 December 2026
 
 ### Gaps found by trying the survey and reading the skill cold

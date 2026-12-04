@@ -103,7 +103,13 @@ flow" the second, "do five rounds" the third).
    - **Let me choose**, followed by the areas to tick. If your question tool allows only four
      choices per question, split the areas the way the kinds are split above, into questions of
      up to four that each allow several answers, or give them as a numbered list in chat to
-     answer with numbers.
+     answer with numbers. Put the core areas first and mark each "(recommended)", so the owner
+     starts from the survey's choice and adds to it or takes from it. A question tool can't tick
+     boxes in advance, so say that ticking nothing means the core areas.
+
+   The core areas are the default. If they don't choose, say "you decide", or tick nothing in
+   the list, the scope is the core areas the survey recommended; say so in your next message,
+   naming them, so that it is never a surprise what was left out.
 
    In the message that asks, show the areas with their flows, one line each, so the owner can add or
    strike lines by replying. For a large site, show the flows of the core areas and only how many

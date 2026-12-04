@@ -27,9 +27,11 @@ its areas and what people do in each, then asks four things:
    never written into your repo while it is still open.
 
 2. **Which parts of the site?** The core areas (recommended), everything, or areas you choose.
-   You see the areas and what people do in each, and can add or strike lines. Parts you leave
-   out are not checked in any way, security included, even if their code is live, apart from a
-   search of the whole repo for exposed keys and out-of-date packages when security is chosen.
+   The core areas are the default: if you don't choose, those are reviewed, and Claude tells you
+   which they are. You see the areas and what people do in each, and can add or strike lines.
+   Parts you leave out are not checked in any way, security included, even if their code is
+   live, apart from a search of the whole repo for exposed keys and out-of-date packages when
+   security is chosen.
 
 3. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
    then the fixes.
