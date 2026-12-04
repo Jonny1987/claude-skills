@@ -1,6 +1,6 @@
 ---
 name: site-review
-description: Reviews a website or web app and improves it in rounds - in each, a fresh agent tests the site in one particular way (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, and another agent fixes what was chosen, with before-and-after evidence of each fix. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first looks over the site and asks the user a few questions, among them what kinds of improvement they want, how many rounds to run, and whether to record the results on a "What's changed" page that it adds to the repo.
+description: Reviews a website or web app and improves it in rounds - in each, a fresh agent tests the site in one particular way (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, and another agent fixes what was chosen, with before-and-after evidence of each fix. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first looks over the site and asks the user a few questions, among them what kinds of improvement they want, how many people should try the site, and whether to record the results on a "What's changed" page that it adds to the repo.
 ---
 
 # Reviewing and improving a site in rounds
@@ -48,7 +48,7 @@ record check's result, the list of flows in `NOTES/flows.md` (one line a flow), 
 final pass.
 
 If you have no way to start agents, tell the user the review will have to be shorter for it,
-suggest three rounds, and play each role yourself in turn, starting with the survey, still
+suggest three people, and play each role yourself in turn, starting with the survey, still
 writing the notes files so that you can pick the thread up from them.
 
 ## Look, then ask
@@ -95,6 +95,19 @@ flow" the second, "do five rounds" the third).
    ("behind the page"), and say the second may be left empty. If they don't choose, or say "you
    decide", use ease of use, wording and content, and things that break.
 
+   The kinds fall into three groups by what drives the findings, and the groups decide how the
+   rounds are counted (question 3):
+   - **Using the site:** ease of use, and wording and content. Who the person is and what they
+     want drives what they find. Every person who tries the site checks all of these that were
+     chosen, in the same round: a real visitor doesn't meet a confusing step and an unclear label
+     as separate things.
+   - **A technique:** accessibility, things that break, and look and consistency. A deliberate
+     method drives the findings (keyboard and screen reader, misuse on purpose, screenshots at
+     several widths), one an ordinary visit wouldn't use, so each gets a round of its own. Its
+     tester still plays a person.
+   - **Measuring:** speed, search and sharing, and security and privacy. Pages or code are
+     examined, with no person to play, and each gets a round of its own.
+
 2. **Which parts of the site?** Offer:
    - **The core areas** (recommended), naming the ones the survey recommended ("browsing tours
      and booking").
@@ -126,12 +139,25 @@ flow" the second, "do five rounds" the third).
    skip this question, and say in the same message which areas and flows it covers and that the
    rest won't be checked.
 
-3. **How many rounds?** Offer 3 (a quick pass), 5, and 10 (thorough). Say in a few words what a
-   round is: one fresh tester looking at one kind of improvement, then the fixes for what they
-   found. More rounds take proportionally longer. If they chose more kinds than rounds, say so
-   and ask whether to add rounds or which kinds matter most. If the scope has many more flows
-   than the rounds can pass through, say that the rounds will reach only some of them and the
-   final pass walks every one.
+3. **How many people should try the site?** Offer 3 (a quick pass), 5, and 10 (thorough). Say
+   in a few words what that means: each is a different person with an aim of their own, who uses
+   the site and reports whatever got in their way, followed by the fixes for what they ran into.
+   More people take proportionally longer. Then give the total: the people, plus one round for
+   each technique or measuring kind chosen ("5 people, plus one round each for accessibility and
+   speed: 7 rounds"). When the request already named the kinds, give it in the same message;
+   otherwise say how it is counted there, and give the total in your next message, once the
+   kinds are known. The owner may ask for more rounds of a technique
+   kind; each further one applies it to different flows, with a different person and device. If
+   the scope has many more flows than the people can pass through, say that they will reach only
+   some of them and the final pass walks every one.
+   - If no "using the site" kind was chosen, skip this question: each chosen kind gets one round,
+     and a technique kind more if the owner asks. When the kinds aren't known yet, ask it all the
+     same, and say it doesn't apply if neither ease of use nor wording and content is chosen.
+   - A request that says "do five rounds" or "five rounds of ease of use" answers it: read it as
+     five people when a "using the site" kind is among the kinds, and say what the total comes
+     to. When none is, read it as that many rounds in all, the ones beyond one for each chosen
+     kind going to the technique kinds.
+   - If they don't choose, or say "you decide", use 5 people.
 
 4. **Record the results on a What's changed page?**
    - **Yes.** Every fix is written up in plain language with before-and-after evidence (a pair of
@@ -159,8 +185,9 @@ it." Skip the question when the branch is already called `site-review/…`, or w
 request or the project's instructions already say the session's branch may be renamed. If they
 say no, keep the session's branch as it is.
 
-If there is nobody to ask, review the core areas the survey recommended over ten rounds of ease
-of use, wording and content, and things that break, record on a What's changed page only when
+If there is nobody to ask, review the core areas the survey recommended with ten people using the
+site (ease of use, and wording and content) plus one round of things that break, eleven rounds in
+all, record on a What's changed page only when
 the repo already has one, and leave a session's own branch under the name it has.
 
 **Mark the scope in `NOTES/flows.md`**: every flow is marked "in scope" or "left out", and no line
@@ -245,13 +272,13 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
    set and where: the page is off unless a build is told to show it, so until they do, it shows
    nowhere but a local copy.
 
-3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind; who
-   the tester is, on what device, trying to do what; and which flows in the scope that aim should
-   pass through (or, for a round that measures or audits, which pages or features in the scope it
-   examines).
-   - **A different person every round.** Every round in which the tester uses the site (ease of
-     use, wording and content, look and consistency, accessibility, things that break) gets a
-     persona of its own, drawn from the kinds of people who really use this site: who they are in
+3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind (or, for
+   a person using the site, the "using the site" kinds chosen); who the tester is, on what device,
+   trying to do what; and which flows in the scope that aim should pass through (or, for a round
+   that measures or audits, which pages or features in the scope it examines).
+   - **A different person every round.** Every round with a person in it (each person using the
+     site, and the technique rounds: accessibility, things that break, look and consistency) gets
+     a persona of its own, drawn from the kinds of people who really use this site: who they are in
      life, why they have come today, and what they want to get done, an aim drawn only from
      flows in the scope. "A retired teacher who wants to book a walking tour for her club of
      twelve", not "a new user". Give each a different role and a different aim, so that between
@@ -259,14 +286,21 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
      rounds share a persona. If the set-up agent couldn't say who uses the site, ask the user
      rather than guess. Rounds that measure or audit (speed, search and sharing, security) have
      no persona; "Keeping to the scope" below says what each examines.
-   - **One kind per round.** Share the rounds between the chosen kinds, more to the ones the user
-     stressed. With one kind chosen, every round is that kind, with a different person, device,
-     task or part of the site each time.
+   - **One round for each person, and one for each other kind.** Each person's round covers every
+     "using the site" kind chosen: the tester stays one person with one aim, reports whatever got
+     in their way, and marks each finding with its kind. When wording and content is among them,
+     the tester also deliberately reaches the screens people see when something goes wrong or
+     there is nothing yet, as that kind's section says. Each chosen technique kind and each
+     chosen measuring kind has one round of its own, and a technique kind more if the owner asked
+     for them, each further one on different flows with a different person and device. Never
+     split the "using the site" kinds between people: a different person is how the review finds
+     what another missed, and that only works when each person looks for the same things.
    - **Order them so later work doesn't undo earlier evidence:** security first, so that every
      later tester uses the site with those fixes in place and anyone locked out by mistake is
-     noticed; then things that break and ease
-     of use, whose fixes change the most; then wording, look and accessibility; speed and search
-     and sharing last, measured on the site as it will ship.
+     noticed; then things that break, whose fixes change how the site behaves under the people
+     who follow; then the people using the site, whose fixes change the most of what people see
+     and do; then look and consistency and accessibility, which check the screens those fixes
+     left; speed and search and sharing last, measured on the site as it will ship.
    - **Between them, the rounds pass through as many flows in the scope as they can**, core flows
      first, and the personas cover each kind of person the site is for, people new to it and people
      coming back, each kind of account, a phone (most rounds) and a computer. A persona's aim is
@@ -282,8 +316,8 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
    the scope with where it stands (not walked yet; worked; failed, with the finding; fixed in
    round N, part P of the record; can't be walked on a local copy, with why), and for each
    finished round the number of its part in the record, what was fixed, what was not changed
-   and why, and the next tester's opening task. If this
-   conversation is ever cut short or summarised, that file is how you carry on.
+   and why, and the next tester's opening task. If this conversation is ever cut short or
+   summarised, that file is how you carry on.
 
 ## Keeping to the scope
 
@@ -319,17 +353,18 @@ they didn't ask for.
 
 ## Each round
 
-1. **Start a fresh tester** with the tester brief, filled in for this round's kind. From the
-   second round on, give it the opening task the last fixer suggested, as part of what it came
-   to do. It never learns that this is a check, or what was changed.
+1. **Start a fresh tester** with the tester brief, filled in for this round's kind or kinds. From
+   the second round on, give it the opening task the last fixer suggested, as part of what it
+   came to do. It never learns that this is a check, or what was changed.
 
-   It writes its full report to a file under `NOTES` and sends back a line on how the
-   opening task went, a line on what it set out to do, what it got done and what it couldn't
-   finish, and a numbered list of findings, one line each.
+   It writes its full report to a file under `NOTES` and sends back a line on how the opening
+   task went, a line on what it set out to do, what it got done and what it couldn't finish, and
+   a numbered list of findings, one line each, each marked with its kind when the round has more
+   than one.
 
-   From that one line, update in `NOTES/progress.md` each flow the round's aim passed through:
-   worked, or failed with the finding that stopped it. That is how flows are ticked off without
-   the tester knowing about them. Rounds that measure or audit walk no flows.
+   From the line on what it got done, update in `NOTES/progress.md` each flow the round's aim passed
+   through: worked, or failed with the finding that stopped it. That is how flows are ticked off
+   without the tester knowing about them. Rounds that measure or audit walk no flows.
 
 2. **Choose what to fix**, from that list. You decide; don't ask the user which findings to fix.
    If the opening task went badly, the last round's fix didn't work for a newcomer: that goes
@@ -428,11 +463,11 @@ Also:
 
 ## Around the halfway point
 
-With five rounds or more, start a code reviewer (its brief is in `references/briefs.md`) on
-everything the rounds have changed, which is everything since `AFTER_SETUP`. Choose from its
-findings as you would a tester's and send a fixer after them. When recording, anything people
-would notice is a fix with its evidence, the rest goes under "Behind the scenes", and what you
-left out is listed with its reason like any other round's.
+With five rounds or more in all (people and other rounds together), start a code reviewer (its brief
+is in `references/briefs.md`) on everything the rounds have changed, which is everything since
+`AFTER_SETUP`. Choose from its findings as you would a tester's and send a fixer after them. When
+recording, anything people would notice is a fix with its evidence, the rest goes under "Behind the
+scenes", and what you left out is listed with its reason like any other round's.
 
 ## After the last round
 
@@ -510,6 +545,10 @@ left out is listed with its reason like any other round's.
 - You choose what gets fixed and say why the rest wasn't. The user is not asked to pick
   findings, and no finding disappears: each one is either fixed, with its evidence, or listed as
   not changed, with its reason.
+- A round changes one thing, the person or the technique, not both. Every person checks all the
+  "using the site" kinds chosen, and each technique or measuring kind has a round of its own, so
+  that what one person found and another didn't says something about people, not about what they
+  were asked to look for.
 - The scope holds for every kind of round. What is outside it is not reviewed, not fixed unless the
   review itself broke it, and named at the end as not checked, so the owner never takes an area for
   checked when it wasn't.

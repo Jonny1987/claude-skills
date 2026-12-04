@@ -21,6 +21,45 @@ commit and gets an entry here.
 
 ## 4 December 2026
 
+### Rounds are counted in people, and every person checks the "using the site" kinds
+
+Each round changed two things at once, the person and the kind of improvement, and the rounds
+were shared out between the kinds. With about as many rounds as kinds, each kind was seen
+through one person's eyes only, so having different people, each finding what another missed,
+worked only when the owner happened to pick many more rounds than kinds. The rounds question
+could also come out wrong both ways: one kind with many rounds read oddly, and with more kinds
+than rounds a chosen kind could get no round at all, with nothing said for when nobody answered.
+
+- The eight kinds are now in three groups by what drives the findings. **Using the site** (ease
+  of use; wording and content): who the person is and what they want. **A technique**
+  (accessibility; things that break; look and consistency): a deliberate method, still with a
+  person to play. **Measuring** (speed; search and sharing; security and privacy): pages or
+  code, with no person. The skill's kinds question, `review-types.md` and the README say so.
+- Every person who tries the site checks all the "using the site" kinds chosen, in one round,
+  and marks each finding with its kind. With wording chosen, they still go looking for the
+  screens people see when something goes wrong or there is nothing yet. Each chosen technique
+  and measuring kind gets one round of its own, guaranteed; the owner may ask for more rounds of
+  a technique kind, each on different flows with a different person and device.
+- The third question is now "How many people should try the site?" (3, 5 or 10), and the total
+  is the people plus one round for each other kind chosen ("5 people, plus one round each for
+  accessibility and speed: 7 rounds"). It is skipped when no "using the site" kind was chosen.
+  "You decide" means 5 people; "do five rounds" means five people when a "using the site" kind
+  is chosen; with nobody to ask, it is ten people and one round of things that break, eleven in
+  all. Nothing can now leave a chosen kind without a round, so the question about more kinds than
+  rounds is gone.
+- Rounds run in this order: security, things that break, the people using the site, look and
+  consistency and accessibility, then speed and search and sharing.
+- The tester brief names both kinds in a round of two and has the tester read both sections;
+  the fixer reads the section for each kind among the findings it fixes. The halfway code review
+  still comes in a review of five rounds or more in all, and a new rule says a round changes one
+  thing, the person or the technique, not both.
+
+The trade-off: a tester asked to watch for two kinds may look less deeply at each than one asked
+for a single kind. Ease of use and wording were put together because in practice they overlap
+heavily; the three technique kinds were kept apart because each needs a method an ordinary visit
+wouldn't use. Tested: Prettier and `node --check` on every file. Not tested: no live review has
+run with this counting.
+
 ### The core areas are the default scope
 
 The question about which parts of the site to review recommended the core areas, and they were

@@ -6,12 +6,25 @@ One section per kind. Each has two parts for two different readers:
 - **Fixing it** is for whoever fixes what the tester found: what counts as evidence for a fix,
   and what to be careful of.
 
-Read the section for your round's kind, and the part for your role.
+Read the section for your round's kind (in a round of two kinds, the section for each), and the
+part for your role.
 
 Contents: [ease of use](#ease-of-use) · [wording and content](#wording-and-content) ·
 [look and consistency](#look-and-consistency) · [accessibility](#accessibility) ·
 [things that break](#things-that-break) · [speed](#speed) ·
 [search and sharing](#search-and-sharing) · [security and privacy](#security-and-privacy)
+
+The kinds fall into three groups, by what drives the findings, and the group decides who checks
+each kind:
+
+- **Using the site:** ease of use, and wording and content. Who the person is and what they want
+  drives what they find, so every person who tries the site checks all of these that were
+  chosen, in one visit, and marks each finding with its kind.
+- **A technique:** look and consistency, accessibility, and things that break. A deliberate
+  method drives the findings, one an ordinary visit wouldn't use, so each has a round of its own.
+  Its tester still plays a person.
+- **Measuring:** speed, search and sharing, and security and privacy. Pages or code are examined,
+  with no person to play, each in a round of its own.
 
 Whatever the kind, a tester reports and doesn't edit, works only on the local test copy with
 made-up accounts, and gives each finding with a screenshot, the exact words on screen or the

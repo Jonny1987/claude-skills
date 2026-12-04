@@ -2,24 +2,29 @@
 
 Ask Claude Code to review your site and make the changes itself, and it runs the review in
 rounds. Each round a fresh AI agent tests the site in one particular way, usually as a particular
-person with their own role and aim, and reports what it found, a second agent fixes it, and the next round's tester checks that fix before looking
-further.
+person with their own role and aim, and reports what it found, a second agent fixes it, and the
+next round's tester checks that fix before looking further.
 
 It works in any project. It first takes a few minutes to read through your site's code and list
 its areas and what people do in each, then asks four things:
 
 1. **What kinds of improvement?** Choose any of:
 
-   | Kind                 | What it covers                                                 | How it's tested                              |
-   | -------------------- | -------------------------------------------------------------- | -------------------------------------------- |
-   | Ease of use          | Getting things done, confusing steps                           | An agent playing a real user with a task     |
-   | Wording and content  | Unclear labels, error messages, empty screens, typos           | An agent reading as a first-time visitor     |
-   | Look and consistency | Spacing, type, colours, layout at different screen sizes       | An agent comparing screens side by side      |
-   | Accessibility        | Keyboard-only use, screen readers, contrast, zoom              | Keyboard and screen-reader passes, a checker |
-   | Things that break    | Odd input, double taps, Back, slow connections, other browsers | An agent trying to break it                  |
-   | Speed                | How fast pages load, heavy pictures and code                   | Measured, several loads each                 |
-   | Search and sharing   | What search engines read, how links look when shared           | Read the way search engines read it          |
-   | Security and privacy | Who can see or do what, sign-in, exposed keys                  | A code review and probing a local copy       |
+   | Group          | Kind                 | What it covers                                                 | How it's tested                              |
+   | -------------- | -------------------- | -------------------------------------------------------------- | -------------------------------------------- |
+   | Using the site | Ease of use          | Getting things done, confusing steps                           | By every person who tries the site           |
+   | Using the site | Wording and content  | Unclear labels, error messages, empty screens, typos           | By every person who tries the site           |
+   | A technique    | Look and consistency | Spacing, type, colours, layout at different screen sizes       | An agent comparing screens side by side      |
+   | A technique    | Accessibility        | Keyboard-only use, screen readers, contrast, zoom              | Keyboard and screen-reader passes, a checker |
+   | A technique    | Things that break    | Odd input, double taps, Back, slow connections, other browsers | An agent trying to break it                  |
+   | Measuring      | Speed                | How fast pages load, heavy pictures and code                   | Measured, several loads each                 |
+   | Measuring      | Search and sharing   | What search engines read, how links look when shared           | Read the way search engines read it          |
+   | Measuring      | Security and privacy | Who can see or do what, sign-in, exposed keys                  | A code review and probing a local copy       |
+
+   The two **using the site** kinds are checked together by every person who tries the site:
+   each is someone with an aim of their own, who reports whatever got in their way, as a real
+   visitor would meet it. Each **technique** kind (still tested by someone playing a person, but
+   with a deliberate method) and each **measuring** kind gets a round of its own.
 
    **Security gets extra care:** every security fix is reviewed a second time by a separate
    agent. A finding whose fix could lock people out or lose data, or that needs something only
@@ -33,8 +38,11 @@ its areas and what people do in each, then asks four things:
    live, apart from a search of the whole repo for exposed keys and out-of-date packages when
    security is chosen.
 
-3. **How many rounds?** 3, 5 or 10. One round is one tester looking at one kind of improvement,
-   then the fixes.
+3. **How many people should try the site?** 3, 5 or 10. Each is a different person with an aim
+   of their own, followed by the fixes for what they ran into. Each technique or measuring kind
+   you chose adds one round of its own (more of a technique kind if you ask), so 5 people plus
+   accessibility and speed is 7 rounds. If you chose no "using the site" kind, this question is
+   skipped and each kind gets its round.
 
 4. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
    language with before-and-after evidence, on a page linked from your development site's main
@@ -125,7 +133,7 @@ Just ask, in a Claude Code session on your project:
 
 or be specific, and it skips the questions you've already answered:
 
-    Speed up the site and make it accessible, over 5 rounds, and put the results on What's changed.
+    Make the site easier to use and accessible with 5 people, and put the results on What's changed.
 
 ## What's inside
 

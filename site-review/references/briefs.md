@@ -99,7 +99,8 @@ it. You make no improvements to the site yourself.
 
 Project: REPO, on the branch BRANCH, which starts at commit START. Stay on this branch.
 Notes folder (outside the repo): NOTES
-The review: ROUNDS rounds, covering KINDS.
+The review: ROUNDS rounds in all (PEOPLE people using the site, and a round for each other kind),
+covering KINDS.
 The scope: NOTES/flows.md lists every flow on the site by area, each marked "in scope" or "left
 out". The flows marked "in scope" are the ones this review covers; they are in the areas
 AREAS IN THE SCOPE.
@@ -253,7 +254,10 @@ You are testing a website for its owner. You report what you find. You do not ch
 
 The site: WHAT IT IS FOR AND WHO USES IT, two or three sentences.
 
-This round: KIND.
+This round: KIND (for a person using the site, each of ease of use and wording and content that
+was chosen).
+[TWO KINDS] Look for both as this one person, in one visit, as a real visitor meets them: a
+confusing step and an unclear label get in the way alike. Mark each finding with its kind.
 You are: WHO YOU ARE IN LIFE, WHY YOU HAVE COME TO THE SITE TODAY, HOW WELL YOU KNOW IT, AND
 WHAT DEVICE YOU ARE ON.
 You want to: WHAT THIS PERSON IS TRYING TO GET DONE.
@@ -275,10 +279,11 @@ words they would use, and say so when something would matter to them in particul
 Read first:
 - NOTES/for-testers.md: where the test copy is, how to check it is running, the made-up
   accounts, how to drive a browser.
-- The "KIND" section of SKILL/references/review-types.md, the part called "Testing it".
+- In SKILL/references/review-types.md, the section for this round's kind, the part called
+  "Testing it" [TWO KINDS] (the section for each of the two).
 
 Don't read anything else under NOTES, anything else in SKILL (this skill's folder) beyond the
-one section named above, or the folder docs/changes: you are here to see the site as someone
+sections named above, or the folder docs/changes: you are here to see the site as someone
 who hasn't been told anything about it.
 [EVERY KIND BUT SECURITY] For the same reason, don't read the site's code or its git history.
 [SECURITY] Read the code, but search the git history for secrets only: don't read its commit
@@ -290,16 +295,17 @@ a payment, a text message), check what you can (that it loads and plays) and say
 you couldn't judge. Don't guess.
 
 Write your full report to NOTES/LABEL-report.md. [FROM ROUND 2] Begin with how the opening task
-went: could you do it, and did anything about it confuse you? Then your findings, numbered, the
-most serious first. For each: what you did, what happened, what you expected instead, how much
-it matters (blocks people / slows them / irritates), and its evidence: a screenshot saved under
-NOTES/LABEL/, the exact words on screen, or the measurement.
+went: could you do it, and did anything about it confuse you? Then your findings, numbered, the most
+serious first. For each: [TWO KINDS] its kind; what you did, what happened, what you expected
+instead, how much it matters (blocks people / slows them / irritates), and its evidence: a
+screenshot saved under NOTES/LABEL/, the exact words on screen, or the measurement.
 
 Send back only:
 - [FROM ROUND 2] one line on how the opening task went;
-- [A KIND IN WHICH YOU USE THE SITE] one line: what you set out to do, what you got done, and
-  what you couldn't finish;
-- the findings as a numbered list, one line each of at most 20 words, with how much each matters;
+- [A ROUND WITH A PERSON] one line: what you set out to do, what you got done, and what you
+  couldn't finish;
+- the findings as a numbered list, one line each of at most 20 words, with how much each matters
+  [TWO KINDS] and its kind;
 - [SECURITY] under each finding, three more lines: what you would change to close it; what that
   change could break for people using the site; and whether closing it needs anything only the
   owner knows or can do (or "nothing");
@@ -352,8 +358,9 @@ Read first:
   checks.
 - CHANGE_RECORD/SKILL.md, all of it: how a before-and-after pair is taken, how a fix that can't
   be seen is measured, and what makes either honest.
-- The "KIND" section of SKILL/references/review-types.md, the part called "Fixing it" (the
-  variations below say which section when there is no round kind).
+- In SKILL/references/review-types.md, the section for each kind among the findings you are to
+  fix, the part called "Fixing it" (the variations below say which section when there is no
+  round kind).
 - The report: NOTES/LABEL-report.md
 
 Fix these findings from the report, in this order: NUMBERS. Fix nothing else; if you notice
@@ -467,7 +474,7 @@ Problems it finds go to a new fixer, with that file as the report.
 
 ## Code reviewer
 
-Once, around the halfway point, in a review of five rounds or more.
+Once, around the halfway point, in a review of five rounds or more in all.
 
 ```text
 Review the code changed in a website project for bugs. You report; you do not change any code.
@@ -501,8 +508,9 @@ Read NOTES/site.md, and CHANGE_RECORD/SKILL.md on writing summary.md and checkin
 1. Read the whole record. Fix anything that isn't written for someone who runs the site (file
    or function names, developer words), any caption that doesn't say what to look at, and any
    part whose opening line doesn't say how it was tested.
-2. Make the opening paragraphs true: how the work was done (ROUNDS rounds, each tested by a fresh
-   agent in a different way: KINDS); what the review covered (THE AREAS IN THE SCOPE, AND ANY
+2. Make the opening paragraphs true: how the work was done (PEOPLE fresh agents, each a different
+   person using the site and looking for USING-THE-SITE KINDS, and a round of its own for each of
+   OTHER KINDS: ROUNDS rounds in all); what the review covered (THE AREAS IN THE SCOPE, AND ANY
    FLOWS THE OWNER STRUCK FROM THEM OR ADDED), and that the rest of the site (WHAT WAS LEFT OUT)
    was not checked; and where the screenshots and measurements come from.
 3. Check what was found and not changed. For each part, this is what was not changed and why:
