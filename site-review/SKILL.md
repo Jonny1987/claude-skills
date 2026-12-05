@@ -257,7 +257,18 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
    can't be walked on a local copy and what would make them walkable, the command that puts the
    test data back, and anything it couldn't get working.
 
-   When it has finished, note the commit the branch is now at as `AFTER_SETUP`
+   **Have the switch checked.** If the set-up agent added the What's changed page, or changed how
+   it is switched on, start a reviewer with the "reviewer of the switch" brief before anything
+   else. Records and screenshots are not for the public, and the agent that built the switch is
+   the wrong one to judge it. The reviewer looks for any way the team's pages could reach a copy
+   of the site that wasn't given the setting, or the live site, and checks that a development site
+   made later would show them by the setting alone. Problems it finds go to a new agent with the
+   brief that follows the reviewer's, and the reviewer is then started once more. Whatever is
+   still open after that, tell the user now, with what it means for them (usually: make the
+   setting on no hosted site until it is put right), and say it again in the closing summary. Pass
+   on what the reviewer couldn't try as well.
+
+   When that is done, note the commit the branch is now at as `AFTER_SETUP`
    (`git rev-parse HEAD`); the code reviewer looks at what changed after it.
 
    If something it couldn't get working makes a chosen kind impossible (no way to run the old and
@@ -273,10 +284,13 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
    and how to tell it worked. The page is off unless told to show, so until they do, it shows
    nowhere but a local copy. If it made the setting itself in the repo, tell them there is
    nothing to set and when the page will show. If it says the page can only be seen on a local
-   copy (there is no development site, or nothing reads the switch when the site is published),
-   tell them that just as plainly, with what it would take to see it online, so that they don't
-   make a setting on their host that does nothing or, on the live site, shows the page to every
-   visitor.
+   copy for now (there is no development site, or nothing reads the switch when the site is
+   published), tell them that just as plainly, with what it would take to see it online, so that
+   they don't make a setting on their host that does nothing or, on the live site, shows the page
+   to every visitor. With no development site, say that one made later needs only the setting, and
+   pass on its warning about what such a site may share with the live one (the database, stored
+   files, keys). Say, too, whether the live site would refuse the setting or whether only their
+   care keeps it off.
 
 3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind (or, for
    a person using the site, the "using the site" kinds chosen); who the tester is, on what device,

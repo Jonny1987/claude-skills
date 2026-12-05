@@ -25,7 +25,8 @@ test data, so never have two running at once.
 
 Contents: [survey](#survey) · [set-up](#set-up) · [tester](#tester) · [fixer](#fixer) ·
 [reviewer of a sensitive change](#reviewer-of-a-sensitive-change) ·
-[code reviewer](#code-reviewer) · [finisher](#finisher)
+[reviewer of the switch](#reviewer-of-the-switch) · [code reviewer](#code-reviewer) ·
+[finisher](#finisher)
 
 ## Survey
 
@@ -194,9 +195,8 @@ Do these in order.
    - the "before" site: a second checkout outside the repo, on its own port, started the same way.
    - [RECORDING] a third port for looking at the What's changed page, started with
      SITE_REVIEW_PAGES=on. It is the only copy started that way, is only run while someone is
-     reading a record, and is then stopped. Where switching the pages on writes into the folder
-     the site is served from (a site with no build step), it is started from a checkout of its
-     own, not the working tree: the test copy serves that folder and would show them too.
+     reading a record, and is then stopped. It answers on this computer only, and starting it
+     writes nothing into the folder the test copy is served from.
 
 10. Write NOTES/site.md, for the agents who will fix things: those addresses; how to check each
     is answering and how to start it; how to move the "before" checkout to a commit; the
@@ -246,10 +246,13 @@ Send back only, in at most 30 lines:
   gives them (those read while the site is built or published, or the running site's), when it
   takes effect, and how to tell it worked. Or that you made the setting yourself in the repo,
   and where, so that the owner has nothing to set. Or, if the page can only be seen on a local
-  copy (no development site, or nothing reads the switch when the site is published), that, with
-  why and what it would take to see it online. Whether you ran the development site's own build
-  or publish command to prove the switch, or couldn't. And whether an existing page that was on
-  unless told otherwise was switched round or left as it was.
+  copy for now, that, with why and what it would take to see it online: with no development
+  site, that one made later needs the setting and nothing else, and what it may share with the
+  live site unless given its own (the database, stored files, keys); where nothing reads the
+  switch when the site is published, what would have to change. Whether the live site would
+  refuse the setting, and by which name, or nothing would. Whether you ran the development
+  site's own build or publish command to prove the switch, or couldn't. And whether an existing
+  page that was on unless told otherwise was switched round or left as it was.
 ```
 
 ## Tester
@@ -479,6 +482,77 @@ each, with how serious each is.
 ```
 
 Problems it finds go to a new fixer, with that file as the report.
+
+## Reviewer of the switch
+
+Start one after the set-up agent, whenever it added the What's changed page or changed how the
+page is switched on. Its file is `NOTES/switch-review.md` (`switch-review-2.md` the second time).
+
+```text
+Check how a website keeps pages meant only for its team away from the public. You report; you do
+not change any code, and you publish nothing.
+
+Project: REPO. The work to check is in these commits: START..HEAD
+Read NOTES/site.md for how the site is run locally.
+
+The site now has a What's changed page: records of changes, with screenshots, kept in
+REPO/docs/changes/, and a link to the page from the main page. The rule is that one setting
+decides, and nothing else can: a copy of the site built, published or started with
+SITE_REVIEW_PAGES=on (exactly that) shows them, any other copy shows nothing of them, and the
+live site is never given the setting. The work was done to step 5 of
+SKILL/references/add-whats-changed.md. Read that step, then judge what was built, not what was
+meant.
+
+Find every way the page, its link, a record or a screenshot could reach people it isn't for:
+- a copy that wasn't given the setting: a missing, empty or misspelt value; files left in a
+  folder by an earlier run that had the setting, then published by a plain run, by a run from
+  another branch or from the commit before this work (which has none of the new code), or while
+  a copy with the pages showing is running; files committed by mistake; a local server that
+  hands out files by their path in the repo;
+- the live site: what happens if the setting is made there, whether anything refuses it, and
+  whether that refusal could also turn away a development site made later under another name,
+  or stop every publish;
+- more than a record's own files going out with the page: a link in docs/changes/ to a file
+  kept elsewhere, a picture's path that climbs out of the record's folder;
+- a copy with the pages showing that other machines can reach.
+Then the other way round: would a development site made from this repo next year, given the
+setting and nothing else, show the page?
+
+Try each one; don't settle it by reading. Work on a copy of the repo's files under
+NOTES/switch-review/ (a second checkout, so that it can be moved to another commit), never in
+REPO's own folder. Run the site's publish command only as a trial that uploads nothing, or with
+a stand-in for the uploader that prints what it is given, with the host's own variables set by
+hand as the host would set them. Never publish, and never touch a hosted site or its settings.
+
+Write the full review to NOTES/switch-review.md: what you tried, the command and what came of
+it, and what you could not try and why.
+
+Send back only, in at most 10 lines: "No problems found", or the problems, numbered, one line
+each, with how serious each is; and one line saying what you could not try.
+```
+
+Problems it finds go to a new agent with the brief below, and the reviewer is then started once
+more on the result. What is still open after that goes to the user, not to a third try.
+
+```text
+Put right problems found in how a website keeps pages meant only for its team away from the
+public.
+
+Project: REPO, on the branch BRANCH. Stay on this branch.
+The problems: NOTES/switch-review.md, numbers N, N and N.
+Read step 5 of SKILL/references/add-whats-changed.md: the switch was built to it, and what you
+change must still follow it. Read NOTES/site.md for how the site is run.
+
+Fix each problem. Then prove the switch again as that step says ("Prove the switch works"), all
+of it and not only the part you changed. Keep true to what you changed: the start commands in
+REPO/.claude/skills/change-record/references/test-copy.md and NOTES/site.md, the project's own
+guide to running the site, and the short record in REPO/docs/changes/ about the switch. Run
+node SCRIPTS/check-record.mjs and the project's own checks, then commit.
+
+Send back only, in at most 10 lines: what you changed, one line per problem; anything you could
+not fix or try, with why; and anything the owner was told at set-up that is no longer so (what
+to set, where, how to tell it worked).
+```
 
 ## Code reviewer
 

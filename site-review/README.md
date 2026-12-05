@@ -51,9 +51,10 @@ its areas and what people do in each, then asks four things:
    stay hidden everywhere until a copy of the site is built, published or started with
    `SITE_REVIEW_PAGES=on` (lower case, exactly). Claude wires that switch into however your site
    is published and tells you which setting to make on your development site, where, and how to
-   tell it worked. If you have no development site, it shows on a local copy only, and Claude
-   says so. If no, you get the evidence in the chat and nothing is added to your repo except the
-   fixes.
+   tell it worked. A second agent then checks that nothing but that setting can put the page on a
+   site. If you have no development site, it shows on a local copy only for now, and Claude says
+   so: one you make later needs the setting and nothing else. If no, you get the evidence in the
+   chat and nothing is added to your repo except the fixes.
 
 ## How it works
 

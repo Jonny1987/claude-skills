@@ -38,7 +38,7 @@ const USAGE = `Checks that changes come with a change record that will show prop
 Lines marked ✗ have to be fixed and make it exit with 1. Lines marked ! are worth reading.`;
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "../config.mjs";
@@ -238,12 +238,36 @@ function checkEvidenceTable(table) {
   return wrong;
 }
 
+/** Whether a path is only a link to another file or folder (a symbolic link). */
+function isLink(file) {
+  try {
+    return lstatSync(file).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
 /** Everything wrong with one record. `problems` must be fixed; `warnings` should be read. */
 function checkRecord(folder) {
   const problems = [];
   const warnings = [];
   const slug = path.basename(folder);
   const summaryPath = path.join(folder, "summary.md");
+  // A record holds its own files and nothing else. A link can point anywhere on the machine,
+  // and a site that shows the record would publish whatever it points at.
+  const links = [
+    [folder, "This folder"],
+    [summaryPath, "summary.md"],
+    [path.join(folder, "screenshots"), "screenshots"],
+  ].filter(([file]) => isLink(file));
+  if (links.length > 0) {
+    for (const [, name] of links)
+      problems.push(
+        `${name} is a link to somewhere else, not a file or folder of the record's own. ` +
+          `Replace it with the real thing.`,
+      );
+    return { slug, problems, warnings, fixes: 0, pairs: 0, tables: 0, notChanged: 0 };
+  }
   if (!existsSync(summaryPath)) {
     problems.push("There is no summary.md in this folder.");
     return { slug, problems, warnings, fixes: 0, pairs: 0, tables: 0, notChanged: 0 };
@@ -372,6 +396,13 @@ function checkRecord(folder) {
             ? "after"
             : null;
         const file = path.join(folder, image.src);
+        if (path.isAbsolute(image.src) || path.relative(folder, file).startsWith("..")) {
+          problems.push(
+            `Line ${image.line}: ${image.src} is outside the record's folder. A record shows ` +
+              `only pictures kept in its own screenshots folder.`,
+          );
+          continue;
+        }
         if (!side)
           strictly(
             `Line ${image.line}: the description of ${image.src} must start with "Before:" or ` +
@@ -484,6 +515,13 @@ function checkRecord(folder) {
   let total = statSync(summaryPath).size;
   if (existsSync(shots)) {
     for (const name of readdirSync(shots).sort()) {
+      if (isLink(path.join(shots, name))) {
+        problems.push(
+          `screenshots/${name} is a link to another file, not a picture of the record's own. ` +
+            `Replace it with the picture itself, or delete it.`,
+        );
+        continue;
+      }
       total += statSync(path.join(shots, name)).size;
       if (!used.has(`screenshots/${name}`))
         strictly(`screenshots/${name} isn't used in summary.md. Use it or delete it.`);

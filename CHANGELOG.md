@@ -23,6 +23,78 @@ commit and gets an entry here.
 
 ## 5 December 2026
 
+### Nothing but the setting can put the What's changed page on a site
+
+A second reading of the set-up guide found a way the team's pages could reach a live site with
+the switch off. Where a site has no build step and its publishing tool fixes the folder, the
+guide had the step write the pages into that folder and take them out again on the next run
+without the switch. Files written into a working folder stay there when another branch or an
+older commit is checked out, and a checkout from before set-up has no step to take them out, so
+a publish from it would have uploaded the records and screenshots. The same reading found that
+the guard for the live site was worded loosely enough to be built as one that refuses every
+site it doesn't know, and that the guide never said outright what the switch is for.
+
+- **The purpose is stated first.** One setting decides, on any copy of the site built,
+  published or started from the repo, and nothing else can: not a file left behind, not a
+  branch, not a guess about which site this is. A development site made later needs the setting
+  and no change to the repo. The live site is the one exception, refused by name where the host
+  states which site is being built; where it doesn't, the owner is told that only not making
+  the setting there keeps the pages off it.
+- **Pages are written into the published folder only in a folder that is thrown away.** That is
+  the host's own build, when the host says it is the one building and builds from a fresh copy
+  of the repo each time. Anywhere else the step never writes there: given the switch, it stops,
+  so a publish from somebody's computer with the switch on is refused. A local copy with the
+  pages is a temporary copy. Every run first checks that the folder holds none of the pages and
+  stops if it does, where it used to tidy up quietly. Where the host doesn't say it is building,
+  or keeps its folder between builds, this way can't be used, and the owner is told what would
+  change that.
+- **A built site has the same risk when building and uploading are separate commands**, and the
+  guide now says so: on a person's computer the copy with the pages is the development server,
+  which writes nothing, and an upload the repo controls builds afresh or stops when what it is
+  about to send was built with the switch on.
+- **The guard refuses the live site and nothing else.** It compares the name the host states
+  with the live site's name written into the step, and refuses only when they are the same. Any
+  other name, or none, is let through. Having no development site today is not a reason to
+  refuse. If a second site made from the repo would be given the same name, there is no guard,
+  and the report says so.
+- **Set-up finds out what the host says about a build:** the site's name, that it is the host
+  building and not somebody's computer, and whether each build starts from a fresh copy. With
+  only one site, it also finds out how a second would be made and what it would share with the
+  live one.
+- **The owner is warned about a new development site.** Unless it is given its own, it may read
+  and write the live site's database and stored files and use its keys. Set-up never makes one.
+  The README, the organiser's instructions, the briefs and the page example used to say "no
+  development site means a local copy only"; they now say that one made later works by the
+  setting alone.
+- **The proof imitates a second site and a person's computer.** With no development site, the
+  host's publish is run as a second site would be built, with `on` and another name: the pages
+  must be in what would be uploaded, and a refusal counts as a failure. Then, without the
+  host's variables: a plain publish while a copy with the pages is running, and a publish from
+  the commit before set-up, must both hold none of the pages.
+- **A second agent checks the switch.** After set-up the organiser starts a reviewer with a
+  brief of its own, which looks for any way the pages could reach a copy that wasn't given the
+  setting, or the live site, and whether a development site made later would show them. What it
+  finds is fixed by a new agent and checked once more; what is still open goes to the owner.
+- **Only a record's own files are published.** Whatever reads the records takes each folder's
+  `summary.md` and the pictures in its `screenshots/` folder, never a file that is only a link
+  to another and never a path that leaves the folder. The record check now fails a record that
+  holds a link or names a picture outside its folder.
+- **A copy started with the pages on answers on that computer only**, unless the owner asks
+  otherwise, and is never shared through a public address.
+
+The trade-off: where a publishing tool fixes the folder, a development site can no longer be
+published from somebody's computer with the pages on, only by the host's own build, and a host
+that doesn't say it is building gets the page on local copies only, where the earlier step
+would have put it online. The step also no longer clears up after itself: if it finds the pages
+in the published folder, the publish stops until a person has deleted them. And set-up now ends
+with a second agent's review, which costs time on every project that adds the page.
+
+Tested: the record check, by hand, on a record with a link among its screenshots, a
+`summary.md` that is a link, a record folder that is a link and a picture path that climbs out
+of the folder; each fails with a line saying what to replace, and a clean record still passes.
+
+Not yet tested: the revised guide followed by a fresh agent, and the reviewer's brief.
+
 ### Setting `SITE_REVIEW_PAGES=on` now works on a site with no build step
 
 On a site whose files are published just as they are in the repo, set-up built a What's changed

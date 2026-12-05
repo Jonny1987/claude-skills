@@ -52,6 +52,18 @@ Find out, and tell the user in a few lines:
   host's own name for the right list (its documentation says; failing that, the project's own
   notes), because the owner will be told to make the setting there, and a setting made in
   another list may do nothing;
+- what the host says about itself to a build, a publish or a starting server, in variables it sets
+  and documents: the name of the site the work is for, and that it is the host doing the work and
+  not somebody's computer. Find out as well whether each of the host's builds starts from a fresh
+  copy of the repo that is thrown away afterwards, or reuses a folder from the build before. Step
+  5 uses the name to keep the switch off the live site, and the other two to decide where the
+  pages may be written. Take these from the host's documentation, not from a guess; what it
+  doesn't say is not known;
+- with only one site: how a second one would be made from the same repo (usually a second site on
+  the host, pointed at this repo, under a name of its own), whether the host would then state a
+  different name for it, and what it would share with the live one unless given its own: the
+  database, stored files, keys, and where emails and payments go. You don't make one. Step 5 tells
+  the owner;
 - which branch work is merged into.
 
 One thing is the owner's to decide: **where the What's changed page is visible.** If you can ask
@@ -128,9 +140,8 @@ the note at the top when none are left. In particular:
   doesn't apply). Never point any of this at production;
 - a made-up test person, and `signIn` signing them in from a steps file (leave this out if the
   site has no accounts);
-- leave what it says about hiding and showing the team pages (a TODO, and the paragraph after
-  it about sites with no build step) until step 5 has built them. The note at the top goes
-  when no TODO is left, which is then;
+- leave what it says about hiding and showing the team pages (a TODO) until step 5 has built
+  them. The note at the top goes when no TODO is left, which is then;
 - a TODO that doesn't apply to this project is replaced with a line saying so and why, not left
   standing and not deleted without a word.
 
@@ -138,6 +149,18 @@ If something can't be run where you are (no Docker, say), write what is needed a
 rather than leaving commands you haven't tried.
 
 ## 5. Build the What's changed page
+
+**What this step is for: one setting decides, and nothing else can.** Any copy of the site that is
+built, published or started from this repo with `SITE_REVIEW_PAGES=on` shows the What's changed
+page and its link, and a copy without it shows nothing of them. That holds for a site that doesn't
+exist yet: a development site the owner makes next year needs that setting and no change to the
+repo. The live site is the one exception: it is never given the setting, and where the host states
+which site is being built, the step refuses the setting for the live site by name. Where the host
+doesn't state it, nothing in the code can tell the live site from any other, and the only thing
+keeping the pages off it is that nobody makes the setting there. The owner is told which of the
+two they have. Everything below serves those two halves: the setting alone switches the pages on,
+and nothing but the setting does, not a file left behind by an earlier run, not a branch, not a
+guess about which site this is.
 
 **Before you edit a file the site already had, start a short record for it.** Putting the
 switch in means changing some of the site's own files: its build config, its publish or start
@@ -215,26 +238,42 @@ from someone's computer). How that is done depends on how the site is made:
     copy for reading a record can be started from the working tree like any other. (It shows
     the site as it was when it started: start it again to see later changes.)
   - **It writes into the published folder.** Only when the folder to publish is fixed where the
-    step can't change it (a publishing tool's config names it, and is read before the step
-    runs). Then:
-    - with the switch on, it writes the page, the records and their screenshots into a folder
-      of their own inside the published folder, and puts the link on the main page;
-    - with anything else, it deletes that folder if it is there, takes the link out if it is
-      there, and changes nothing else. So the live site's publish, which sets nothing, can't
-      send them out, not even from a folder where they were switched on a moment ago. If it
-      can't tidy up, it fails, and the publish stops;
-    - the folder it writes goes in `.gitignore`. It is made each time and never kept in the
-      repo;
-    - if the only way to put the link on the main page is to change a file git keeps, wrap
-      what is added in a pair of marks (two comments, say) and have the script take out
-      whatever is between them on every run without the switch. Then a plain start or publish
-      always puts the file back as it was, even if the change was committed by mistake;
-    - a trial publish that uploads nothing still runs the step, so it writes or removes these
-      files like a real one;
-    - switched on, the working folder holds the team's pages, and every copy served from that
-      folder shows them. So the copy for reading a record is started from a checkout of its
-      own, never from the working tree or the "before" checkout, which testers and pictures
-      use (`references/test-copy.md` says so; fill in the commands).
+    step can't change it (a publishing tool's config names it, and is read before the step runs).
+    Files written into a working folder stay there. They are still there after another branch or
+    an older commit is checked out, and a checkout from before this set-up has no step to take
+    them out, so a publish from it would send them to the live site. So the pages are written into
+    the published folder in one place only, a folder that is thrown away:
+    - **In the host's own build**, when the host says it is the one building and builds from a
+      fresh copy of the repo each time (both found in step 1): with the switch on, the step writes
+      the page, the records and their screenshots into a folder of their own inside the published
+      folder, and puts the link on the main page. That folder goes in `.gitignore`, and what is
+      added to the main page sits between a pair of marks (two comments, say), so that the check
+      below can find it.
+    - **Anywhere else** (a person's computer, a machine that keeps its folder from one build to
+      the next, a host that doesn't say it is building), the step never writes into the published
+      folder. Given the switch there, it stops, with a line saying that a development site's pages
+      are added only in the host's build, and naming the command that starts a local copy with
+      them. So a publish from somebody's computer with the switch on is refused, and so is a trial
+      publish that uploads nothing.
+    - **A local copy with the pages is a temporary copy**, as in the first way: given the switch,
+      the local start copies the published folder to a temporary folder, adds the pages there and
+      serves that, with the site's own local server if it can be pointed at another folder and
+      otherwise with a few lines of script. If the usual local start is the publishing tool's own
+      command, which runs the step and so stops, the temporary copy gets a command of its own, and
+      the step's line names it.
+    - **Every run looks before it does anything else**, with the switch or without: if the
+      published folder already holds the team's pages, or the main page already has what goes
+      between the marks, the step stops and says what to delete. Something left them there or
+      committed them by mistake, and a step that quietly tidied up would hide that. So no publish
+      goes out from a folder that holds the pages, and a plain local start, which testers use,
+      never shows them.
+    - **If the host doesn't say it is building, or keeps its folder between builds,** there is no
+      safe place to write, and this way can't put the page on a development site. Then look again
+      for a way to publish a copy: a publish command in the repo, or one in the host's settings
+      that the owner could change, which can be told the folder as it is run. Failing that, the
+      page shows on local copies only. Say so plainly in your report, with what would change it:
+      such a command, or publishing from a folder the step makes afresh each time, which changes
+      how the live site is published too and so is the owner's to decide.
 - **A site that nothing in the repo builds, publishes or starts** (the host takes a folder
   straight from the repo, with no command the repo or the host's settings can give it): the
   switch has nowhere to be read. If the host's settings can be given a command to run before
@@ -246,7 +285,7 @@ from someone's computer). How that is done depends on how the site is made:
 - **Plain JavaScript, or another language altogether:** rewrite the example's two
   dependency-free readers (`change-records.ts`, `simple-markdown.ts`) in the project's own
   language and draw the page with ordinary HTML and the site's own stylesheet. Still never
-  insert a record's text as HTML. A rewritten reader is checked by the trial record of proof 6,
+  insert a record's text as HTML. A rewritten reader is checked by the trial record of proof 8,
   which uses everything the format has.
 
 Link it from the main page of the development site at least, somewhere seen on every visit.
@@ -256,10 +295,30 @@ allows, and not by editing a file that visitors' pages load: with the switch off
 get must be the same as before your work. Where a layout or template has to be given a place
 for the link, that place is empty when the switch is off.
 
+**Nothing left behind may be published.** A copy made with the switch on must never sit where a
+later publish without it would pick it up. The two ways above see to that for a site with no build
+step, and a server that reads the switch as it starts keeps nothing. A built site has the same
+risk when building and uploading are separate commands: a build made with the switch on stays in
+the output folder, and an upload run later by itself would send it. So on a person's computer, a
+copy of a built site with the pages showing is the development server, which writes nothing, and a
+build with the switch on is made only by the command that then publishes it, or on a copy of the
+repo's files outside it (as the proof below does). Where the repo controls the upload, have it
+build afresh itself, or stop when what it is about to send was built with the switch on and this
+run wasn't given it (the build can leave a small marker file beside the pages for it to look for).
+
+**Only a record's own files go in.** Whatever reads `docs/changes/` for the page (the build, the
+step, the server) takes each record folder's `summary.md` and the pictures in its `screenshots/`
+folder, and nothing else. Ordinary files only: never a file or folder that is only a link to
+another (a symbolic link), because a link can point anywhere on the machine and what it points at
+would be published with the page; and never a path that leaves the record's folder. It skips
+anything else and says so in a line. The record check fails a record that holds a link, so one
+can't be committed unnoticed.
+
 **The step says what it did.** When the switch is on, it prints one line, where the build or
 publish log will show it (a server prints it as it starts), saying that the team's pages are in
 this copy and that the live site is never published this way, so the owner can tell from the log
-that the setting was read. When the variable is set to anything other than exactly `on` (`ON`,
+that the setting was read. If the host states the site's name, the line gives the name it was
+told. When the variable is set to anything other than exactly `on` (`ON`,
 `true`), it prints one line saying that it is set but not to `on`, so the pages are left out. It
 still leaves them out: the line is there so that a wrong value can be found in the log and not
 guessed at. Missing or empty, it prints nothing.
@@ -272,15 +331,26 @@ a browser and check the console shows no errors. If only the host sends those he
 them from a file, say), a local start doesn't, and that check proves nothing: for the check,
 serve the site with the same headers yourself, with a few lines of script kept in the notes
 folder. A build tool may also turn a small picture into data inside the page, which such
-headers can refuse, so the trial record of proof 6 includes one small picture.
+headers can refuse, so the trial record of proof 8 includes one small picture.
 
-**A second guard, where there can be one.** If the step can tell for certain which site it is
-building, publishing or starting (the host puts the site's name in a variable, and says so),
-have it refuse the switch for the live one. A build or a publish stops, with a line saying why.
-A server starts with the pages off and says why in its log, because stopping it would take the
-live site down. Don't guess from a branch name, and don't invent a marker the owner would have
-to keep up. Where nothing states which site it is, add no guard, and say in your report that
-there is none.
+**The live site refuses the switch, where the host says which site it is.** If the host states the
+name of the site being built, published or started (the variable found in step 1), write the live
+site's name, as the host states it, into the step, and have the step refuse the switch when the
+two are the same. Only then. Any other name is let through, and so is no name at all, so that a
+second site the owner makes later works by the setting alone. Having no development site today is
+not a reason to refuse: a step that let through only the sites it knew of would turn a new one
+away, and one that refused whenever it was unsure would stop every publish. For the same reason,
+check that a second site made from this repo would be given a different name. If the name comes
+from a file in the repo that both sites would read, it wouldn't, and there can be no guard.
+
+When it refuses, a build or a publish stops, with a line giving the name it was told and saying
+that this is the live site and the setting must be taken off it. A server starts with the pages
+off and says the same in its log, because stopping it would take the live site down. Don't guess
+from a branch name, and don't invent a marker the owner would have to keep up. If you can't be
+certain of the live site's name as the host states it (from the repo, or the host's
+documentation), ask the owner; if you can't ask, add no guard. Where there is no guard, say so in
+your report, and that on this host only not making the setting on the live site keeps the pages
+off it.
 
 **Make the setting yourself where it lives in the repo.** If the development site's settings
 are in a file in the repo (a CI workflow, the host's config file), and the owner chose the
@@ -290,12 +360,17 @@ there. The owner then has nothing to set: the page shows once the branch reaches
 development site. Where the settings live outside the repo, the owner makes the setting, and
 step 8 tells them how.
 
-**Only one site?** With no development or staging site there is nowhere online to make the
-setting: on the live site it would show the page, every record and every screenshot to all its
-visitors. Wire the switch in all the same, so that a local copy started with it shows the page
-and a development site added later needs only the setting. Say plainly in your report that
-there is no development site, that the page shows on local copies only, and that the setting
-must never be made on the live site.
+**Only one site?** With no development or staging site there is nowhere online to make the setting
+today: on the live site it would show the page, every record and every screenshot to all its
+visitors. Wire the switch in all the same, and prove it as below, so that a local copy started
+with it shows the page and a development site made later shows it by the setting alone, with no
+further change to the repo. Don't make that site yourself. Say plainly in your report that there
+is no development site, that the page shows on local copies only until there is one, and that the
+setting must never be made on the live site. Then say what it would take to have one (what you
+found in step 1), and what the owner should check before using it: unless it is given its own, a
+second site may read and write the live site's database and stored files and use its keys, so that
+trying things out on it would change real people's data, or send real emails and take real
+payments.
 
 **An existing page that is on unless told otherwise** (it is left out only when a build says it
 is the live one) is flipped to the rule above only if the development site's setting can be made
@@ -310,6 +385,11 @@ the live site looks; a start with `SITE_REVIEW_PAGES=on` is the one with them sh
 test the site for a review use the hidden copy, so that they see what visitors see and learn
 nothing of what was changed. Now go back to `references/test-copy.md` and fill in how to start
 each (step 4 left that TODO for now), with the showing one on a third port of its own.
+
+A copy started with the switch on shows the records to whoever can reach it. So by default it
+answers on this computer only (`127.0.0.1`), even where the plain local start answers on the
+network; reading it from another device is something the owner asks for (an option they pass), not
+what happens by itself. It is never shared through a public address (a tunnel).
 
 **Prove the switch works**, by looking at what would be published rather than trusting the code:
 
@@ -334,9 +414,15 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
    or screenshots is among the files, and the main page has no link; with `on` they are, and
    the step's line is in the output. If the trial stops before the upload itself, check what
    the uploader would be handed as well (a stand-in for it that prints what it is given will
-   do). If a plain run follows one with the switch on in the same folder, what the earlier run
-   added is gone again. (Where the step writes into the published folder, end with a plain
-   run.)
+   do).
+
+   Run it as the host would: with the variables the host sets (that it is the host building, the
+   site's name) set by hand to what the host's documentation says they would be. If there is no
+   development site, imitate one, as a second site made from this repo would be built:
+   `SITE_REVIEW_PAGES=on`, and a name other than the live site's. The pages must be in what would
+   be uploaded; serve that folder and open it in a browser, as in 3. A refusal here is a failure,
+   not a pass: it means a development site made later would not show the page. Then once more with
+   the live site's name, where there is a guard: the step refuses, and nothing would be uploaded.
 
    A site that a server draws has no such command. What matters there is how the host hands the
    server its settings: start the server with exactly the settings the host would give each
@@ -345,13 +431,29 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
    is served: the records are on the server's disk on both sites, so check that no address
    serves them while the switch is off, the paths they have in the repo included.
 
-5. Afterwards `git status` shows no file changed that you didn't mean to change.
-6. If `docs/changes/` holds no record with pictures yet, none of this has shown that pictures
+5. Nothing is left behind. This one is about a person's computer, so the host's own variables are
+   not set. Use a second checkout under the notes folder (a git worktree, detached), with your
+   work so far copied in and committed there, which leaves the review's branch alone. In it, start
+   a local copy with `SITE_REVIEW_PAGES=on` and leave it running. In the same folder, run the
+   publish as a plain trial: none of the pages is in what would be uploaded. Run it with the
+   switch on: either it is refused, or what it would upload is a copy made for that run. Stop the
+   local copy and move the checkout to the commit before your work, as someone changing branch
+   would (`git checkout`, which leaves behind every file git doesn't keep). Run the publish trial
+   as it was then: again none of the pages is in what would be uploaded. Look in the published
+   folder, and in a build's output folder, yourself as well as at `git status`, which doesn't list
+   what `.gitignore` covers. If any of these finds the pages, something writes them where a
+   publish can pick them up: change that, don't explain it.
+6. A copy started with the switch on answers on this computer only: its own output names the
+   address it listens on, and that is `127.0.0.1` or `localhost`.
+7. Afterwards `git status` shows no file changed that you didn't mean to change.
+8. If `docs/changes/` holds no record with pictures yet, none of this has shown that pictures
    are kept out or that they load. Come back to this after step 7 has taken its pair: put a
    trial record into a copy of the repo's files under the notes folder, prove the switch there
    too, and throw the copy away. Give the trial record everything the format has: that pair,
    one small picture, a table, a "Found but not changed" list, a link, and a line of text that
-   looks like code, which must show as text.
+   looks like code, which must show as text. Put in its `screenshots/` folder, too, a file
+   that is only a link to a file elsewhere on the machine (a symbolic link): what it points
+   at must not be among what would be published.
 
 If you can't run the publish command where you are, say so in your report as not tried, with
 what the owner should look for in the first build's log.
@@ -364,7 +466,9 @@ guide to running or publishing the site (its README, or wherever deploying is de
 there is none, put them in your report only):
 
 - what to set: `SITE_REVIEW_PAGES`, with the value `on` in lower case, exactly;
-- on which site: the development or staging site only, never the live one, and why;
+- on which site: the development or staging site only, never the live one, and why; and
+  whether the step would refuse it on the live site (and by which name) or whether nothing
+  would, so that only their care keeps it off;
 - where: the place found in step 1, by the name the host gives it, and, if the host has more
   than one list of settings, which list it is and that the others won't do;
 - when it takes effect: at the next build or publish (or the server's next start), not at once;
@@ -466,5 +570,9 @@ branch. If there is no development site, or nothing that could read the switch w
 published, say that instead, as plainly: the setting made on their host would do nothing (or, on a
 live site that does read it, would show the page to every visitor), and what it would take to see
 the page online. Say too whether an existing page that was on unless told otherwise was flipped or
-left as it was, and the proof's result. The rounds of testing that follow get a record folder of
-their own.
+left as it was, and the proof's result. Say what the host states about a build (the site's name,
+that it is the host building, a fresh copy each time) and where you read it, whether the live site
+would refuse the setting, and where the step writes the pages. Whoever briefed you has the switch
+looked over by a second agent before it is relied on (the "reviewer of the switch" brief in this
+skill's `references/briefs.md`); if you are working alone and can't start one, say that nobody but
+you has checked it. The rounds of testing that follow get a record folder of their own.

@@ -47,9 +47,18 @@ and can be used as they are in any TypeScript project.
   Something the repo controls must read the switch, or setting it does nothing; and whatever reads
   it says in one line of its output when the pages are on, and when the variable is set to
   something other than `on`. `SITE_REVIEW_PAGES` is this skill's name for the switch; a project
-  that already has one of its own may keep its name, but it must fail closed the same way. If the
-  project has only one site, the page is shown on local copies only, never at an unlisted address
-  on the live site, and the owner is told that plainly.
+  that already has one of its own may keep its name, but it must fail closed the same way. The
+  setting alone decides, on any site made from the repo, so a development site made later shows
+  the page with no change to the code. If the project has only one site today, the page shows on
+  local copies only until there is another, never at an unlisted address on the live site, and the
+  owner is told that plainly. Where the host states which site is being built, the live site
+  refuses the setting by name.
+- **Leave nothing behind.** A copy made with the pages on never sits where a later publish without
+  the setting would pick it up: not in the folder the site is published from on somebody's
+  computer, and not in a build's output folder that is uploaded later by a separate command.
+- **Take only a record's own files**: each folder's `summary.md` and the pictures in its
+  `screenshots/` folder. Never a file that is only a link to another, and never a path that leaves
+  the record's folder, or the page would publish whatever they point at.
 - **Work under the site's own security headers**, which a development site sends with this
   page as with every other: no inline scripts or styles if the site doesn't allow them.
 - Tell search engines not to index it (`noindex`).
