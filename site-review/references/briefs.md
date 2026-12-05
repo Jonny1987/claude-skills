@@ -547,9 +547,8 @@ Fix each problem. Where nothing in the code can put one right, say so, and put t
 where the owner will read it. Then prove the switch again as that step says ("Prove the switch
 works"), all of it and not only the part you changed. Keep true to what you changed: the
 start commands in REPO/.claude/skills/change-record/references/test-copy.md and NOTES/site.md,
-the project's own
-guide to running the site, and the short record in REPO/docs/changes/ about the switch. Run
-node SCRIPTS/check-record.mjs and the project's own checks, then commit.
+the project's own guide to running the site, and the short record in REPO/docs/changes/ about
+the switch. Run node SCRIPTS/check-record.mjs and the project's own checks, then commit.
 
 Send back only, in at most 10 lines: what you changed, one line per problem; anything you could
 not fix or try, with why; and anything the owner was told at set-up that is no longer so (what
