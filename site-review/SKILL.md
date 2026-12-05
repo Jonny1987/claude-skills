@@ -262,19 +262,21 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
 
    If something it couldn't get working makes a chosen kind impossible (no way to run the old and
    new site side by side; no production build for speed), tell the user now, with what is needed,
-   and agree what to do before spending rounds on it. Tell them now, too, which flows in the scope
-   can't be walked on a local copy and what would make them walkable (a key that works on a local
-   copy, a tool that catches the site's emails), so that they can provide it before rounds are
-   spent; otherwise those flows are reported at the end as not walked. Pass on anything it decided
-   that the user should know, such as where the What's changed page is visible. If it says the user
-   must make a setting on their development site for the page to show there
+   and agree what to do before spending rounds on it. Tell them now, too, which flows in the
+   scope can't be walked on a local copy and what would make them walkable (a key that works on a
+   local copy, a tool that catches the site's emails), so that they can provide it before rounds
+   are spent; otherwise those flows are reported at the end as not walked. Pass on anything it
+   decided that the user should know, such as where the What's changed page is visible. If it
+   says the user must make a setting on their development site for the page to show there
    (`SITE_REVIEW_PAGES=on`, where that site's settings live outside the repo), tell them now, in
    its words: what to set, on which site, in which of the host's settings, when it takes effect
    and how to tell it worked. The page is off unless told to show, so until they do, it shows
-   nowhere but a local copy. If it says the page can only be seen on a local copy (there is no
-   development site, or nothing reads the switch when the site is published), tell them that
-   just as plainly, with what it would take to see it online, so that they don't make a setting
-   on their host that does nothing or, on the live site, shows the page to every visitor.
+   nowhere but a local copy. If it made the setting itself in the repo, tell them there is
+   nothing to set and when the page will show. If it says the page can only be seen on a local
+   copy (there is no development site, or nothing reads the switch when the site is published),
+   tell them that just as plainly, with what it would take to see it online, so that they don't
+   make a setting on their host that does nothing or, on the live site, shows the page to every
+   visitor.
 
 3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind (or, for
    a person using the site, the "using the site" kinds chosen); who the tester is, on what device,

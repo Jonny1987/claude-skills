@@ -244,11 +244,12 @@ Send back only, in at most 30 lines:
 - [RECORDING] what the owner must do for What's changed to show on their development site:
   SITE_REVIEW_PAGES=on, on which site, in which of the host's settings by the name the host
   gives them (those read while the site is built or published, or the running site's), when it
-  takes effect, and how to tell it worked. Or, if the page can only be seen on a local copy
-  (no development site, or nothing reads the switch when the site is published), that, with
-  why and what it would take to see it online. Whether you ran the development site's own
-  build or publish command to prove the switch, or couldn't. And whether an existing page that
-  was on unless told otherwise was switched round or left as it was.
+  takes effect, and how to tell it worked. Or that you made the setting yourself in the repo,
+  and where, so that the owner has nothing to set. Or, if the page can only be seen on a local
+  copy (no development site, or nothing reads the switch when the site is published), that, with
+  why and what it would take to see it online. Whether you ran the development site's own build
+  or publish command to prove the switch, or couldn't. And whether an existing page that was on
+  unless told otherwise was switched round or left as it was.
 ```
 
 ## Tester

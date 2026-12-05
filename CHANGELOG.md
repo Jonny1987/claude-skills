@@ -14,12 +14,12 @@ commit and gets an entry here.
   checker, the installer, and marking where a branch starts. The scripts were also tried against
   a second real project built very differently from the first.
 - **Not yet tested:** a complete review run from start to finish with live agents. The written
-  instructions (the main skill file, the briefs, the set-up guide) have been read through cold
-  by a fresh agent but not yet followed in a real run, apart from the survey brief, which a
-  fresh agent has followed on a copy of a real project, and the guide to adding What's changed,
-  which a fresh agent has followed twice from start to finish on a small made-up site with no
-  build step. Uploading the skill to claude.ai, and the branch rename in a real cloud session,
-  are also untried.
+  instructions (the main skill file, the briefs, the set-up guide) have been read through cold by
+  a fresh agent but not yet followed in a real run, apart from the survey brief, which a fresh
+  agent has followed on a copy of a real project, and the guide to adding What's changed, which a
+  fresh agent has followed four times from start to finish on small made-up sites: two with no
+  build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
+  and the branch rename in a real cloud session, are also untried.
 
 ## 5 December 2026
 
@@ -77,30 +77,75 @@ served", when nearly every such site is uploaded by a command or pipeline that c
   files stay unrecorded. A step added to how the site is published changes how the site is run,
   so those files get one "Behind the scenes" line instead of being hidden from the record check.
 
+Then the same guide was followed on a site with a build step and on one a server draws, which
+the first trials had not covered. The switch worked on both; what the guide left unclear was
+put right:
+
+- **The hidden copy must not hand out the records.** Some development servers serve any file in
+  the repo, and the copy testers use would then serve the records and screenshots by their
+  paths. The proof now asks for a record's file and a screenshot on the plain copy, and says
+  what "not found" means on a server that answers every unknown address with the main page.
+- **A site a server draws is proved by how it is started.** It has no build or publish command
+  to try, so the server is started with exactly the settings the host would give each site.
+  What "would be published" there is what is served, since the records are on the server's disk
+  on both sites.
+- **Security headers that only the host sends** are imitated for the browser check, which
+  otherwise proves nothing. The trial record includes a small picture, because a build tool can
+  turn one into data that such headers refuse.
+- **The setting is made in the repo where it lives there.** If the development site's settings
+  are in a file in the repo, set-up adds the switch to that site's part and the owner has
+  nothing to set. The owner's lines, the report and the briefs allow for that.
+- **The short record for the site's own files is started before they are edited**, in a folder
+  of its own, and the guide says to expect the check's warning that it has no pictures. The new
+  script that reads the switch is the page's own and is not recorded.
+- **The second guard is only for a site that is told its name.** No guessing from a branch, no
+  marker for the owner to keep up; a server refuses by starting with the pages off, not by
+  failing to start.
+- **The link is added without editing what visitors' pages load**, wherever the stack allows.
+- **Smaller things:** the settings for the record tools are a list and no longer one long
+  sentence; the language and time zone are taken from what the repo shows when nobody can be
+  asked; a step that doesn't apply is replaced with a line saying so; the readers may be
+  rewritten in any language, and the trial record, which uses everything the format has, is
+  what checks them; a host's lists of settings may be plain variables and secrets, not only
+  build-time and running.
+
 The trade-off: where the step has to write into the published folder, a copy started with the
 pages on changes files in its own folder until the next plain start, which is why the reading
 copy there needs a checkout of its own. Keeping the page out of the published folder altogether
-avoided that, but it is what left the owner's setting with nothing to read it.
+avoided that, but it is what left the owner's setting with nothing to read it. And every site
+that needs one of its own files changed now starts its What's changed page with a short record
+about how it is built or published, where it used to start empty.
 
-Tested, three ways. On a real project with no build step, published by a tool whose config
-fixes the folder, so the step writes into it: with nothing set, with `true` and with `ON`, a
-local start showed no link and the page answered 404, and a trial publish listed 585 files; with
-`on`, the link showed on the main page, the page opened with all 356 screenshots and no console
-errors under the site's security headers, and the trial publish listed 949 files; a plain trial
-publish straight afterwards removed what the earlier one had added and left `git status` clean.
-Then twice by a fresh agent given only the set-up guide and a small made-up site on a different
-stack (plain files, a Python server, a publish script run by a host's pipeline, strict security
-headers). The first followed the guide as it stood before the copy was preferred and built the
-step that writes into the folder; the second followed it as it is now and built the step that
-publishes a copy. Each wired the switch into the publish and start scripts, wrote the owner's
-lines into the README, and proved it; checked again by hand afterwards, both sites showed no
-link and answered 404 with nothing set, with `ON` and with `true`, and showed the link, the page
-and the record with `on`, and a trial publish listed the page's files only with `on`. What the
-two agents found unclear was put right after each run; the last run's points have not been
-through a run of their own. Not tested: any of this on a real host, where the first thing to
-look for is the step's line in the publish log; a site with a build step or one drawn by a
-server, whose instructions changed only in what the owner is told; and a complete review using
-the new closing summary.
+Tested, by hand on one real project and by a fresh agent on four made-up sites, each given only
+the set-up guide.
+
+- **A real project with no build step**, published by a tool whose config fixes the folder, so
+  the step writes into it. With nothing set, with `true` and with `ON`, a local start showed no
+  link and the page answered 404, and a trial publish listed 585 files. With `on`, the link
+  showed on the main page, the page opened with all 356 screenshots and no console errors under
+  the site's security headers, and the trial publish listed 949 files. A plain trial publish
+  straight afterwards removed what the earlier one had added and left `git status` clean.
+- **A made-up site with no build step, twice** (plain files, a Python server, a publish script
+  run by a host's pipeline, strict security headers). The first agent followed the guide as it
+  stood before the copy was preferred and built the step that writes into the folder; the
+  second followed the next version and built the step that publishes a copy.
+- **A made-up site with a build step** (Vite, plain JavaScript, three pages, built by its host).
+  The agent put the switch in the build. Built the way the host builds it, the output held 6
+  files with nothing set, with `ON` and with `true`, and 9 with `on`; the plain local copy
+  answered 404 for the page and for a record's file.
+- **A made-up site drawn by a server** (Python, standard library, settings in a config file in
+  the repo, one part for each site). The agent had the server read the switch as it starts and
+  made the setting in the development site's part. Started with each site's settings, the live
+  one showed nothing and the development one showed the page.
+
+Each agent wrote the owner's lines into the README and proved the switch, and each result was
+checked again by hand: no link and "not found" with nothing set, with `ON` and with `true`; the
+link, the page and the record with `on`. The example `vite-config-snippet.ts` was also run in a
+real build, three ways, and printed the lines it should. What each agent found unclear was put
+right after its run; the points from the last two runs have not been through a run of their
+own. Not tested: any of this on a real host, where the first thing to look for is the step's
+line in the build or publish log; a site whose one build is promoted from staging to live; and a
+complete review using the new closing summary.
 
 Found by the trials and not changed here: the start of a branch is marked only in the checkout
 it was marked in, so a fresh clone falls back to the branch it is compared with; set-up deletes
