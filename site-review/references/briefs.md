@@ -543,9 +543,11 @@ The problems: NOTES/switch-review.md, numbers N, N and N.
 Read step 5 of SKILL/references/add-whats-changed.md: the switch was built to it, and what you
 change must still follow it. Read NOTES/site.md for how the site is run.
 
-Fix each problem. Then prove the switch again as that step says ("Prove the switch works"), all
-of it and not only the part you changed. Keep true to what you changed: the start commands in
-REPO/.claude/skills/change-record/references/test-copy.md and NOTES/site.md, the project's own
+Fix each problem. Where nothing in the code can put one right, say so, and put the warning
+where the owner will read it. Then prove the switch again as that step says ("Prove the switch
+works"), all of it and not only the part you changed. Keep true to what you changed: the
+start commands in REPO/.claude/skills/change-record/references/test-copy.md and NOTES/site.md,
+the project's own
 guide to running the site, and the short record in REPO/docs/changes/ about the switch. Run
 node SCRIPTS/check-record.mjs and the project's own checks, then commit.
 

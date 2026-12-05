@@ -277,12 +277,12 @@ is made:
       command serves the site as it is, and prints the same line about a wrong value. If it serves
       the copy with the site's own server, that server runs the step again: start it without the
       variable, or the step stops it.
-    - **Every run looks before it does anything else**, with the switch or without: if the
-      published folder already holds the team's pages, or the main page already has what goes
-      between the marks, the step stops and says what to delete. Something left them there or
-      committed them by mistake, and a step that quietly tidied up would hide that. So no publish
-      goes out from a folder that holds the pages, and a plain local start, which testers use,
-      never shows them.
+    - **Every run looks before it does anything else**, with the switch or without (only the live
+      site's refusal, below, comes before it): if the published folder already holds the team's
+      pages, or the main page already has what goes between the marks, the step stops and says
+      what to delete. Something left them there or committed them by mistake, and a step that
+      quietly tidied up would hide that. So no publish goes out from a folder that holds the
+      pages, and a plain local start, which testers use, never shows them.
     - **If the host doesn't say it is building, or keeps its folder between builds,** there is no
       safe place to write, and this way can't put the page on a development site. Then look again
       for a way to publish a copy: a publish command in the repo, or one in the host's settings
@@ -414,8 +414,9 @@ answers on this computer only (`127.0.0.1`), even where the plain local start an
 network; reading it from another device is something the owner asks for (an option they pass), not
 what happens by itself. Its output names the address it really listens on, and when that is not
 this computer alone, says that anyone on the same network can read the records. It is never shared
-through a public address (a tunnel). When the command that started it ends, it stops what it
-started and removes any temporary copy it made.
+through a public address (a tunnel). When the command that started it is stopped in an ordinary
+way (Ctrl-C, a plain kill, its window closed), it stops what it started and removes any temporary
+copy it made.
 
 **Prove the switch works**, by looking at what would be published rather than trusting the code:
 
@@ -476,15 +477,15 @@ started and removes any temporary copy it made.
 6. A copy started with the switch on answers on this computer only: its own output names the
    address it listens on, and that is `127.0.0.1` or `localhost`.
 7. Afterwards `git status` shows no file changed that you didn't mean to change.
-8. If `docs/changes/` holds no record with pictures yet, none of this has shown that pictures
-   are kept out or that they load. Come back to this after step 7 has taken its pair: put a
-   trial record into a copy of the repo's files under the notes folder, prove the switch there
-   too, and throw the copy away. Give the trial record everything the format has: that pair,
-   one small picture, a table, a "Found but not changed" list, a link, and a line of text that
-   looks like code, which must show as text. Put in its `screenshots/` folder, too, a file
-   that is only a link to a file elsewhere on the machine (a symbolic link): what it points
-   at must not be among what would be published, and the record check must fail the trial
-   record for it (and pass it once the link is taken out).
+8. If `docs/changes/` holds no record with pictures yet, none of this has shown that pictures are
+   kept out or that they load. Come back to this after step 7 has taken its pair: put a trial
+   record into a copy of the repo's files under the notes folder, prove the switch there too, and
+   throw the copy away. Give the trial record everything the format has: that pair, one small
+   picture (a pair cut small, and differing, or the record check refuses it), a table, a "Found
+   but not changed" list, a link, and a line of text that looks like code, which must show as
+   text. Put in its `screenshots/` folder, too, a file that is only a link to a file elsewhere on
+   the machine (a symbolic link): what it points at must not be among what would be published, and
+   the record check must fail the trial record for it (and pass it once the link is taken out).
 
 If you can't run the publish command where you are, say so in your report as not tried, with
 what the owner should look for in the first build's log.

@@ -134,6 +134,13 @@ things, and those that were gaps in the guide were closed:
   published folder, as the first agent had also said. The guide keeps that to the proof, on a
   copy that is thrown away; nothing in the code can tell a person's word from the host's.
 
+A third fresh agent was given the brief for fixing what the reviewer found, with the guide as
+it then stood. It fixed four of the five in the site's own step and its guide, said plainly that
+the fifth (the host's variable set by hand) can only be warned about, and proved the switch
+again in full. Two places where the guide's wording had left it guessing were made plain: the
+live site's refusal comes before the look for leftovers, and a copy with the pages clears up
+when it is stopped in an ordinary way, not when it is killed outright.
+
 Tested, by hand and by that agent:
 
 - **The record check**, on a record with a link among its screenshots, a `summary.md` that is
@@ -148,10 +155,16 @@ Tested, by hand and by that agent:
   one from the commit before set-up, both listed 5 files; that copy answered on `127.0.0.1`
   only; a trial record's links were left out of the served copy and of the upload list; the
   page opened under the site's security headers with no console errors.
+- **The same site after the fixing agent's work**, by hand, on fresh clones again: `on` with
+  the live site's name in capitals was refused; `on` with another name listed 10 files; `on`
+  from a computer was refused, under the live site's name too; `true` listed 5 files. A local
+  copy with the pages answered on `127.0.0.1`, a plain trial publish while it ran listed 5
+  files, and stopping it left nothing serving and nothing changed in the folder.
 
-Not tested: the fixes made to the guide after the trial and the review; anything on a real
-host; a built site whose upload is a separate command, which the new paragraph about leftovers
-is for; the organiser's step that starts the reviewer, in a full review.
+Not tested: the last small changes of wording, made after the third agent; a second review after
+the fixes, which the organiser's instructions ask for; anything on a real host; a built site whose
+upload is a separate command, which the new paragraph about leftovers is for; the organiser's step
+that starts the reviewer, in a full review.
 
 ### Setting `SITE_REVIEW_PAGES=on` now works on a site with no build step
 
