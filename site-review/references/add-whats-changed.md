@@ -122,7 +122,7 @@ the note at the top when none are left. In particular:
   doesn't apply). Never point any of this at production;
 - a made-up test person, and `signIn` signing them in from a steps file (leave this out if the
   site has no accounts);
-- leave the TODO about hiding and showing the team pages until step 5 has built them.
+- leave the two TODOs about hiding and showing the team pages until step 5 has built them.
 
 If something can't be run where you are (no Docker, say), write what is needed and tell the user,
 rather than leaving commands you haven't tried.
@@ -190,7 +190,8 @@ from someone's computer). How that is done depends on how the site is made:
     page, the records, their screenshots and the link to that copy, and uploads or serves the
     copy. With anything else it uploads or serves the folder itself, exactly as before. Nothing
     in the repo is ever changed, so there is nothing to tidy up or to commit by mistake, and a
-    copy for reading a record can be started from the working tree like any other.
+    copy for reading a record can be started from the working tree like any other. (It shows
+    the site as it was when it started: start it again to see later changes.)
   - **It writes into the published folder.** Only when the folder to publish is fixed where the
     step can't change it (a publishing tool's config names it, and is read before the step
     runs). Then:
@@ -227,7 +228,8 @@ from someone's computer). How that is done depends on how the site is made:
 Link it from the main page of the development site at least, somewhere seen on every visit.
 Where the site has one layout for all its pages, put the link there, as the example's strip is.
 
-**The step says what it did.** When the switch is on, it prints one line saying so (that the
+**The step says what it did.** When the switch is on, it prints one line, where the build or
+publish log will show it, saying so (that the
 team's pages are in this copy, and that the live site is never published this way), so the owner
 can tell from the build or publish log that the setting was read. When the variable is set to
 anything other than exactly `on` (`ON`, `true`), it prints one line saying that it is set but not
@@ -239,6 +241,15 @@ security headers as every other page, and those may refuse inline scripts and st
 from elsewhere. Build the page from files of its own and the site's stylesheet, style the link
 on the main page from a stylesheet file too, and when you prove the switch below, open both in
 a browser and check the console shows no errors.
+
+**A second guard, where there can be one.** If the step can tell which site it is publishing
+(the pipeline gives it the site's name, say), have it refuse the switch for the live one and
+stop the publish with a line saying why.
+
+**The site's own files you change here get a short record.** The script and the page's files
+are the review's tools and get none. The files the site already had and that you change to run
+the step (its publish and start commands, its config, `.gitignore`, its guide) do: step 7 says
+how, and the record is started before those edits like any other.
 
 **Only one site?** With no development or staging site there is nowhere online to make the
 setting: on the live site it would show the page, every record and every screenshot to all its
@@ -275,14 +286,17 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
    from the folder it runs it from, as a trial that uploads nothing if the tool has one (or
    build, and look through what would be uploaded). With nothing set and with a wrong value,
    none of the page's files, records or screenshots is among the files, and the main page has
-   no link; with `on` they are, and the step's line is in the output. If a plain run follows
+   no link; with `on` they are, and the step's line is in the output. If the trial stops before
+   the upload itself, check what the uploader would be handed as well (a stand-in for it that
+   prints what it is given will do). If a plain run follows
    one with the switch on in the same folder, what the earlier run added is gone again. (Where
    the step writes into the published folder, do this while no test copy is being served from
    that folder, or in a checkout of its own, and end with a plain run.)
 5. Afterwards `git status` shows no file changed that you didn't mean to change.
 6. If `docs/changes/` holds no record yet, none of this has shown that pictures are kept out or
-   that they load. Make a trial record with one picture in a copy of the repo under the notes
-   folder, prove the switch there too, and throw the copy away.
+   that they load. Come back to this after step 7 has taken its pair: put a trial record with
+   that pair into a copy of the repo's files under the notes folder, prove the switch there
+   too, and throw the copy away.
 
 If you can't run the publish command where you are, say so in your report as not tried, with
 what the owner should look for in the first build's log.
@@ -367,27 +381,31 @@ own that the set-up had to touch.) Prove the tools work outside the repo instead
    either; the "before" side has no switch to read and is started as it is. Open both pictures
    and check them, as the skill says.
 3. Run `check-record.mjs`: with only set-up files changed it should say there is nothing to
-   record. If it lists files that are the page's own (its route, its scripts, the strip), they
-   belong under `notRecorded`. If it lists files of the site's that the set-up had to touch
-   (its build or publishing settings, `.gitignore`, its guide to running the site), don't add
-   those to `notRecorded`: a step added to how the site is published does change how the site
+   record. If it lists files that are the page's own (its route, its scripts, the strip, and
+   the new script that reads the switch), they belong under `notRecorded`. If it lists files
+   the site already had and that the set-up had to change (its build, publish or start
+   commands and settings, `.gitignore`, its guide to running the site), don't add those to
+   `notRecorded`: a step added to how the site is published does change how the site
    is run. Give them one short record with a single "Behind the scenes" part, a line each, in
    terms of running the site ("publishing now runs a short step first, which keeps pages meant
-   only for the team out of the live site"). Then run the project's own checks (types, tests,
-   build).
+   only for the team out of the live site"). Its header's `commits:` can't be known until the
+   work is committed: write a few words there for now and fill it in with a small closing
+   commit, as the skill says. Then run the project's own checks (types, tests, build).
 4. Open the page in a browser and check it shows the records already there, if any.
 
 ## 8. Commit, and report
 
 Commit the set-up on the branch you were given (don't push or open a pull request unless told to).
-Report in a few lines where the page is, where it is visible and how to reach it, and anything that
-couldn't be tried and what it needs. Then say what the owner has to do for the page to show on their
-development site, in words they can follow without reading the code: the lines you wrote for the
-project's guide in step 5 (what to set, on which site, in which of the host's settings by name, when
-it takes effect, how to tell it worked). Until they make the setting, the page shows nowhere but a
-local copy. If there is no development site, or nothing that could read the switch when the site is
-published, say that instead, as plainly: the setting made on their host would do nothing (or, on a
-live site that does read it, would show the page to every visitor), and what it would take to see
-the page online. Say too whether an existing page that was on unless told otherwise was flipped or
-left as it was, and the proof's result. The rounds of testing that follow get a record folder of
-their own.
+Report briefly, in the owner's terms: where the page is, where it is visible and how to reach it;
+what you found in step 1; everything an earlier step told you to say in your report (a choice made
+because you couldn't ask, a default left as it was, a change to `.gitignore`); and anything that
+couldn't be tried, with what it needs. Then say what the owner has to do for the page to show on
+their development site, in words they can follow without reading the code: the lines you wrote for
+the project's guide in step 5 (what to set, on which site, in which of the host's settings by
+name, when it takes effect, how to tell it worked). Until they make the setting, the page shows
+nowhere but a local copy. If there is no development site, or nothing that could read the switch
+when the site is published, say that instead, as plainly: the setting made on their host would do
+nothing (or, on a live site that does read it, would show the page to every visitor), and what it
+would take to see the page online. Say too whether an existing page that was on unless told
+otherwise was flipped or left as it was, and the proof's result. The rounds of testing that follow
+get a record folder of their own.

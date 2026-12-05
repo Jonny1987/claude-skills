@@ -16,8 +16,10 @@ commit and gets an entry here.
 - **Not yet tested:** a complete review run from start to finish with live agents. The written
   instructions (the main skill file, the briefs, the set-up guide) have been read through cold
   by a fresh agent but not yet followed in a real run, apart from the survey brief, which a
-  fresh agent has followed on a copy of a real project. Uploading the skill to claude.ai, and the
-  branch rename in a real cloud session, are also untried.
+  fresh agent has followed on a copy of a real project, and the guide to adding What's changed,
+  which a fresh agent has followed twice from start to finish on a small made-up site with no
+  build step. Uploading the skill to claude.ai, and the branch rename in a real cloud session,
+  are also untried.
 
 ## 5 December 2026
 
@@ -80,14 +82,30 @@ pages on changes files in its own folder until the next plain start, which is wh
 copy there needs a checkout of its own. Keeping the page out of the published folder altogether
 avoided that, but it is what left the owner's setting with nothing to read it.
 
-Tested: on a real project with no build step, published by a tool that can run a command first.
-With nothing set, with `true` and with `ON`, a local start showed no link and the page answered
-404, and a trial publish listed 585 files. With `on`, the link showed on the main page, the page
-opened with all 356 screenshots and no console errors under the site's security headers, and the
-trial publish listed 949 files. A plain trial publish straight afterwards removed what the
-earlier one had added and left `git status` clean. Not tested: the same on the project's real
-host, which this repository's author has to do; and a server-drawn site, whose instructions
-changed only by one sentence.
+Tested, three ways. On a real project with no build step, published by a tool whose config
+fixes the folder, so the step writes into it: with nothing set, with `true` and with `ON`, a
+local start showed no link and the page answered 404, and a trial publish listed 585 files; with
+`on`, the link showed on the main page, the page opened with all 356 screenshots and no console
+errors under the site's security headers, and the trial publish listed 949 files; a plain trial
+publish straight afterwards removed what the earlier one had added and left `git status` clean.
+Then twice by a fresh agent given only the set-up guide and a small made-up site on a different
+stack (plain files, a Python server, a publish script run by a host's pipeline, strict security
+headers). The first followed the guide as it stood before the copy was preferred and built the
+step that writes into the folder; the second followed it as it is now and built the step that
+publishes a copy. Each wired the switch into the publish and start scripts, wrote the owner's
+lines into the README, and proved it; checked again by hand afterwards, both sites showed no
+link and answered 404 with nothing set, with `ON` and with `true`, and showed the link, the page
+and the record with `on`, and a trial publish listed the page's files only with `on`. What the
+two agents found unclear was put right after each run; the last run's points have not been
+through a run of their own. Not tested: any of this on a real host, where the first thing to
+look for is the step's line in the publish log; a site with a build step or one drawn by a
+server, whose instructions changed only in what the owner is told; and a complete review using
+the new closing summary.
+
+Found by the trials and not changed here: the start of a branch is marked only in the checkout
+it was marked in, so a fresh clone falls back to the branch it is compared with; set-up deletes
+the example test-data script while two copied files still name it; and the picture that marks a
+pair's differences is saved in the system's temporary folder, not under the notes folder.
 
 ## 4 December 2026
 
