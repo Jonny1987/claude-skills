@@ -36,17 +36,20 @@ served", when nearly every such site is uploaded by a command or pipeline that c
   server's start. The same step runs for a local start. This is said in terms of what the step
   does, not of any tool, so it holds for any stack.
 - **A site with no build step gets a step added to its publishing.** A small script, run by
-  itself before the files are uploaded and before a local start: with the switch on it writes
-  the page, the records and their screenshots into a folder of their own in the published
-  folder and puts the link on the main page; with anything else it removes them if they are
-  there, and stops the publish if it can't. The folder is ignored by git. If the link can only
-  be added by changing a file git keeps, what is added is marked, and taken out again on every
-  run without the switch. The local-only script is kept for the one case left: a host that
-  takes a folder straight from the repo with no command anywhere.
-- **Set-up finds out how the site is published and which settings that step can read.** Many
-  hosts keep two lists of settings, one read while a site is built and published and one given
-  to the running site, and a setting made in the wrong one does nothing. The owner is told which
-  list, by the name their host gives it.
+  itself before the files are uploaded and before a local start, hooked into the innermost
+  command the repo controls so that it can't be gone round. Where the step itself decides which
+  folder is uploaded or served, with the switch on it publishes a fresh copy of the folder with
+  the page, the records, their screenshots and the link added, and otherwise the folder as it
+  is, so nothing in the repo is ever changed. Only where the folder is fixed somewhere the step
+  can't change does it write into the published folder: then it removes what it added on every
+  run without the switch and stops the publish if it can't, the folder it writes is ignored by
+  git, and a link added to a file git keeps is marked so that it can be taken out again. The
+  local-only script is kept for the one case left: a host that takes a folder straight from the
+  repo with no command anywhere.
+- **Set-up finds out how the site is published, what the publishing machine can run, and which
+  settings that step can read.** Many hosts keep two lists of settings, one read while a site is
+  built and published and one given to the running site, and a setting made in the wrong one does
+  nothing. The owner is told which list, by the name their host gives it.
 - **The switch is proved the way the development site is published**, not only by a local
   start: the host's or pipeline's own build or publish command is run as a trial with nothing
   set, with a wrong value and with `on`, and the files that would be uploaded are looked
@@ -64,18 +67,18 @@ served", when nearly every such site is uploaded by a command or pipeline that c
   reads it, would show the page to every visitor.
 - **With only one site the switch is wired in all the same**, so that a local copy started with
   it shows the page and a development site added later needs only the setting.
-- **Reading a record on a site with no build step.** Switching the pages on there changes the
-  folder the site is served from, so the copy for reading is started from a checkout of its own,
-  never the working tree that testers and pictures use. The test-copy guide and the set-up
-  brief say so.
+- **Reading a record where the step writes into the published folder.** Switching the pages on
+  there changes the folder the site is served from, so the copy for reading is started from a
+  checkout of its own, never the working tree that testers and pictures use. The test-copy
+  guide and the set-up brief say so.
 - **Set-up that touches the site's own publishing files gets a short record.** The page's own
   files stay unrecorded. A step added to how the site is published changes how the site is run,
   so those files get one "Behind the scenes" line instead of being hidden from the record check.
 
-The trade-off: on a site with no build step, a copy started with the pages on changes files in
-its own folder until the next plain start, which is why the reading copy now needs a checkout of
-its own. Keeping the page out of the published folder altogether avoided that, but it is what
-left the owner's setting with nothing to read it.
+The trade-off: where the step has to write into the published folder, a copy started with the
+pages on changes files in its own folder until the next plain start, which is why the reading
+copy there needs a checkout of its own. Keeping the page out of the published folder altogether
+avoided that, but it is what left the owner's setting with nothing to read it.
 
 Tested: on a real project with no build step, published by a tool that can run a command first.
 With nothing set, with `true` and with `ON`, a local start showed no link and the page answered

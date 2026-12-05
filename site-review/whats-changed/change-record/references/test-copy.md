@@ -74,13 +74,14 @@ What's changed page (if this project kept a switch of its own under another name
 is on unless told otherwise, say how each is started instead). Stop that copy when you have
 finished reading.
 
-On a site with no build step, switching the pages on writes them into the folder the site is
-served from, and every copy served from that folder then shows them. There, start the copy for
-reading from a checkout of its own (made like the "before" one, at the commit you want to read),
-never from the working tree or the "before" checkout. If `git status` ever shows a published
-file changed that you didn't change, or a folder of the team's pages, a copy was started with
-the pages on: start it again with nothing set, which takes them out, and never commit them.
-TODO(setup): say whether this is such a site, and if so give those commands.
+On some sites with no build step, switching the pages on writes them into the folder the site
+is served from, and every copy served from that folder then shows them. There, start the copy
+for reading from a checkout of its own (made like the "before" one, at the commit you want to
+read; a record not committed yet isn't in it, so copy its folder across first), never from the
+working tree or the "before" checkout. If `git status` ever shows a published file changed that
+you didn't change, or a folder of the team's pages, a copy was started with the pages on: start
+it again with nothing set, which takes them out, and never commit them. TODO(setup): say whether
+this is such a site, and if so give those commands; if it isn't, delete this paragraph.
 
 For measuring speed, a development server that sends unoptimised code won't do. TODO(setup): the
 commands that build the site as it is built for the live site and serve what was built on a given

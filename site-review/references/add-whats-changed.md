@@ -39,7 +39,9 @@ Find out, and tell the user in a few lines:
   one that uploads it; where each is written down (in the repo, as a config file, a CI workflow
   or a script, or outside it, in a hosting dashboard); and which folder it is run from. A site
   with no build step still has this, because something uploads its files. Step 5 puts the switch
-  into the last of these steps that the repo controls, so you need to know what it is;
+  into the last of these steps that the repo controls, so you need to know what it is, and what
+  the machine that runs it certainly has (a shell, Node, Python), because a step added there has
+  to run on it;
 - where that development or staging site's settings live: in the repo (a CI workflow, a config
   file) or outside it (a hosting dashboard). The page is switched on there by a setting
   (step 5), so you need to know whether you can make it yourself or the owner has to;
@@ -84,9 +86,11 @@ node .claude/skills/change-record/scripts/check-record.mjs --mark-start <that co
 
 ## 3. Fill in `.claude/skills/change-record/config.mjs`
 
-Set `seenByPeople`, `locale` and `timezone` for this project, add the files of the What's changed
-page and the Site guide (its route, the markdown reader, the development-site strip) to
-`notRecorded`, and `baseBranches` to the branch
+Set `seenByPeople`, `locale` and `timezone` for this project (if nothing in the repo says where
+the site's users are and you can't ask, leave the defaults and say so in your report), add the
+files of the What's changed page, and of the Site guide if the project has one (its route, the
+markdown reader, the development-site strip), to `notRecorded` (come back to this after step 5,
+when those files have names), and `baseBranches` to the branch
 finished work is merged into (it is only used for a branch nobody marked the start of; this
 review's branch has its start marked, so it is compared with the commit it was made from,
 whichever branch that was on). Set `hydration` to
@@ -116,7 +120,8 @@ the note at the top when none are left. In particular:
   `scripts/test-data.sh save|restore FILE` that puts it back exactly
   (`test-data.supabase-example.sh` is a working example for local Supabase; delete it if it
   doesn't apply). Never point any of this at production;
-- a made-up test person, and `signIn` signing them in from a steps file;
+- a made-up test person, and `signIn` signing them in from a steps file (leave this out if the
+  site has no accounts);
 - leave the TODO about hiding and showing the team pages until step 5 has built them.
 
 If something can't be run where you are (no Docker, say), write what is needed and tell the user,
@@ -171,26 +176,42 @@ from someone's computer). How that is done depends on how the site is made:
   time, and the setting then belongs in that file's part for the development site.
 - **A site with no build step**, whose files are published just as they are in the repo, has
   nothing that reads a variable when it is published, so you add the step that does. Write a
-  small script, kept with the project's other scripts and outside the published folder, and
-  have it run by itself before the files are uploaded and before the site is started locally.
-  Hook it in where it can't be skipped: the publishing tool's own config, if that has a place
-  for a command to run first; otherwise the publish command, the CI workflow, and the local
-  start command. It must find its files whichever folder the command is run from.
-  - With the switch on, it writes the page, the records and their screenshots into a folder of
-    their own inside the published folder, and puts the link on the main page.
-  - With anything else, it deletes that folder if it is there, takes the link out if it is
-    there, and changes nothing else. So the live site's publish, which sets nothing, can't
-    send them out, not even from a folder where they were switched on a moment ago. If it
-    can't tidy up, it fails, and the publish stops.
-  - Add the folder it writes to `.gitignore`. It is made each time and never kept in the repo.
-  - If the only way to put the link on the main page is to change a file git keeps, wrap what
-    is added in a pair of marks (two comments, say) and have the script take out whatever is
-    between them on every run without the switch. Then a plain start or publish always puts
-    the file back as it was, even if the change was committed by mistake.
-  - Switched on, such a site's working folder holds the team's pages, and every copy served
-    from that folder shows them. So the copy for reading a record is started from a checkout of
-    its own, never from the working tree or the "before" checkout, which testers and pictures
-    use (`references/test-copy.md` says so; fill in the commands).
+  small script, kept with the project's other scripts and outside the published folder, in
+  something the machine that publishes the site certainly has (step 1), and have it run by
+  itself before the files are uploaded and before the site is started locally. Hook it in where
+  it can't be skipped: inside the innermost command the repo controls (the script that uploads,
+  the one that serves locally), or the publishing tool's own config if that has a place for a
+  command to run first, and not only in a wrapper that someone can go round. It must find its
+  files whichever folder it is run from. It can work in one of two ways. Use the first whenever
+  you can.
+  - **It publishes a copy.** When the step itself decides which folder is uploaded or served
+    (the upload and the local start are commands in the repo), then with the switch on it makes
+    a fresh copy of the published folder outside what git keeps (a temporary folder), adds the
+    page, the records, their screenshots and the link to that copy, and uploads or serves the
+    copy. With anything else it uploads or serves the folder itself, exactly as before. Nothing
+    in the repo is ever changed, so there is nothing to tidy up or to commit by mistake, and a
+    copy for reading a record can be started from the working tree like any other.
+  - **It writes into the published folder.** Only when the folder to publish is fixed where the
+    step can't change it (a publishing tool's config names it, and is read before the step
+    runs). Then:
+    - with the switch on, it writes the page, the records and their screenshots into a folder
+      of their own inside the published folder, and puts the link on the main page;
+    - with anything else, it deletes that folder if it is there, takes the link out if it is
+      there, and changes nothing else. So the live site's publish, which sets nothing, can't
+      send them out, not even from a folder where they were switched on a moment ago. If it
+      can't tidy up, it fails, and the publish stops;
+    - the folder it writes goes in `.gitignore`. It is made each time and never kept in the
+      repo;
+    - if the only way to put the link on the main page is to change a file git keeps, wrap
+      what is added in a pair of marks (two comments, say) and have the script take out
+      whatever is between them on every run without the switch. Then a plain start or publish
+      always puts the file back as it was, even if the change was committed by mistake;
+    - a trial publish that uploads nothing still runs the step, so it writes or removes these
+      files like a real one;
+    - switched on, the working folder holds the team's pages, and every copy served from that
+      folder shows them. So the copy for reading a record is started from a checkout of its
+      own, never from the working tree or the "before" checkout, which testers and pictures
+      use (`references/test-copy.md` says so; fill in the commands).
 - **A site that nothing in the repo builds, publishes or starts** (the host takes a folder
   straight from the repo, with no command the repo or the host's settings can give it): the
   switch has nowhere to be read. If the host's settings can be given a command to run before
@@ -203,19 +224,21 @@ from someone's computer). How that is done depends on how the site is made:
   readers (`change-records.ts`, `simple-markdown.ts`) as plain JavaScript and draw the page with
   ordinary HTML and the site's own stylesheet. Still never insert a record's text as HTML.
 
-Link it from the main page of the development site, somewhere seen on every visit.
+Link it from the main page of the development site at least, somewhere seen on every visit.
+Where the site has one layout for all its pages, put the link there, as the example's strip is.
 
 **The step says what it did.** When the switch is on, it prints one line saying so (that the
-team's pages are in this copy, and that the live site is never published this way), so the
-owner can tell from the build or publish log that the setting was read. When the variable is
-set to anything other than exactly `on` (`ON`, `true`), it prints one line saying that it is
-set but not to `on`, so the pages are left out. It still leaves them out: the line is there so
-that a wrong value can be found in the log and not guessed at.
+team's pages are in this copy, and that the live site is never published this way), so the owner
+can tell from the build or publish log that the setting was read. When the variable is set to
+anything other than exactly `on` (`ON`, `true`), it prints one line saying that it is set but not
+to `on`, so the pages are left out. It still leaves them out: the line is there so that a wrong
+value can be found in the log and not guessed at. Missing or empty, it prints nothing.
 
 **The page lives under the site's own rules.** On a development site it is served with the same
 security headers as every other page, and those may refuse inline scripts and styles or files
-from elsewhere. Build it from files of its own and the site's stylesheet, and when you prove the
-switch below, open it in a browser and check the console shows no errors.
+from elsewhere. Build the page from files of its own and the site's stylesheet, style the link
+on the main page from a stylesheet file too, and when you prove the switch below, open both in
+a browser and check the console shows no errors.
 
 **Only one site?** With no development or staging site there is nowhere online to make the
 setting: on the live site it would show the page, every record and every screenshot to all its
@@ -253,8 +276,13 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
    build, and look through what would be uploaded). With nothing set and with a wrong value,
    none of the page's files, records or screenshots is among the files, and the main page has
    no link; with `on` they are, and the step's line is in the output. If a plain run follows
-   one with the switch on in the same folder, what the earlier run added is gone again.
+   one with the switch on in the same folder, what the earlier run added is gone again. (Where
+   the step writes into the published folder, do this while no test copy is being served from
+   that folder, or in a checkout of its own, and end with a plain run.)
 5. Afterwards `git status` shows no file changed that you didn't mean to change.
+6. If `docs/changes/` holds no record yet, none of this has shown that pictures are kept out or
+   that they load. Make a trial record with one picture in a copy of the repo under the notes
+   folder, prove the switch there too, and throw the copy away.
 
 If you can't run the publish command where you are, say so in your report as not tried, with
 what the owner should look for in the first build's log.
@@ -300,7 +328,9 @@ exists), adjusting the wording to the project:
 - Changes to the review process and its tools are not changes to the site: the skills under
   `.claude/`, these instructions, `docs/changes/README.md`, and the code of the What's changed and
   Site guide pages. They get no record and are never mentioned on What's changed or in the site
-  guide. The record check leaves them out (`notRecorded` in the skill's `config.mjs`).
+  guide. The record check leaves them out (`notRecorded` in the skill's `config.mjs`). A change
+  to how the site is built, published or started is a change to the site, whatever it was made
+  for, and goes under "Behind the scenes".
 - Records are written for the people who run the site, not for developers: name what is on
   screen, not files or functions.
 - What a tester or reviewer found and that was not changed is listed in the record too, with the
@@ -318,20 +348,24 @@ broken record fails the tests.
 Add to `.gitignore` anything the test copy creates inside the repo (local env files, a local
 database's working folders).
 
-## 7. Prove it works, without a record
+## 7. Prove it works
 
-This set-up is the review process's own tooling, not a change to the site, so it gets no record
-in `docs/changes/` and no mention in the site guide: What's changed is for what changed on the
-site. Prove the tools work outside the repo instead:
+This set-up is the review process's own tooling, not a change to the site, so the skill, the
+rules and the page get no record in `docs/changes/` and no mention in the site guide: What's
+changed is for what changed on the site. (The one exception is in 3 below: files of the site's
+own that the set-up had to touch.) Prove the tools work outside the repo instead:
 
 1. Rely on the same-code check in your brief (identical pictures refused, identical measurements
-   reported as no difference).
+   reported as no difference). If your brief has none, do it yourself: with the "before"
+   checkout on the same commit as the working tree, `shoot-pair.mjs` on the main page must
+   refuse to save because the pictures are identical.
 2. If you added the page and its link, take one real pair with `shoot-pair.mjs` to show the
    user: the main page before (no link) and after (the link), the "before" from a checkout at
    the commit before your work, saved under the notes folder (`--record <notes folder>/setup`),
-   not in the repo. Take both sides with the team pages switched on (`SITE_REVIEW_PAGES=on`, or
-   however this project switches them on), or the "after" will show no link either. Open both
-   pictures and check them, as the skill says.
+   not in the repo. Start the "after" side with the team pages switched on
+   (`SITE_REVIEW_PAGES=on`, or however this project switches them on), or it will show no link
+   either; the "before" side has no switch to read and is started as it is. Open both pictures
+   and check them, as the skill says.
 3. Run `check-record.mjs`: with only set-up files changed it should say there is nothing to
    record. If it lists files that are the page's own (its route, its scripts, the strip), they
    belong under `notRecorded`. If it lists files of the site's that the set-up had to touch
@@ -355,5 +389,5 @@ local copy. If there is no development site, or nothing that could read the swit
 published, say that instead, as plainly: the setting made on their host would do nothing (or, on a
 live site that does read it, would show the page to every visitor), and what it would take to see
 the page online. Say too whether an existing page that was on unless told otherwise was flipped or
-left as it was, and the proof's result. The rounds of testing that follow get the first record
-folder.
+left as it was, and the proof's result. The rounds of testing that follow get a record folder of
+their own.
