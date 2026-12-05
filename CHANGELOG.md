@@ -118,6 +118,22 @@ what the guide left unclear was put right:
   a line each; which picture files count is stated; the record check must fail the trial
   record for its link; a TODO that lists cases keeps the one that applies.
 
+A second fresh agent was then given the new reviewer's brief on what the first had built. The
+switch held in every trial it made of the publish and start commands. It found five lesser
+things, and those that were gaps in the guide were closed:
+
+- **Who can see a development site.** Its address is public unless the host can keep it to the
+  team, so anyone who has it can read the records. The owner is now told that, in the project's
+  guide and wherever a second site is suggested.
+- **The live site's name is compared without regard to capitals**, and the owner is told where
+  the name is written and that it must follow a rename.
+- **A copy with the pages showing says where it really listens**, and warns when that is more
+  than the one computer. When the command that started it ends, it stops what it started and
+  removes its temporary copy.
+- **Setting the host's own variable by hand** on a computer makes the step write into the
+  published folder, as the first agent had also said. The guide keeps that to the proof, on a
+  copy that is thrown away; nothing in the code can tell a person's word from the host's.
+
 Tested, by hand and by that agent:
 
 - **The record check**, on a record with a link among its screenshots, a `summary.md` that is
@@ -133,9 +149,9 @@ Tested, by hand and by that agent:
   only; a trial record's links were left out of the served copy and of the upload list; the
   page opened under the site's security headers with no console errors.
 
-Not tested: the fixes made after this trial; anything on a real host; a built site whose upload
-is a separate command, which the new paragraph about leftovers is for; the organiser's step
-that starts the reviewer, in a full review.
+Not tested: the fixes made to the guide after the trial and the review; anything on a real
+host; a built site whose upload is a separate command, which the new paragraph about leftovers
+is for; the organiser's step that starts the reviewer, in a full review.
 
 ### Setting `SITE_REVIEW_PAGES=on` now works on a site with no build step
 

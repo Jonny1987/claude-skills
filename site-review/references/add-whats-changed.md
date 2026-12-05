@@ -356,12 +356,13 @@ headers can refuse, so the trial record of proof 8 includes one small picture.
 **The live site refuses the switch, where the host says which site it is.** If the host states the
 name of the site being built, published or started (the variable found in step 1), write the live
 site's name, as the host states it, into the step, and have the step refuse the switch when the
-two are the same. Only then. Any other name is let through, and so is no name at all, so that a
-second site the owner makes later works by the setting alone. Having no development site today is
-not a reason to refuse: a step that let through only the sites it knew of would turn a new one
-away, and one that refused whenever it was unsure would stop every publish. For the same reason,
-check that a second site made from this repo would be given a different name. If the name comes
-from a file in the repo that both sites would read, it wouldn't, and there can be no guard.
+two are the same, compared without regard to capital letters or spaces around them. Only then. Any
+other name is let through, and so is no name at all, so that a second site the owner makes later
+works by the setting alone. Having no development site today is not a reason to refuse: a step
+that let through only the sites it knew of would turn a new one away, and one that refused
+whenever it was unsure would stop every publish. For the same reason, check that a second site
+made from this repo would be given a different name. If the name comes from a file in the repo
+that both sites would read, it wouldn't, and there can be no guard.
 
 When it refuses, a build or a publish stops, with a line giving the name it was told and saying
 that this is the live site and the setting must be taken off it. A server starts with the pages
@@ -391,7 +392,8 @@ setting must never be made on the live site. Then say what it would take to have
 found in step 1), and what the owner should check before using it: unless it is given its own, a
 second site may read and write the live site's database and stored files and use its keys, so that
 trying things out on it would change real people's data, or send real emails and take real
-payments.
+payments. And its address is public: anyone who has it can read the records, unless the host can
+keep the site to the team.
 
 **An existing page that is on unless told otherwise** (it is left out only when a build says it
 is the live one) is flipped to the rule above only if the development site's setting can be made
@@ -410,7 +412,10 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
 A copy started with the switch on shows the records to whoever can reach it. So by default it
 answers on this computer only (`127.0.0.1`), even where the plain local start answers on the
 network; reading it from another device is something the owner asks for (an option they pass), not
-what happens by itself. It is never shared through a public address (a tunnel).
+what happens by itself. Its output names the address it really listens on, and when that is not
+this computer alone, says that anyone on the same network can read the records. It is never shared
+through a public address (a tunnel). When the command that started it ends, it stops what it
+started and removes any temporary copy it made.
 
 **Prove the switch works**, by looking at what would be published rather than trusting the code:
 
@@ -493,8 +498,13 @@ there is none, put them in your report only):
 
 - what to set: `SITE_REVIEW_PAGES`, with the value `on` in lower case, exactly;
 - on which site: the development or staging site only, never the live one, and why; and
-  whether the step would refuse it on the live site (and by which name) or whether nothing
-  would, so that only their care keeps it off;
+  whether the step would refuse it on the live site or whether nothing would, so that only
+  their care keeps it off. If it refuses by name, give the name and where it is written, and
+  say that it must be changed there if the live site is ever renamed;
+- who can then see the page: a development site's address is public unless the host can keep
+  it to the team, so anyone who has the address can read the records and screenshots, and
+  asking search engines not to list the page doesn't stop them. If the host can restrict who
+  opens a site (a password, the team's accounts), say where that is set;
 - where: the place found in step 1, by the name the host gives it, and, if the host has more
   than one list of settings, which list it is and that the others won't do;
 - when it takes effect: at the next build or publish (or the server's next start), not at once;
