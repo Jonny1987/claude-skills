@@ -19,6 +19,73 @@ commit and gets an entry here.
   fresh agent has followed on a copy of a real project. Uploading the skill to claude.ai, and the
   branch rename in a real cloud session, are also untried.
 
+## 5 December 2026
+
+### Setting `SITE_REVIEW_PAGES=on` now works on a site with no build step
+
+On a site whose files are published just as they are in the repo, set-up built a What's changed
+page that could only be opened through a script on the owner's own computer. Nothing read
+`SITE_REVIEW_PAGES` when the site was published. The owner was still told, at set-up and in the
+closing summary, to set it on their development site's build, and did, on their host, with
+nothing to show for it. The guide treated "no build step" as "nothing runs before the site is
+served", when nearly every such site is uploaded by a command or pipeline that can run a step.
+
+- **Something the repo controls must read the switch.** The set-up guide now says so first, and
+  puts the switch into the last step the repo controls before a copy of the site is served: the
+  build; with no build, the step that publishes the files; for pages a server draws, the
+  server's start. The same step runs for a local start. This is said in terms of what the step
+  does, not of any tool, so it holds for any stack.
+- **A site with no build step gets a step added to its publishing.** A small script, run by
+  itself before the files are uploaded and before a local start: with the switch on it writes
+  the page, the records and their screenshots into a folder of their own in the published
+  folder and puts the link on the main page; with anything else it removes them if they are
+  there, and stops the publish if it can't. The folder is ignored by git. If the link can only
+  be added by changing a file git keeps, what is added is marked, and taken out again on every
+  run without the switch. The local-only script is kept for the one case left: a host that
+  takes a folder straight from the repo with no command anywhere.
+- **Set-up finds out how the site is published and which settings that step can read.** Many
+  hosts keep two lists of settings, one read while a site is built and published and one given
+  to the running site, and a setting made in the wrong one does nothing. The owner is told which
+  list, by the name their host gives it.
+- **The switch is proved the way the development site is published**, not only by a local
+  start: the host's or pipeline's own build or publish command is run as a trial with nothing
+  set, with a wrong value and with `on`, and the files that would be uploaded are looked
+  through. The page is opened in a browser, because a development site serves it under the
+  site's own security headers, which can refuse inline scripts and styles.
+- **The step says what it did.** One line in its output when the pages are on, and one when the
+  variable is set to something other than exactly `on` (`ON`, `true`), so a wrong value can be
+  found in the build or publish log. It still means off. The example `vite-config-snippet.ts`
+  prints both.
+- **The owner is told exactly what to do, or that there is nothing to do.** What to set, on
+  which site, in which settings, when it takes effect and how to tell it worked are written
+  into the project's own guide to running the site and repeated at set-up and in the closing
+  summary. With no development site, or nothing that reads the switch at publishing, the owner
+  is told that as plainly: the setting would do nothing on their host or, on a live site that
+  reads it, would show the page to every visitor.
+- **With only one site the switch is wired in all the same**, so that a local copy started with
+  it shows the page and a development site added later needs only the setting.
+- **Reading a record on a site with no build step.** Switching the pages on there changes the
+  folder the site is served from, so the copy for reading is started from a checkout of its own,
+  never the working tree that testers and pictures use. The test-copy guide and the set-up
+  brief say so.
+- **Set-up that touches the site's own publishing files gets a short record.** The page's own
+  files stay unrecorded. A step added to how the site is published changes how the site is run,
+  so those files get one "Behind the scenes" line instead of being hidden from the record check.
+
+The trade-off: on a site with no build step, a copy started with the pages on changes files in
+its own folder until the next plain start, which is why the reading copy now needs a checkout of
+its own. Keeping the page out of the published folder altogether avoided that, but it is what
+left the owner's setting with nothing to read it.
+
+Tested: on a real project with no build step, published by a tool that can run a command first.
+With nothing set, with `true` and with `ON`, a local start showed no link and the page answered
+404, and a trial publish listed 585 files. With `on`, the link showed on the main page, the page
+opened with all 356 screenshots and no console errors under the site's security headers, and the
+trial publish listed 949 files. A plain trial publish straight afterwards removed what the
+earlier one had added and left `git status` clean. Not tested: the same on the project's real
+host, which this repository's author has to do; and a server-drawn site, whose instructions
+changed only by one sentence.
+
 ## 4 December 2026
 
 ### Rounds are counted in people, and every person checks the "using the site" kinds

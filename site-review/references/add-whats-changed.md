@@ -35,9 +35,20 @@ Find out, and tell the user in a few lines:
 - whether the live site is served from the same build as the development or staging one (a build
   made once and promoted from staging to live, say). If it is, a switch read while building
   would publish everything the moment that build went live, so step 5 needs another way;
-- where that development or staging site's build settings live: in the repo (a CI workflow, a
-  config file) or outside it (a hosting dashboard). The page is switched on there by a setting
+- how each site gets published: the command or pipeline that builds it, if it is built, and the
+  one that uploads it; where each is written down (in the repo, as a config file, a CI workflow
+  or a script, or outside it, in a hosting dashboard); and which folder it is run from. A site
+  with no build step still has this, because something uploads its files. Step 5 puts the switch
+  into the last of these steps that the repo controls, so you need to know what it is;
+- where that development or staging site's settings live: in the repo (a CI workflow, a config
+  file) or outside it (a hosting dashboard). The page is switched on there by a setting
   (step 5), so you need to know whether you can make it yourself or the owner has to;
+- which of the host's settings the step in step 5 can read. Many hosts keep two separate lists:
+  settings read while a site is built and published, and settings given to the running site. A
+  step that runs while building or publishing sees only the first; a server that reads the
+  switch when it starts sees only the second. Find the host's own name for the right list (its
+  documentation says), because the owner will be told to make the setting there, and a setting
+  made in the other list does nothing;
 - which branch work is merged into.
 
 One thing is the owner's to decide: **where the What's changed page is visible.** If you can ask
@@ -125,17 +136,24 @@ and components.
 
 **The page is off unless a build is told to switch it on.** The page, its link, the records and the
 screenshots are built in only when the build is given `SITE_REVIEW_PAGES=on`, exactly that value
-(or, in the two cases below where it is read when the server starts, served only then). Missing,
-empty or any other value (`true`, `yes`, a typo) means off. The reason is what happens when a
-setting goes wrong: a switch that is on unless told otherwise publishes the records and screenshots
-the first time the live site's setting is missing or misspelt, while one that is off unless told
-otherwise only hides a page from the team, who notice and put it right. This holds locally too: a
-plain local start, with nothing set, is the hidden copy that testers use, and only a copy started
-for reading a record sets the variable. The development or staging site's build sets it, in the
-place you found in step 1. `SITE_REVIEW_PAGES` is this skill's name for the switch; if the project
-already has a switch of its own, keep its name, but it must fail closed the same way.
+(or, in the cases below, put in only when the publishing step is given it, or served only when the
+server is started with it). Missing, empty or any other value (`ON`, `true`, `yes`, a typo) means
+off. The reason is what happens when a setting goes wrong: a switch that is on unless told otherwise
+publishes the records and screenshots the first time the live site's setting is missing or misspelt,
+while one that is off unless told otherwise only hides a page from the team, who notice and put it
+right. This holds locally too: a plain local start, with nothing set, is the hidden copy that
+testers use, and only a copy started for reading a record sets the variable. The development or
+staging site sets it, in the place and the list of settings you found in step 1. `SITE_REVIEW_PAGES`
+is this skill's name for the switch; if the project already has a switch of its own, keep its name,
+but it must fail closed the same way.
 
-How that is done depends on how the site is made:
+**Something the repo controls has to read the switch**, or the setting does nothing wherever it
+is made. A host does not read `SITE_REVIEW_PAGES` by itself. Put the switch into the last step
+the repo controls before a copy of the site is served: its build; with no build, the step that
+publishes its files; for pages a server draws, the server's start. The same step runs for a
+local start, so that `SITE_REVIEW_PAGES=on` means the same thing on a computer and on the
+development site, and it runs however the site is published (by the host's own pipeline, by CI,
+from someone's computer). How that is done depends on how the site is made:
 
 - **A site with a build step** reads `docs/changes/` while building only when the switch is on,
   and otherwise leaves all of it out of what it builds (the example does this with a build-time
@@ -147,28 +165,71 @@ How that is done depends on how the site is made:
   unless it is exactly `on`), and set it only on the development or staging server.
 - **A site drawn by a server, with no build step** (the server makes each page as it is asked
   for): the server reads `SITE_REVIEW_PAGES` when it starts, under the same rule, and serves the
-  page, its link, the records and the screenshots only when it is exactly `on`.
-- **A site with no build step**, whose files are served just as they are in the repo, can't read
-  a folder at build time, and anything put in its published folder goes live. Don't generate the
-  page into that folder. Write a small script, kept with the project's other scripts, that
-  serves the page on a port of its own by reading `docs/changes/` each time it is asked. Nothing
-  is generated and nothing is published. Show the link to it on the main page only when a
-  person has switched it on for their own browser (for example by opening the site once at an
-  address ending `?team=1`, which the browser then remembers), never by default: the test copy
-  and every picture must look like the live site. This is already off unless switched on, one
-  browser at a time, so it satisfies the rule above as it is, with no build setting to make.
+  page, its link, the records and the screenshots only when it is exactly `on`. In this case and
+  the one before, check that a setting made on the host is still there after the next publish:
+  some publishing tools replace the host's settings with those in their own config file each
+  time, and the setting then belongs in that file's part for the development site.
+- **A site with no build step**, whose files are published just as they are in the repo, has
+  nothing that reads a variable when it is published, so you add the step that does. Write a
+  small script, kept with the project's other scripts and outside the published folder, and
+  have it run by itself before the files are uploaded and before the site is started locally.
+  Hook it in where it can't be skipped: the publishing tool's own config, if that has a place
+  for a command to run first; otherwise the publish command, the CI workflow, and the local
+  start command. It must find its files whichever folder the command is run from.
+  - With the switch on, it writes the page, the records and their screenshots into a folder of
+    their own inside the published folder, and puts the link on the main page.
+  - With anything else, it deletes that folder if it is there, takes the link out if it is
+    there, and changes nothing else. So the live site's publish, which sets nothing, can't
+    send them out, not even from a folder where they were switched on a moment ago. If it
+    can't tidy up, it fails, and the publish stops.
+  - Add the folder it writes to `.gitignore`. It is made each time and never kept in the repo.
+  - If the only way to put the link on the main page is to change a file git keeps, wrap what
+    is added in a pair of marks (two comments, say) and have the script take out whatever is
+    between them on every run without the switch. Then a plain start or publish always puts
+    the file back as it was, even if the change was committed by mistake.
+  - Switched on, such a site's working folder holds the team's pages, and every copy served
+    from that folder shows them. So the copy for reading a record is started from a checkout of
+    its own, never from the working tree or the "before" checkout, which testers and pictures
+    use (`references/test-copy.md` says so; fill in the commands).
+- **A site that nothing in the repo builds, publishes or starts** (the host takes a folder
+  straight from the repo, with no command the repo or the host's settings can give it): the
+  switch has nowhere to be read. If the host's settings can be given a command to run before
+  publishing, write the script above and tell the owner the command to put there. Otherwise
+  the page can be shown on local copies only: serve it locally with a small script that reads
+  `docs/changes/` each time it is asked, and say plainly in your report that setting
+  `SITE_REVIEW_PAGES` on the host will do nothing, and what would have to change for it to
+  (publishing through a command or pipeline the repo controls).
 - **Plain JavaScript, no TypeScript or React:** rewrite the example's two dependency-free
   readers (`change-records.ts`, `simple-markdown.ts`) as plain JavaScript and draw the page with
   ordinary HTML and the site's own stylesheet. Still never insert a record's text as HTML.
 
 Link it from the main page of the development site, somewhere seen on every visit.
 
+**The step says what it did.** When the switch is on, it prints one line saying so (that the
+team's pages are in this copy, and that the live site is never published this way), so the
+owner can tell from the build or publish log that the setting was read. When the variable is
+set to anything other than exactly `on` (`ON`, `true`), it prints one line saying that it is
+set but not to `on`, so the pages are left out. It still leaves them out: the line is there so
+that a wrong value can be found in the log and not guessed at.
+
+**The page lives under the site's own rules.** On a development site it is served with the same
+security headers as every other page, and those may refuse inline scripts and styles or files
+from elsewhere. Build it from files of its own and the site's stylesheet, and when you prove the
+switch below, open it in a browser and check the console shows no errors.
+
+**Only one site?** With no development or staging site there is nowhere online to make the
+setting: on the live site it would show the page, every record and every screenshot to all its
+visitors. Wire the switch in all the same, so that a local copy started with it shows the page
+and a development site added later needs only the setting. Say plainly in your report that
+there is no development site, that the page shows on local copies only, and that the setting
+must never be made on the live site.
+
 **An existing page that is on unless told otherwise** (it is left out only when a build says it
 is the live one) is flipped to the rule above only if the development site's setting can be made
 in the repo in the same change, such as a line in the CI workflow that builds that site.
 Otherwise leave it as it is: flipped, the page would silently disappear from the development
 site until someone set the variable there. Tell the owner exactly what to set
-(`SITE_REVIEW_PAGES=on`), where (the development site's build settings you found in step 1), and
+(`SITE_REVIEW_PAGES=on`), where (the development site's settings you found in step 1), and
 what to change in the code afterwards to flip it. Either way, say in your report which you did.
 
 A plain local start, with nothing set, is the copy with the page and its link hidden, exactly as
@@ -184,10 +245,35 @@ each (step 4 left that TODO for now), with the showing one on a third port of it
    published (for a site with a build step, look through the build's output).
 2. Do it again with a wrong value, for example `SITE_REVIEW_PAGES=true`. The same three things
    hold.
-3. Then with `SITE_REVIEW_PAGES=on`: the page shows, with its link and the records.
+3. Then with `SITE_REVIEW_PAGES=on`: the page shows, with its link and the records. Open it in
+   a browser: every picture loads and the console shows no errors.
+4. A local start proves the code, not the publishing. Do all three again the way the
+   development site is published: run the build or publish command its host or pipeline runs,
+   from the folder it runs it from, as a trial that uploads nothing if the tool has one (or
+   build, and look through what would be uploaded). With nothing set and with a wrong value,
+   none of the page's files, records or screenshots is among the files, and the main page has
+   no link; with `on` they are, and the step's line is in the output. If a plain run follows
+   one with the switch on in the same folder, what the earlier run added is gone again.
+5. Afterwards `git status` shows no file changed that you didn't mean to change.
+
+If you can't run the publish command where you are, say so in your report as not tried, with
+what the owner should look for in the first build's log.
 
 For an existing page you left on unless told otherwise, steps 1 and 2 will show it; report that
 as it is, with what the owner has to do, not as a pass.
+
+**Write the setting down where the owner will look.** Add a few lines to the project's own
+guide to running or publishing the site (its README, or wherever deploying is described; if
+there is none, put them in your report only):
+
+- what to set: `SITE_REVIEW_PAGES`, with the value `on` in lower case, exactly;
+- on which site: the development or staging site only, never the live one, and why;
+- where: the place found in step 1, by the name the host gives it, and that it is the list of
+  settings read while the site is built or published (or, where a server reads the switch,
+  the running site's), not the other one;
+- when it takes effect: at the next build or publish (or the server's next start), not at once;
+- how to tell it worked: the step's line in the log, then the link on the main page;
+- for a local copy, the command that starts one with the pages showing.
 
 ## 6. Write the rules into the project's instructions
 
@@ -247,17 +333,27 @@ site. Prove the tools work outside the repo instead:
    however this project switches them on), or the "after" will show no link either. Open both
    pictures and check them, as the skill says.
 3. Run `check-record.mjs`: with only set-up files changed it should say there is nothing to
-   record. If it lists files, they are the page's own and belong under `notRecorded`. Then run
-   the project's own checks (types, tests, build).
+   record. If it lists files that are the page's own (its route, its scripts, the strip), they
+   belong under `notRecorded`. If it lists files of the site's that the set-up had to touch
+   (its build or publishing settings, `.gitignore`, its guide to running the site), don't add
+   those to `notRecorded`: a step added to how the site is published does change how the site
+   is run. Give them one short record with a single "Behind the scenes" part, a line each, in
+   terms of running the site ("publishing now runs a short step first, which keeps pages meant
+   only for the team out of the live site"). Then run the project's own checks (types, tests,
+   build).
 4. Open the page in a browser and check it shows the records already there, if any.
 
 ## 8. Commit, and report
 
-Commit the set-up on the branch you were given (don't push or open a pull request unless told
-to). Report in a few lines where the page is, where it is visible and how to reach it, and
-anything that couldn't be tried and what it needs. When the development site's build settings
-live outside the repo, say plainly what the owner must set there for the page to show
-(`SITE_REVIEW_PAGES=on`, and in which settings); until they do, the page shows nowhere but a
-local copy. Say too whether an existing page that was on unless told otherwise was flipped or
+Commit the set-up on the branch you were given (don't push or open a pull request unless told to).
+Report in a few lines where the page is, where it is visible and how to reach it, and anything that
+couldn't be tried and what it needs. Then say what the owner has to do for the page to show on their
+development site, in words they can follow without reading the code: the lines you wrote for the
+project's guide in step 5 (what to set, on which site, in which of the host's settings by name, when
+it takes effect, how to tell it worked). Until they make the setting, the page shows nowhere but a
+local copy. If there is no development site, or nothing that could read the switch when the site is
+published, say that instead, as plainly: the setting made on their host would do nothing (or, on a
+live site that does read it, would show the page to every visitor), and what it would take to see
+the page online. Say too whether an existing page that was on unless told otherwise was flipped or
 left as it was, and the proof's result. The rounds of testing that follow get the first record
 folder.

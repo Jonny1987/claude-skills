@@ -42,10 +42,16 @@ and can be used as they are in any TypeScript project.
   site's build sets it, wherever that site's build settings live. The example does this with a
   build-time flag and a dynamic import. Where the live site is the same build as the development
   one, or pages are drawn by a server with no build step, the server reads the switch when it
-  starts instead, under the same rule. `SITE_REVIEW_PAGES` is this skill's name for the switch;
+  starts instead, under the same rule. Where files are published just as they are in the repo,
+  a step added to publishing reads it: it puts the page in when the switch is on and takes it
+  out when it isn't. Something the repo controls must read the switch, or setting it does
+  nothing; and whatever reads it says in one line of its output when the pages are on, and
+  when the variable is set to something other than `on`. `SITE_REVIEW_PAGES` is this skill's name for the switch;
   a project that already has one of its own may keep its name, but it must fail closed the same
   way. If the project has only one site, the page is shown on local copies only, never at an
-  unlisted address on the live site.
+  unlisted address on the live site, and the owner is told that plainly.
+- **Work under the site's own security headers**, which a development site sends with this
+  page as with every other: no inline scripts or styles if the site doesn't allow them.
 - Tell search engines not to index it (`noindex`).
 
 ## The files

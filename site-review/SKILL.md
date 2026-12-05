@@ -267,10 +267,14 @@ scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
    copy, a tool that catches the site's emails), so that they can provide it before rounds are
    spent; otherwise those flows are reported at the end as not walked. Pass on anything it decided
    that the user should know, such as where the What's changed page is visible. If it says the user
-   must make a setting on their development site's build for the page to show there
-   (`SITE_REVIEW_PAGES=on`, where that site's settings live outside the repo), tell them now what to
-   set and where: the page is off unless a build is told to show it, so until they do, it shows
-   nowhere but a local copy.
+   must make a setting on their development site for the page to show there
+   (`SITE_REVIEW_PAGES=on`, where that site's settings live outside the repo), tell them now, in
+   its words: what to set, on which site, in which of the host's settings, when it takes effect
+   and how to tell it worked. The page is off unless told to show, so until they do, it shows
+   nowhere but a local copy. If it says the page can only be seen on a local copy (there is no
+   development site, or nothing reads the switch when the site is published), tell them that
+   just as plainly, with what it would take to see it online, so that they don't make a setting
+   on their host that does nothing or, on the live site, shows the page to every visitor.
 
 3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind (or, for
    a person using the site, the "using the site" kinds chosen); who the tester is, on what device,
@@ -519,7 +523,8 @@ scenes", and what you left out is listed with its reason like any other round's.
    load; and the areas and flows left out, named as not checked; what testers raised that was not
    changed, and why; every security finding that was not changed, in full, with its reason and what
    they would need to decide or do; anything else they need to do (apply a database update, replace
-   a key, set `SITE_REVIEW_PAGES=on` on the development site's build if they haven't yet); and, when
+   a key, set `SITE_REVIEW_PAGES=on` on the development site if they haven't yet, said again as the
+   set-up agent gave it: where, in which settings, and how to tell it worked); and, when
    recording, where to read the record. Ask whether they want it pushed or a pull request opened
    (into the branch it was made from), if the session's rules haven't already settled that.
 

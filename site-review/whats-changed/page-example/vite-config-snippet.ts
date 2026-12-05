@@ -8,7 +8,18 @@
 // pages instead of publishing them, and a plain local start looks exactly like the live site.
 import { defineConfig } from "vite";
 
-const teamPagesOn = process.env["SITE_REVIEW_PAGES"] === "on";
+const asked = process.env["SITE_REVIEW_PAGES"];
+const teamPagesOn = asked === "on";
+// One line in the build's log, so that the owner can tell the setting was read, or why it wasn't.
+if (teamPagesOn) {
+  console.log(
+    "SITE_REVIEW_PAGES=on: this build includes the team's pages. Never publish the live site this way.",
+  );
+} else if (asked) {
+  console.warn(
+    'SITE_REVIEW_PAGES is set, but not to "on" (lower case), so the team\'s pages are left out.',
+  );
+}
 
 export default defineConfig({
   // __DEV_SITE__ keeps the name the other example files use; it means "the team pages are

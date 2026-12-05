@@ -194,7 +194,9 @@ Do these in order.
    - the "before" site: a second checkout outside the repo, on its own port, started the same way.
    - [RECORDING] a third port for looking at the What's changed page, started with
      SITE_REVIEW_PAGES=on. It is the only copy started that way, is only run while someone is
-     reading a record, and is then stopped.
+     reading a record, and is then stopped. Where switching the pages on writes into the folder
+     the site is served from (a site with no build step), it is started from a checkout of its
+     own, not the working tree: the test copy serves that folder and would show them too.
 
 10. Write NOTES/site.md, for the agents who will fix things: those addresses; how to check each
     is answering and how to start it; how to move the "before" checkout to a commit; the
@@ -239,8 +241,13 @@ Send back only, in at most 30 lines:
 - anything you couldn't get working, and what it needs;
 - anything you decided that the owner should know (where the What's changed page is visible,
   an older change-record skill you updated), and any question only they can answer;
-- [RECORDING] any setting the owner must make on their development site's build for What's
-  changed to show there (SITE_REVIEW_PAGES=on, and where), and whether an existing page that
+- [RECORDING] what the owner must do for What's changed to show on their development site:
+  SITE_REVIEW_PAGES=on, on which site, in which of the host's settings by the name the host
+  gives them (those read while the site is built or published, or the running site's), when it
+  takes effect, and how to tell it worked. Or, if the page can only be seen on a local copy
+  (no development site, or nothing reads the switch when the site is published), that, with
+  why and what it would take to see it online. Whether you ran the development site's own
+  build or publish command to prove the switch, or couldn't. And whether an existing page that
   was on unless told otherwise was switched round or left as it was.
 ```
 

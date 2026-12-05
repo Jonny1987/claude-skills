@@ -47,8 +47,13 @@ its areas and what people do in each, then asks four things:
 4. **Record the results on a "What's changed" page?** If yes, every fix is written up in plain
    language with before-and-after evidence, on a page linked from your development site's main
    page (never the live one). The first time, Claude adds that page to your repo, along with a
-   `docs/changes/` folder and a rule that later changes get recorded too. If no, you get the
-   evidence in the chat and nothing is added to your repo except the fixes.
+   `docs/changes/` folder and a rule that later changes get recorded too. The page and its link
+   stay hidden everywhere until a copy of the site is built, published or started with
+   `SITE_REVIEW_PAGES=on` (lower case, exactly). Claude wires that switch into however your site
+   is published and tells you which setting to make on your development site, where, and how to
+   tell it worked. If you have no development site, it shows on a local copy only, and Claude
+   says so. If no, you get the evidence in the chat and nothing is added to your repo except the
+   fixes.
 
 ## How it works
 
