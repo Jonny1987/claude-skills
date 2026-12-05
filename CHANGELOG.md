@@ -23,6 +23,35 @@ commit and gets an entry here.
 
 ## 5 December 2026
 
+### The usual start command still shows the pages on a local copy
+
+Where a site has no build step and its publishing tool fixes the folder, a local copy with the
+pages is a temporary copy, and the step that reads the switch stops when a local start is given
+it. The guide then gave the temporary copy a command of its own. On a project where people start
+the site with a script the repo owns, which only runs the publishing tool, that was one command
+more than needed: `SITE_REVIEW_PAGES=on` in front of the usual start stopped, where on every
+other kind of site it shows the pages.
+
+- **The usual start command stays the way in.** Where the repo owns that command (a script in
+  the package file, a Makefile target, a script of its own), set-up points it at a small
+  launcher. Given the switch, the launcher makes the temporary copy and serves it; with nothing
+  set or a wrong value it starts the site exactly as before, passing on the options it was
+  given. A command of its own is kept for projects with nothing to repoint, where people type
+  the publishing tool's own command.
+- **The tool's own command still stops when given the switch**, and its line names the command
+  that does show the pages. Nothing about where the pages may be written has changed.
+- **The proof starts the copy the way the project's guide says to**, with the variable in front
+  and nothing else changed. Where a launcher stands behind that command, it also checks that a
+  plain start through it comes up as before, and that the tool's own command stops.
+- **The owner's guide says** which command starts a local copy with the pages and, where the
+  tool's own command stops when given the switch, that it does and why.
+
+Tested: a launcher behind the usual start command is in use on a real project with no build
+step, whose start command is a package script that runs the publishing tool. There the usual
+start with the switch serves a temporary copy with the pages, and without it starts the site as
+before with its options passed on. Not tested: the reworded guide followed by a fresh agent, and
+the tool's own command stopping (on that project it prints the line and serves the plain site).
+
 ### Nothing but the setting can put the What's changed page on a site
 
 A second reading of the set-up guide found a way the team's pages could reach a live site with

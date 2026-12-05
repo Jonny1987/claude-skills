@@ -207,14 +207,15 @@ repo controls before a copy of the site is served: its build; with no build, the
 publishes its files; for pages a server draws, the server's start. The same step runs for a local
 start, so that `SITE_REVIEW_PAGES=on` means the same thing on a computer and on the development
 site, and it runs however the site is published (by the host's own pipeline, by CI, from someone's
-computer). In one case below the usual local start, given the switch, has to stop and name the
-command that does show the pages; say so wherever you write down how to start a copy. A step added
-to publishing runs for the live site too, and if it can't run there, the live site can't be
-published. So write it in something the publishing machine is known to have. If that can't be
-known for certain (the host's documentation doesn't say what its machines have), say in your
-report what the step relies on, what in the first publish's log shows that it ran, and the one
-line to take out if a publish stops because of it. How the switch is read depends on how the site
-is made:
+computer). In one case below a local copy with the pages is started by a small launcher and not
+by the step itself. Even there the usual start command, given the switch, shows the pages wherever
+the repo owns that command; only the publishing tool's own command, typed as it is, has to stop
+and name the command that does show them. Say so wherever you write down how to start a copy. A
+step added to publishing runs for the live site too, and if it can't run there, the live site can't
+be published. So write it in something the publishing machine is known to have. If that can't be
+known for certain (the host's documentation doesn't say what its machines have), say in your report
+what the step relies on, what in the first publish's log shows that it ran, and the one line to take
+out if a publish stops because of it. How the switch is read depends on how the site is made:
 
 - **A site with a build step** reads `docs/changes/` while building only when the switch is on,
   and otherwise leaves all of it out of what it builds (the example does this with a build-time
@@ -271,12 +272,24 @@ is made:
     - **A local copy with the pages is a temporary copy**, as in the first way: given the
       switch, the local start copies the published folder to a temporary folder, adds the pages
       there and serves that, with the site's own local server if it can be pointed at another
-      folder and otherwise with a few lines of script. If the usual local start is the publishing
-      tool's own command, which runs the step and so stops, the temporary copy gets a command of
-      its own, and the step's line names it. Without the switch, or with a wrong value, that
-      command serves the site as it is, and prints the same line about a wrong value. If it serves
-      the copy with the site's own server, that server runs the step again: start it without the
-      variable, or the step stops it.
+      folder and otherwise with a few lines of script. The step can't do this, since it stops, so
+      a small launcher does, kept with the step.
+    - **The usual start command stays the way in.** Where the command people start the site with
+      is one the repo owns (a script in the project's package file, a Makefile target, a script
+      of the repo's own) that runs the publishing tool, point that command at the launcher. Given
+      the switch, the launcher makes the temporary copy and serves it. With nothing set, or with
+      a wrong value, it starts the site exactly as that command did before (and prints the same
+      line about a wrong value). Either way it passes on the options it was given; with the
+      switch on, those that would let other machines reach the copy come under the rule
+      further down (such a copy answers on this computer only). So the usual start with
+      `SITE_REVIEW_PAGES=on` shows the pages, as it does on every other kind of site, and
+      nobody has a second command to remember. Only where there is nothing of the repo's to
+      repoint (people type the publishing tool's own command to start the site) does the
+      launcher get a command of its own. In both cases the tool's own command, typed as it is,
+      still runs the step and so stops when given the switch, and the step's line names the
+      command that does show the pages. If the launcher serves the copy with the site's own
+      server, that server runs the step again: start it without the variable, or the step
+      stops it.
     - **Every run looks before it does anything else**, with the switch or without (only the live
       site's refusal, below, comes before it): if the published folder already holds the team's
       pages, or the main page already has what goes between the marks, the step stops and says
@@ -431,7 +444,12 @@ copy it made.
 2. Do it again with a wrong value, for example `SITE_REVIEW_PAGES=true`. The same three things
    hold.
 3. Then with `SITE_REVIEW_PAGES=on`: the page shows, with its link and the records. Open it in
-   a browser: every picture loads and the console shows no errors.
+   a browser: every picture loads and the console shows no errors. Start it with the command the
+   project's guide tells people to start the site with, the variable in front and nothing else
+   changed. Where a launcher now stands behind that command, two things more. Run 1 and 2 through
+   it, with the options people usually give it: the site comes up as it did before your work, at
+   the same address. And give the publishing tool's own command the switch: it stops, and its
+   line names the command you have just used.
 4. A local start proves the code, not the publishing. Do all three again the way the development
    site is published: run the build or publish command its host or pipeline runs, from the folder
    it runs it from, as a trial that uploads nothing if the tool has one (or build, and look
@@ -510,7 +528,8 @@ there is none, put them in your report only):
   than one list of settings, which list it is and that the others won't do;
 - when it takes effect: at the next build or publish (or the server's next start), not at once;
 - how to tell it worked: the step's line in the log, then the link on the main page;
-- for a local copy, the command that starts one with the pages showing.
+- for a local copy, the command that starts one with the pages showing; and, where the
+  publishing tool's own command stops when given the switch, that it does and why.
 
 Where you made the setting yourself in the repo, write that instead: where it is, that there is
 nothing for the owner to set, and that the live site's part must never be given it.
