@@ -17,8 +17,8 @@ commit and gets an entry here.
   instructions (the main skill file, the briefs, the set-up guide) have been read through cold by
   a fresh agent but not yet followed in a real run, apart from the survey brief, which a fresh
   agent has followed on a copy of a real project, and the guide to adding What's changed, which a
-  fresh agent has followed four times from start to finish on small made-up sites: two with no
-  build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
+  fresh agent has followed five times from start to finish on small made-up sites: three with
+  no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
 ## 5 December 2026
@@ -89,11 +89,53 @@ would have put it online. The step also no longer clears up after itself: if it 
 in the published folder, the publish stops until a person has deleted them. And set-up now ends
 with a second agent's review, which costs time on every project that adds the page.
 
-Tested: the record check, by hand, on a record with a link among its screenshots, a
-`summary.md` that is a link, a record folder that is a link and a picture path that climbs out
-of the folder; each fails with a line saying what to replace, and a clean record still passes.
+Then a fresh agent followed the revised guide on a fifth made-up site, the case the change is
+about: plain files with no build step, published only by the host's own pipeline through a tool
+whose config fixes the folder, one site and no development site. The host states the site's
+name and that it is the pipeline, and builds from a fresh copy each time. The switch worked;
+what the guide left unclear was put right:
 
-Not yet tested: the revised guide followed by a fresh agent, and the reviewer's brief.
+- **The usual local start, given the switch, has to stop in this design**, and the guide now
+  says so where it had promised that the setting means the same everywhere. The command that
+  does show the pages serves the plain site without the switch, and starts the site's own
+  server without the variable, since that server runs the step again.
+- **A step added to publishing runs for the live site too.** If the publishing machine can't
+  run it, the live site can't be published. Where what that machine has can't be known for
+  certain, the report says what the step relies on, what in the first publish's log shows it
+  ran, and the one line to take out if a publish stops.
+- **The live site's refusal comes before any other**, so its log names the real reason.
+- **Trial publishes only, each on a fresh copy.** The agent once chained a real publish after a
+  trial to see what it would do; the session's own permissions stopped it. The guide now says
+  never to, because a machine that is signed in to the host publishes.
+- **Setting the host's own variable by hand makes the step write**, so that is done only in the
+  proof, on a copy that is thrown away, and the project's guide says so.
+- **A site whose own code sends to a real outside service from a local copy** (here, a form
+  that reaches the shop's inbox) is now asked about in the test-copy guide, with how a test
+  avoids really sending, and listed among what a second site would share with the live one.
+- **Smaller things:** the record check may or may not warn about a record with no pictures;
+  the readers are rewritten in the language the step runs in, not the site's; where each page
+  repeats its header the link may go on every page; what is left out of a record's folder gets
+  a line each; which picture files count is stated; the record check must fail the trial
+  record for its link; a TODO that lists cases keeps the one that applies.
+
+Tested, by hand and by that agent:
+
+- **The record check**, on a record with a link among its screenshots, a `summary.md` that is
+  a link, a record folder that is a link and a picture path that climbs out of the folder. Each
+  fails with a line saying what to replace, and a clean record still passes.
+- **The made-up site**, on fresh clones of what the agent committed, run as the host's pipeline
+  would run it. With nothing set, and with `ON`, a trial publish listed the 5 original files
+  under either site name. With `on` and the live site's name it was refused and listed
+  nothing. With `on` and another name it listed 10 files, the page's among them, and printed
+  the step's line with that name. From a computer, with `on`, it was refused and wrote nothing.
+  The agent's own proofs: a plain trial publish while a copy with the pages was running, and
+  one from the commit before set-up, both listed 5 files; that copy answered on `127.0.0.1`
+  only; a trial record's links were left out of the served copy and of the upload list; the
+  page opened under the site's security headers with no console errors.
+
+Not tested: the fixes made after this trial; anything on a real host; a built site whose upload
+is a separate command, which the new paragraph about leftovers is for; the organiser's step
+that starts the reviewer, in a full review.
 
 ### Setting `SITE_REVIEW_PAGES=on` now works on a site with no build step
 

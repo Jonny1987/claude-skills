@@ -63,16 +63,16 @@ which. Install with the command that keeps to the project's lock file (`npm ci`,
 `npm install`, and the like for other tools), and afterwards check `git status` shows nothing:
 getting the site running must not change any file git tracks.
 
-The pages only the team sees (What's changed, its link, a development-site banner) are built in
-only when the site is started or built with `SITE_REVIEW_PAGES=on`, exactly that value; with
-nothing set, or any other value, they are left out. So a plain start, with nothing set, gives the
-copy that looks like the site people use, and that is how the "after" and "before" sites are
-started, for every picture and every tester. Check the variable isn't already set in the shell
-you start them from. TODO(setup): give the plain start command, and the command that starts a
-copy with `SITE_REVIEW_PAGES=on`, on a third port of its own, for reading your record on the
-What's changed page (if this project kept a switch of its own under another name, or one that
-is on unless told otherwise, say how each is started instead). Stop that copy when you have
-finished reading.
+The pages only the team sees (What's changed, its link, a development-site banner) show only on a
+copy that was given `SITE_REVIEW_PAGES=on`, exactly that value; with nothing set, or any other
+value, they are left out. So a plain start, with nothing set, gives the copy that looks like the
+site people use, and that is how the "after" and "before" sites are started, for every picture and
+every tester. Check the variable isn't already set in the shell you start them from. TODO(setup):
+give the plain start command, and the command that starts a copy with the pages showing, on a
+third port of its own, for reading your record on the What's changed page. That is usually the
+plain start command with `SITE_REVIEW_PAGES=on`; say so if here it is another command (and if this
+project kept a switch of its own under another name, or one that is on unless told otherwise, say
+how each is started instead). Stop that copy when you have finished reading.
 
 The copy with the pages showing answers on this computer only, and is never shared through a
 public address: it shows the records to whoever can reach it. Starting it writes nothing into the
@@ -168,6 +168,10 @@ TODO(setup): list anything on the site that needs a key or an outside service to
 payments, sign-in with another company's account), what the page shows without it, and where a
 key that works on `localhost` can come from. A fix that isn't about that part can be pictured
 without it. For one that is, if there is no such key, that pair can't be taken; say so.
+
+TODO(setup): list as well anything the site's own code sends to a real outside service even from
+a local copy (a form that reaches a real inbox, emails, payments), and how a test avoids really
+sending it. If there is nothing of the kind, say so.
 
 ## 8. Clearing up
 

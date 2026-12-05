@@ -62,8 +62,8 @@ Find out, and tell the user in a few lines:
 - with only one site: how a second one would be made from the same repo (usually a second site on
   the host, pointed at this repo, under a name of its own), whether the host would then state a
   different name for it, and what it would share with the live one unless given its own: the
-  database, stored files, keys, and where emails and payments go. You don't make one. Step 5 tells
-  the owner;
+  database, stored files, keys, where emails and payments go, and any outside service the pages
+  themselves send to (a form service, say). You don't make one. Step 5 tells the owner;
 - which branch work is merged into.
 
 One thing is the owner's to decide: **where the What's changed page is visible.** If you can ask
@@ -142,8 +142,12 @@ the note at the top when none are left. In particular:
   site has no accounts);
 - leave what it says about hiding and showing the team pages (a TODO) until step 5 has built
   them. The note at the top goes when no TODO is left, which is then;
+- anything the site's own code sends to a real outside service even from a local copy (a form
+  that posts to the shop's inbox, emails, payments): write in section 7 how a test avoids really
+  sending it, and try that;
 - a TODO that doesn't apply to this project is replaced with a line saying so and why, not left
-  standing and not deleted without a word.
+  standing and not deleted without a word. Where a TODO lists cases ("whichever applies"), keep
+  the one that does and delete the rest.
 
 If something can't be run where you are (no Docker, say), write what is needed and tell the user,
 rather than leaving commands you haven't tried.
@@ -172,7 +176,7 @@ now runs a short step first, which keeps pages meant only for the team out of th
 The files you add for the page (its route, scripts and styles, the script or module that reads
 the switch) are the review's tools: they go under `notRecorded` and get no record. The link
 gets no pair in that record; its pair is taken in step 7, for the owner, and kept outside the
-repo. The record check will warn that the record has no pictures. That is expected.
+repo. The record check may warn that the record has no pictures. That is expected.
 
 If the project already has a page that shows the records in `docs/changes/`, keep it. Check it
 against the list in the page example's README and add only what it lacks, which is usually
@@ -197,13 +201,20 @@ staging site sets it, in the place and the list of settings you found in step 1.
 is this skill's name for the switch; if the project already has a switch of its own, keep its name,
 but it must fail closed the same way.
 
-**Something the repo controls has to read the switch**, or the setting does nothing wherever it
-is made. A host does not read `SITE_REVIEW_PAGES` by itself. Put the switch into the last step
-the repo controls before a copy of the site is served: its build; with no build, the step that
-publishes its files; for pages a server draws, the server's start. The same step runs for a
-local start, so that `SITE_REVIEW_PAGES=on` means the same thing on a computer and on the
-development site, and it runs however the site is published (by the host's own pipeline, by CI,
-from someone's computer). How that is done depends on how the site is made:
+**Something the repo controls has to read the switch**, or the setting does nothing wherever it is
+made. A host does not read `SITE_REVIEW_PAGES` by itself. Put the switch into the last step the
+repo controls before a copy of the site is served: its build; with no build, the step that
+publishes its files; for pages a server draws, the server's start. The same step runs for a local
+start, so that `SITE_REVIEW_PAGES=on` means the same thing on a computer and on the development
+site, and it runs however the site is published (by the host's own pipeline, by CI, from someone's
+computer). In one case below the usual local start, given the switch, has to stop and name the
+command that does show the pages; say so wherever you write down how to start a copy. A step added
+to publishing runs for the live site too, and if it can't run there, the live site can't be
+published. So write it in something the publishing machine is known to have. If that can't be
+known for certain (the host's documentation doesn't say what its machines have), say in your
+report what the step relies on, what in the first publish's log shows that it ran, and the one
+line to take out if a publish stops because of it. How the switch is read depends on how the site
+is made:
 
 - **A site with a build step** reads `docs/changes/` while building only when the switch is on,
   and otherwise leaves all of it out of what it builds (the example does this with a build-time
@@ -248,19 +259,24 @@ from someone's computer). How that is done depends on how the site is made:
       the page, the records and their screenshots into a folder of their own inside the published
       folder, and puts the link on the main page. That folder goes in `.gitignore`, and what is
       added to the main page sits between a pair of marks (two comments, say), so that the check
-      below can find it.
+      below can find it. Whoever sets the host's own variable by hand makes the step write: that
+      is done only in the proof below, on a copy that is then thrown away, never in the repo's
+      folder, and the project's guide says so.
     - **Anywhere else** (a person's computer, a machine that keeps its folder from one build to
       the next, a host that doesn't say it is building), the step never writes into the published
       folder. Given the switch there, it stops, with a line saying that a development site's pages
       are added only in the host's build, and naming the command that starts a local copy with
       them. So a publish from somebody's computer with the switch on is refused, and so is a trial
       publish that uploads nothing.
-    - **A local copy with the pages is a temporary copy**, as in the first way: given the switch,
-      the local start copies the published folder to a temporary folder, adds the pages there and
-      serves that, with the site's own local server if it can be pointed at another folder and
-      otherwise with a few lines of script. If the usual local start is the publishing tool's own
-      command, which runs the step and so stops, the temporary copy gets a command of its own, and
-      the step's line names it.
+    - **A local copy with the pages is a temporary copy**, as in the first way: given the
+      switch, the local start copies the published folder to a temporary folder, adds the pages
+      there and serves that, with the site's own local server if it can be pointed at another
+      folder and otherwise with a few lines of script. If the usual local start is the publishing
+      tool's own command, which runs the step and so stops, the temporary copy gets a command of
+      its own, and the step's line names it. Without the switch, or with a wrong value, that
+      command serves the site as it is, and prints the same line about a wrong value. If it serves
+      the copy with the site's own server, that server runs the step again: start it without the
+      variable, or the step stops it.
     - **Every run looks before it does anything else**, with the switch or without: if the
       published folder already holds the team's pages, or the main page already has what goes
       between the marks, the step stops and says what to delete. Something left them there or
@@ -283,17 +299,20 @@ from someone's computer). How that is done depends on how the site is made:
   `SITE_REVIEW_PAGES` on the host will do nothing, and what would have to change for it to
   (publishing through a command or pipeline the repo controls).
 - **Plain JavaScript, or another language altogether:** rewrite the example's two
-  dependency-free readers (`change-records.ts`, `simple-markdown.ts`) in the project's own
-  language and draw the page with ordinary HTML and the site's own stylesheet. Still never
-  insert a record's text as HTML. A rewritten reader is checked by the trial record of proof 8,
-  which uses everything the format has.
+  dependency-free readers (`change-records.ts`, `simple-markdown.ts`) in the language the step or
+  the server runs in, and draw the page with ordinary HTML and the site's own stylesheet. Still
+  never insert a record's text as HTML. Where pages are plain files, the chooser can be a list of
+  links and each record a page of its own. A rewritten reader is checked by the trial record of
+  proof 8, which uses everything the format has.
 
-Link it from the main page of the development site at least, somewhere seen on every visit.
-Where the site has one layout for all its pages, put the link there, as the example's strip is.
-Add it from the page's own files, or from the step that reads the switch, wherever the stack
-allows, and not by editing a file that visitors' pages load: with the switch off, what visitors
-get must be the same as before your work. Where a layout or template has to be given a place
-for the link, that place is empty when the switch is off.
+Link it from the main page of the development site at least, somewhere seen on every visit. Where
+the site has one layout for all its pages, put the link there, as the example's strip is. Where
+each page repeats its own header and the step adds the link, it may add it to every page the same
+way, and then whatever it does for the main page (the marks, the look for leftovers) it does for
+each. Add the link from the page's own files, or from the step that reads the switch, wherever the
+stack allows, and not by changing, in the repo, a file that visitors' pages load: with the switch
+off, what visitors get must be the same as before your work. Where a layout or template has to be
+given a place for the link, that place is empty when the switch is off.
 
 **Nothing left behind may be published.** A copy made with the switch on must never sit where a
 later publish without it would pick it up. The two ways above see to that for a site with no build
@@ -307,12 +326,13 @@ build afresh itself, or stop when what it is about to send was built with the sw
 run wasn't given it (the build can leave a small marker file beside the pages for it to look for).
 
 **Only a record's own files go in.** Whatever reads `docs/changes/` for the page (the build, the
-step, the server) takes each record folder's `summary.md` and the pictures in its `screenshots/`
-folder, and nothing else. Ordinary files only: never a file or folder that is only a link to
-another (a symbolic link), because a link can point anywhere on the machine and what it points at
-would be published with the page; and never a path that leaves the record's folder. It skips
-anything else and says so in a line. The record check fails a record that holds a link, so one
-can't be committed unnoticed.
+step, the server) takes each record folder's `summary.md` and the picture files in its
+`screenshots/` folder (`.webp`, and `.png` or `.jpg` in older records), and nothing else. Ordinary
+files only: never a file or folder that is only a link to another (a symbolic link), because a
+link can point anywhere on the machine and what it points at would be published with the page; and
+never a path that leaves the record's folder. Whatever else it finds inside a record's folder it
+leaves out, with a line for each saying so, after the one line that says what the step did. The
+record check fails a record that holds a link, so one can't be committed unnoticed.
 
 **The step says what it did.** When the switch is on, it prints one line, where the build or
 publish log will show it (a server prints it as it starts), saying that the team's pages are in
@@ -345,12 +365,13 @@ from a file in the repo that both sites would read, it wouldn't, and there can b
 
 When it refuses, a build or a publish stops, with a line giving the name it was told and saying
 that this is the live site and the setting must be taken off it. A server starts with the pages
-off and says the same in its log, because stopping it would take the live site down. Don't guess
-from a branch name, and don't invent a marker the owner would have to keep up. If you can't be
-certain of the live site's name as the host states it (from the repo, or the host's
-documentation), ask the owner; if you can't ask, add no guard. Where there is no guard, say so in
-your report, and that on this host only not making the setting on the live site keeps the pages
-off it.
+off and says the same in its log, because stopping it would take the live site down. This refusal
+comes before any other the step makes, so that the live site's log names the real reason. Don't
+guess from a branch name, and don't invent a marker the owner would have to keep up. If you can't
+be certain of the live site's name as the host states it (from the repo, the project's own notes
+or the host's documentation), ask the owner; if you can't ask, add no guard. Where there is no
+guard, say so in your report, and that on this host only not making the setting on the live site
+keeps the pages off it.
 
 **Make the setting yourself where it lives in the repo.** If the development site's settings
 are in a file in the repo (a CI workflow, the host's config file), and the owner chose the
@@ -405,24 +426,28 @@ what happens by itself. It is never shared through a public address (a tunnel).
    hold.
 3. Then with `SITE_REVIEW_PAGES=on`: the page shows, with its link and the records. Open it in
    a browser: every picture loads and the console shows no errors.
-4. A local start proves the code, not the publishing. Do all three again the way the
-   development site is published: run the build or publish command its host or pipeline runs,
-   from the folder it runs it from, as a trial that uploads nothing if the tool has one (or
-   build, and look through what would be uploaded). Run it on a copy of the working tree's
-   files under the notes folder, so that a clean install or a build doesn't disturb the copies
-   that are running. With nothing set and with a wrong value, none of the page's files, records
-   or screenshots is among the files, and the main page has no link; with `on` they are, and
-   the step's line is in the output. If the trial stops before the upload itself, check what
-   the uploader would be handed as well (a stand-in for it that prints what it is given will
+4. A local start proves the code, not the publishing. Do all three again the way the development
+   site is published: run the build or publish command its host or pipeline runs, from the folder
+   it runs it from, as a trial that uploads nothing if the tool has one (or build, and look
+   through what would be uploaded). Run it on a copy of the working tree's files under the notes
+   folder, so that a clean install or a build doesn't disturb the copies that are running, and
+   where a run writes into the folder it publishes, on a fresh copy for each run. Only ever the
+   trial: never run the real publish command to see what it does, because on a machine that is
+   signed in to the host it publishes. With nothing set and with a wrong value, none of the page's
+   files, records or screenshots is among the files, and the main page has no link; with `on` they
+   are, and the step's line is in the output. If the trial stops before the upload itself, check
+   what the uploader would be handed as well (a stand-in for it that prints what it is given will
    do).
 
    Run it as the host would: with the variables the host sets (that it is the host building, the
-   site's name) set by hand to what the host's documentation says they would be. If there is no
+   site's name) set by hand to what the host's documentation says they would be. Try the runs with
+   nothing set and with a wrong value under the live site's name and under another. If there is no
    development site, imitate one, as a second site made from this repo would be built:
    `SITE_REVIEW_PAGES=on`, and a name other than the live site's. The pages must be in what would
-   be uploaded; serve that folder and open it in a browser, as in 3. A refusal here is a failure,
-   not a pass: it means a development site made later would not show the page. Then once more with
-   the live site's name, where there is a guard: the step refuses, and nothing would be uploaded.
+   be uploaded; serve that folder (with any plain file server, or the site's own pointed at it)
+   and open it in a browser, as in 3. A refusal here is a failure, not a pass: it means a
+   development site made later would not show the page. Then once more with the live site's name,
+   where there is a guard: the step refuses, and nothing would be uploaded.
 
    A site that a server draws has no such command. What matters there is how the host hands the
    server its settings: start the server with exactly the settings the host would give each
@@ -453,7 +478,8 @@ what happens by itself. It is never shared through a public address (a tunnel).
    one small picture, a table, a "Found but not changed" list, a link, and a line of text that
    looks like code, which must show as text. Put in its `screenshots/` folder, too, a file
    that is only a link to a file elsewhere on the machine (a symbolic link): what it points
-   at must not be among what would be published.
+   at must not be among what would be published, and the record check must fail the trial
+   record for it (and pass it once the link is taken out).
 
 If you can't run the publish command where you are, say so in your report as not tried, with
 what the owner should look for in the first build's log.
@@ -542,9 +568,9 @@ with, for files the site already had.) Prove the tools work outside the repo ins
    (`SITE_REVIEW_PAGES=on`, or however this project switches them on), or it will show no link
    either; the "before" side has no switch to read and is started as it is. Open both pictures
    and check them, as the skill says.
-3. Run `check-record.mjs`. It should pass, counting only the short record from step 5 and
-   warning that it has no pictures; or, where no file the site already had was changed, say
-   there is nothing to record. If it lists other files: the page's own (its route, its
+3. Run `check-record.mjs`. It should pass, counting only the short record from step 5
+   (perhaps warning that it has no pictures); or, where no file the site already had was
+   changed, say there is nothing to record. If it lists other files: the page's own (its route, its
    scripts, the strip, the new script or module that reads the switch) belong under
    `notRecorded`; a file the site already had belongs in the short record, never under
    `notRecorded`, because a step added to how the site is built, published or started does
