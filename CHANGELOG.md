@@ -26,6 +26,25 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 14 December 2026
 
+### The two names belong to one Trello board, and are never carried to another
+
+The names were looked up by the board's name in the form's title, and a board with no review of
+its own was offered the names from the newest review of any other board. So the skill, run in
+another project, could start from the wrong people.
+
+- **Names from another board are never used or suggested.** A board with no earlier review of
+  its own is always asked who the two people are.
+- **A form is tied to its board by a link.** The board's name on page 1 of the answers form is
+  now a link to the board in Trello, and a form counts for a board when that link is the
+  board's. Renaming a board keeps its names, and two boards with similar names can't be mixed
+  up. A form made before this has no link: it counts for the board named in its title, and only
+  on an exact match.
+- **In a repository, the board is the one named like the repository.** That is what gives each
+  project its own board, and with it its own names. A board that is only similar in name is not
+  used without asking. The skill says which board it is using before anything else.
+
+Not tested: a review run with these instructions.
+
 ### The backlog-review skill is added, and asks who the two people are
 
 `backlog-review` runs a backlog review for two people who share a Trello board: an answers form

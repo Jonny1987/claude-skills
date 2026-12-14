@@ -11,17 +11,20 @@ It needs the Trello connector and the Tally connector. If either is missing, say
 
 ## The two people
 
-Two people do the review. Each gets their own link to the answers form, which carries their name, so nobody types a name. The names are not fixed. Find them in this order, taking the first that applies:
+Two people do the review. Each gets their own link to the answers form, which carries their name, so nobody types a name. The names are not fixed, and they belong to one Trello board: a different board is a different project, which may be run by different people. So find the board first (see "The board"), then find the names in this order, taking the first that applies:
 
-1. Names the user gives in this run (`/backlog-review with Sam and Priya`). They replace any saved names.
+1. Names the user gives in this run (`/backlog-review with Sam and Priya`). They replace any saved names for this board.
 2. In Stage 2 or 3: the names saved on this review's own answers form.
-3. In Stage 1: the names saved on the newest earlier answers form for this board. Say in one line which names you are using ("The links will be for Sam and Priya, as last time") and carry on without waiting for a reply.
-4. In Stage 1, when this board has no earlier answers form: the names saved on the newest answers form for any other board. Ask before using them: "Same two as the <other board> review, Sam and Priya?"
-5. Otherwise ask: "Who are the two people answering? Give me the name of each as it should appear in their link." First names are enough. Wait for the answer.
+3. In Stage 1: the names saved on the newest earlier answers form that belongs to this board. Say in one line which names you are using and for which board ("The links will be for Sam and Priya, as at the last Acme app review") and carry on without waiting for a reply.
+4. Otherwise ask: "Who are the two people answering for <board name>? Give me the name of each as it should appear in their link." First names are enough. Wait for the answer.
+
+Never take names from a form that belongs to another board, however recent it is, and do not suggest them either. A board with no earlier answers form of its own always gets the question in step 4.
+
+**Which forms belong to a board.** Page 1 of an answers form links to its Trello board. A form belongs to this board when that link is this board's: compare the part of the URL after `/b/` (`https://trello.com/b/<this part>/...`), which stays the same when the board is renamed. A form made before the link was added has no board link: it belongs to the board named in its title, and only when that name matches this board's name exactly, ignoring capitals.
 
 Stage 1 needs the names before it builds the form. If you have to ask for the names and for the project's stage, ask both in one message.
 
-**Where the names are saved.** A skill has no storage of its own, and a file written during one session may be gone in the next (cloud sessions start from a clean machine). So the names are kept in Tally, on the answers form itself: the "Your name" question on page 1 has the two names as its options. To read the saved names, load that form and read the options of "Your name". Nothing else needs saving: building a new answers form with the names as options is what saves them for the next review.
+**Where the names are saved.** A skill has no storage of its own, and a file written during one session may be gone in the next (cloud sessions start from a clean machine). So the names are kept in Tally, on the answers form itself: the "Your name" question on page 1 has the two names as its options. To read the saved names for a board, load the newest answers form that belongs to it and read the options of "Your name". Nothing else needs saving: building a new answers form with the names as options is what saves them for the next review.
 
 A form made before names were saved this way has a typed "Your name" box with no options. For such a form, take the names from the `who` values of its submissions (and from any "Your name" answers). If that gives fewer than two names, ask the user for the missing ones.
 
@@ -38,8 +41,11 @@ If the board has an earlier answers form (the one you load for the names), its t
 The skill works on any Trello board. Find the board this way:
 
 1. If the user names a board in the command or message (`/backlog-review Acme app`), use it.
-2. In Stage 2 or 3, use the board named in the review form's title.
-3. Otherwise list the user's boards and their lists. If exactly one board has a backlog list, use it and say which. If several do, ask the user to pick. Never guess between boards.
+2. In Stage 2 or 3, use the board the review form links to on page 1 (for a form made before the link was added, the board named in its title).
+3. If the session is in a repository, look for the board that goes with it: the one whose name is the same as the repository's name, ignoring capitals, spaces and hyphens. If exactly one board matches, use it and say which ("Using the Acme app board, which matches this repository"). A board that is only similar in name is not a match: ask.
+4. Otherwise list the user's boards and their lists. If exactly one board has a backlog list, use it and say which. If several do, ask the user to pick. Never guess between boards.
+
+Say which board you are using before anything else in the run, so a wrong board is caught before its names or cards are used.
 
 A board needs three lists. Match them by name, ignoring capitals and spaces:
 
@@ -98,7 +104,7 @@ This skill works best on Fable 5.2 at high effort. Effort may be shown to you as
      - Keep the reason to one or two sentences about this card. For a security weakness card, give a reason that does not describe the weakness.
 5. **Cards about an open security weakness** (the card says it is kept out of the repository): put only the card number, its title and the timing question on the form. Do not describe the weakness. Tell the user which cards were handled this way.
 6. **Build the form in Tally** as a draft titled `<Board name> backlog decisions (<today's date>)`. Read Tally's reference docs for blocks, ledger, logic and text first. Then, in one `create_blocks` call:
-   - Page 1: one line that names the board and says how many cards and topics the form covers, then a HIDDEN_FIELDS block with one field named `who`, and a "Your name" question with the two people's names as its two options (MULTIPLE_CHOICE_OPTION), which step 7 hides whenever the link carries a name. These options are also where the names are saved for the next review, so write them exactly as the links will carry them. Nothing else: no "how to answer" instructions and nothing about how the review works (answering separately, comparing answers, proposals being starting points). The questions explain themselves, and the user briefs the other person.
+   - Page 1: one line that names the board and says how many cards and topics the form covers, with the board's name as a link to the board in Trello (`<a href>`). This link is what ties the form, and the names saved on it, to the board. Then a HIDDEN_FIELDS block with one field named `who`, and a "Your name" question with the two people's names as its two options (MULTIPLE_CHOICE_OPTION), which step 7 hides whenever the link carries a name. These options are also where the names are saved for the next review, so write them exactly as the links will carry them. Nothing else: no "how to answer" instructions and nothing about how the review works (answering separately, comparing answers, proposals being starting points). The questions explain themselves, and the user briefs the other person.
    - One page per topic, named for the topic.
    - Per card: a HEADING_2 `#<number> <card title>`, then a TEXT block with the summary and a link to the Trello card. Use only `<b>`, `<br>` and `<a href>`; no Markdown. Tally has no list style, so write each bullet as a line starting with "• " and separate lines with `<br>`.
    - Per proposal: a TITLE with the number and a short statement, a TEXT block under the title holding any detail as bullets and the "Recommended" and "Why" lines where they apply, options Agree, Disagree and Not sure, then a second question `<number> Why, and what would you do instead?` with a TEXTAREA.

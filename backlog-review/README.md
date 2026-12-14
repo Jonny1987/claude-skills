@@ -43,9 +43,14 @@ tells you in one line and asks whether to carry on.
 Each person gets their own link to the answers form. The link carries their name
 (`...?who=Sam`), so nobody types a name and Claude can tell the two sets of answers apart.
 
-**The first time you run a review, Claude asks who the two people are.** First names are enough.
-After that it doesn't ask again: at the next review it says in one line whose names it is using
-("The links will be for Sam and Priya, as last time") and carries on.
+**The first time you review a board, Claude asks who the two people are.** First names are
+enough. After that it doesn't ask again for that board: at the next review it says in one line
+whose names it is using ("The links will be for Sam and Priya, as at the last Acme app review")
+and carries on.
+
+**The names belong to one Trello board, and are never carried over to another.** A different
+board is a different project, which may be run by different people. So a board that hasn't been
+reviewed before always gets the question, however recently you reviewed another one.
 
 ### Where the names are kept
 
@@ -57,32 +62,45 @@ So the names are kept somewhere that is there in every session: **in Tally, on t
 itself.** Page 1 of each answers form has a "Your name" question whose two options are the two
 names. You never see that question when you open your own link, because the link already carries
 your name; it only appears for someone who opens the form without one. At the next review Claude
-opens the newest earlier form and reads the names off that question. Building the new form with
-the same two options is what saves them again.
+opens the newest earlier form for the same board and reads the names off that question. Building
+the new form with the same two options is what saves them again.
+
+What ties a form to its board is a link: the board's name on page 1 of the form is a link to the
+board in Trello. Claude matches on that link, not on the name, so renaming a board doesn't lose
+its names and two boards with similar names can't be mixed up.
 
 This means:
 
 - **It works everywhere**: on your computer, in a cloud session, in whichever project you run it.
   The names follow your Tally account, not a machine.
-- **Names are remembered per board.** A review of a board uses the names from that board's last
-  review. For a board that has never been reviewed, Claude offers the names from your most recent
-  review of another board and asks whether they are the same two.
+- **Each board has its own names.** A review of a board uses the names from that board's last
+  review and from nowhere else. Names from another board's review are never used or suggested.
+- **A repository gets the names of its own board.** In a repository, Claude uses the Trello board
+  with the same name as the repository (see "Which board"), so running the skill in another
+  project picks up that project's board, and with it that project's names, or asks if it has none
+  yet.
 - **To use different people**, name them when you start: "/backlog-review with Sam and Alex".
-  Those names go on the new form, so they are the saved ones from then on.
+  Those names go on the new form, so they are the saved ones for that board from then on.
 - **To see or change what is saved** before a form goes out, open the form in Tally and look at
   "Your name" on page 1. Claude also states the two names in its Stage 1 report, before anything
   is published.
 - **If you delete the old forms**, the names go with them and Claude asks again.
 - **Forms made by an older copy of this skill** have a "Your name" box you type into, with no
-  options. For those, Claude takes the names from the answers already submitted, and asks only
-  if it can't find two.
+  options, and no link to the board. Such a form counts for the board named in its title, if the
+  name matches exactly. Claude takes the names from the answers already submitted to it, and asks
+  only if it can't find two.
 
 ## Which board
 
 - If you name a board ("/backlog-review Acme app"), that one.
-- In Stages 2 and 3, the board named in the review form's title.
-- Otherwise Claude looks at your boards. If exactly one has a backlog list, it uses it and says
-  so. If several do, it asks. It never guesses between boards.
+- In Stages 2 and 3, the board the review form links to.
+- In a repository, the board with the same name as the repository (capitals, spaces and hyphens
+  don't matter). A board that is only similar in name doesn't count: Claude asks.
+- Otherwise Claude looks at your boards. If exactly one has a backlog list, it uses it. If
+  several do, it asks. It never guesses between boards.
+
+Whichever way it found the board, Claude says which one it is using before it does anything
+else, so you can stop it if it is the wrong one.
 
 ## The project's stage
 
@@ -111,7 +129,8 @@ titled `<Board name> backlog decisions (<date>)`.
 
 **How the form is laid out**
 
-- Page 1 says which board this is and how many cards and topics the form covers.
+- Page 1 says which board this is, as a link to the board in Trello, and how many cards and
+  topics the form covers.
 - The cards are grouped into topics of two to five cards, one page per topic. A card whose answer
   changes the wording of others comes first.
 - The last page is a thank-you page.
