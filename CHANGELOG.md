@@ -9,6 +9,9 @@ commit and gets an entry here.
 
 ## What has and hasn't been tested
 
+The two lists below are about `site-review`. For `backlog-review`, see the entry of
+14 December 2026.
+
 - **Tested:** every script, run from the packaged skill against small test sites with an old and
   a new copy side by side: matched screenshot pairs, the three kinds of measurement, the record
   checker, the installer, and marking where a branch starts. The scripts were also tried against
@@ -20,6 +23,35 @@ commit and gets an entry here.
   fresh agent has followed five times from start to finish on small made-up sites: three with
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
+
+## 14 December 2026
+
+### The backlog-review skill is added, and asks who the two people are
+
+`backlog-review` runs a backlog review for two people who share a Trello board: an answers form
+each fills in alone, a comparison, a short decisions form for what they disagree on, then the
+cards rewritten and moved. Until now it lived only as a skill uploaded to one claude.ai account,
+with the two people's names and the project's name written into it. This is the same skill, with
+those taken out so that anyone can use it.
+
+- **It asks for the two names the first time.** Names given when starting a review
+  ("/backlog-review with Sam and Priya") are used without asking.
+- **The names are remembered, in Tally.** A skill has no storage of its own, and a file written
+  in one cloud session is gone in the next. So the answers form itself holds the names: its "Your
+  name" question on page 1, which used to be a box to type in, now has the two names as its
+  options. The next review of that board reads them from there and says in one line whose names
+  it is using. A board with no earlier review is offered the names from the newest review of
+  another board, and asks before using them.
+- **Forms made before this change still work.** Their "Your name" question has no options, so
+  the names are taken from the answers already sent in, and asked for only if two can't be found.
+- **The project's stage is no longer written into the skill.** It is still asked at each review.
+  Where the board has an earlier review, the question says what the stage was then, read from
+  that form's timing recommendations.
+- **A README** explains the three stages, what is on each form, where the names are kept and
+  what the skill never does without being told.
+
+Not tested: a review run with these instructions. The name question as a choice of two, hidden
+when the link carries a name, has not yet been built in Tally by this version of the skill.
 
 ## 5 December 2026
 
