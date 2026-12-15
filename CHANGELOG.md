@@ -24,6 +24,28 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 15 December 2026
+
+### A fix that was later corrected is recorded once, as its end result
+
+On a real project, a first attempt at a fix was recorded as one part of the What's changed
+record and its correction, made later on the same branch, as another. The reader saw two changes
+where the site had made one, and the first part described wording that was no longer on the
+site. The `change-record` skill said to add a new block for each later change on a branch, and
+nothing about a change that corrects an earlier one.
+
+- **The record shows where the work ended up, not the steps it took.** When a later change on
+  the same branch corrects, replaces or undoes a fix the record already has, the earlier block is
+  rewritten to describe the end result, with no new block for the correction.
+- **Its pictures are retaken across the whole change.** "Before" is the site before the first
+  attempt and "after" is the site as it is now. This is the one exception to "before is the code
+  just before this fix".
+- **What no longer holds is removed:** pictures that are no longer used, a "Found but not
+  changed" line for something since changed, and a fix that was undone completely.
+
+Not tested: a review run with these instructions. The record on the project where this came up
+was rewritten this way by hand.
+
 ## 14 December 2026
 
 ### The two names belong to one Trello board, and are never carried to another

@@ -74,6 +74,16 @@ work across two entries on the page. (A separate piece of work that happens to s
 such as first adding the What's changed page itself, keeps its own folder.) Leave other sessions'
 records alone unless asked to fix them.
 
+**The record shows where the work ended up, not the steps it took.** A reader wants the
+difference between the site before this work and the site after it. So when a later change on
+the same branch corrects, replaces or undoes a fix this record already has (the first attempt
+was wrong, the owner asked for different wording, a review sent it back), don't add a new block
+or part for the correction and don't keep the first attempt as history. Rewrite the earlier
+block so it describes the end result, and retake its pair: "before" is the site before the
+first of those changes, "after" is the site as it is now. Delete the pictures that are no longer
+used, and anything under "Found but not changed" that has since been changed. A fix that was
+undone completely leaves the record altogether. The commits keep the history; the record doesn't.
+
 ## What counts as a fix
 
 Each thing a person using the site would notice is its own fix, with its own `###` heading, one to
@@ -169,7 +179,9 @@ export default async function ({ page, url, side, signIn }) {
 - **"Before" is the code just before this fix; "after" is that code plus only this fix.** Keep the
   "before" checkout at your last commit and the working tree one fix ahead of it; after
   committing a fix, move the "before" checkout up to that commit. If a fix is already buried in a
-  commit with others, `references/test-copy.md` says how to separate it.
+  commit with others, `references/test-copy.md` says how to separate it. The one exception is a
+  fix that a later change on the branch corrected: its "before" is the site before the first
+  attempt, so the pair shows the whole change and not the correction (see "Where the record goes").
 - **`--reset` puts the test data back before each side.** Without it, steps that join, cancel,
   post or approve leave the second side starting from different data, which is the commonest way
   a pair ends up showing more than its fix. (A site that keeps its data only in the browser
