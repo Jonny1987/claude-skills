@@ -26,6 +26,21 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 15 December 2026
 
+### The test-copy guide warns that newly added files may need a restart
+
+The template for a project's guide to its local test copy said a development server picks up
+new code by itself. On a real project that was true of edits to files the server already served,
+but not of files added or removed: a new sound recording answered "not found" until the local
+site was restarted, and a deleted file answered with a server error. Sessions lost time taking
+pictures and testing audio against a copy that did not have the new files.
+
+- **The template now says so** beside that sentence in `references/test-copy.md`: check that a
+  new file loads on the "after" site before taking pictures or testing it, restart if it doesn't,
+  and record in the project's own guide how its server behaves.
+
+Seen with one project's development server (Cloudflare's `wrangler dev`); other servers may
+behave differently, which is why the template says "may".
+
 ### The shared-link check reads the picture's size outside the site's page
 
 When measuring what a page tells link previews, `measure-pair.mjs` worked out the preview

@@ -105,7 +105,12 @@ git -C "$SCRATCH/before" checkout --detach <the commit you just made>
 ```
 
 A development server usually picks the new code up by itself within a couple of seconds. Restart
-it if dependencies or build settings changed.
+it if dependencies or build settings changed. Some servers only do this for files they were
+already serving: a file added to the site's folder after the server started (a new recording, a
+new picture) may answer "not found" until a restart, and a deleted one may answer with a server
+error. When a fix adds or removes files, check that the new file loads on the "after" site before
+taking pictures or testing it, restart that site if it doesn't, and once you know how this
+project's server behaves, say so here.
 
 ## 4. Test people and data
 
