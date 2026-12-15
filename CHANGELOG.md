@@ -26,6 +26,17 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 15 December 2026
 
+### The shared-link check reads the picture's size outside the site's page
+
+When measuring what a page tells link previews, `measure-pair.mjs` worked out the preview
+picture's width and height by decoding it inside the site's own page. A site whose
+Content-Security-Policy forbids `data:` pictures refuses that, so the check said a picture that
+loads fine "doesn't load". That policy binds the site's page and not the apps that show the link, so
+the picture is now decoded in a blank page of its own, which is closed afterwards.
+
+This was fixed on a real project on 5 December 2026 and only now copied back here. Not tested
+again from this repository: the file is the project's copy, unchanged.
+
 ### A fix that was later corrected is recorded once, as its end result
 
 On a real project, a first attempt at a fix was recorded as one part of the What's changed

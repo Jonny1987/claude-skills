@@ -447,7 +447,10 @@ async function readPage(side) {
       const type = got?.headers()["content-type"] ?? "";
       if (got?.ok() && type.startsWith("image/")) {
         const data = `data:${type.split(";")[0]};base64,${(await got.body()).toString("base64")}`;
-        const size = await page
+        // Decoded in a blank page of its own: the site's page may forbid data: pictures in its
+        // Content-Security-Policy, which binds that page and not the apps that show the link.
+        const probe = await browser.newPage();
+        const size = await probe
           .evaluate(async (src) => {
             const image = new Image();
             image.src = src;
@@ -455,6 +458,7 @@ async function readPage(side) {
             return { width: image.naturalWidth, height: image.naturalHeight };
           }, data)
           .catch(() => null);
+        await probe.close();
         if (size) picture = { data, ...size };
         break;
       }
