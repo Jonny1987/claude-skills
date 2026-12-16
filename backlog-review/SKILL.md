@@ -149,7 +149,12 @@ This skill works best on Fable 5.2 at high effort. Effort may be shown to you as
 
 ## Rules that hold throughout
 
-- Write for two founders, not for developers: plain words, short sentences, the on-screen names of buttons.
+- Write for two founders, not for developers: plain words, short sentences.
+- **Every question makes sense read on its own.** A follow-up can appear far from its card's summary, so its title says in full what it is about. Never point back with a bare letter or a private label ("A is built", "B's numbers", "the short line"): write "Option A" and say what it does, or name the thing again.
+- **Say what a thing is, not a shorthand for it.** Write "one short sentence that always begins with the same words, for example “A coworking session for …”", not "one short line with a fixed start". If you need a term for something, explain it with an example the first time and use the same term every time after.
+- **Put words that appear on screen in quotes, and say what kind of thing they name:** the “Host a session” popup, the “What's the plan?” box, the “Replace the link” button, the “Find a session” page. This covers the names of buttons, boxes, pages, popups, settings and tabs, and any wording proposed for the screen. Use quotes for these, never bold: bold is for the form's own headings and labels such as "In short" and "Why:". Take the kind of thing from the card. If the card does not say, quote the name alone, and list those names in the Stage 1 report so the user can say what each one is.
+- Say what a number or a time is measured from ("three hours after the start") and who does what ("the host types directions").
+- Before building either form, read every question title alone, without its summary. Rewrite any that someone who skipped the summary could not answer.
 - Never invent a decision. An outcome comes from the card, from a submission, or from the user in chat.
 - Do not publish a form, rewrite a card, move a card or archive a card without the user saying so in that run.
 - Do not delete old forms or submissions unless asked.

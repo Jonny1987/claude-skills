@@ -24,6 +24,37 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 16 December 2026
+
+### backlog-review: every question reads on its own, and on-screen names are in quotes
+
+On the first real answers form, the second person found the questions hard to read. One read "On
+Host a session, the box What's the plan? becomes one short line with a fixed start": the names of
+the popup and the box ran into the sentence, and "a fixed start" was the skill's own shorthand.
+Follow-up questions were worse, because they appear away from their card's summary and referred
+back to it ("A is built", "B's numbers stay as on the card", "the short line").
+
+The skill's one line about wording ("plain words, short sentences, the on-screen names of
+buttons") is replaced by rules that say how:
+
+- **Every question makes sense read on its own.** Its title says in full what it is about, and
+  never points back with a bare letter or a private label.
+- **Say what a thing is, not a shorthand for it**, with an example the first time a term is used
+  and the same term every time after.
+- **Words that appear on screen go in quotes, with what kind of thing they name**: the “Host a
+  session” popup, the “What's the plan?” box, the “Replace the link” button. Quotes, never bold,
+  which is kept for the form's own headings. The kind of thing comes from the card. Where the
+  card doesn't say, the name is quoted alone and listed in the Stage 1 report for the user to
+  fill in.
+- **A number or a time says what it is measured from**, and a sentence says who does what.
+- **A last read before building either form**: every question title on its own, without its
+  summary.
+
+The README describes the wording under "How the questions are worded".
+
+Tried once by hand: the live form of that review was reworded this way (71 pieces of text) before
+the rules were written down. Not tested: a form built from scratch with these instructions.
+
 ## 15 December 2026
 
 ### The test-copy guide warns that newly added files may need a restart

@@ -163,15 +163,30 @@ titled `<Board name> backlog decisions (<date>)`.
 - Last on every card, the **timing question**: "When do we implement this card?" with Now, Later
   and Not sure, and Claude's recommendation and reason under it.
 
+**How the questions are worded**
+
+- **Every question makes sense read on its own.** A follow-up can appear far from its card's
+  summary, so it says in full what it is about. It never points back with a bare letter or a
+  private label ("A is built", "the short line"): it says "Option A" and what that does, or names
+  the thing again.
+- **It says what a thing is, not a shorthand for it:** "one short sentence that always begins
+  with the same words, for example “A coworking session for …”", not "one short line with a
+  fixed start".
+- **Words that appear on screen are in quotes, with what kind of thing they name:** the “Host a
+  session” popup, the “Replace the link” button, the “Find a session” page. Claude takes the kind
+  of thing from the card. Where the card doesn't say, it quotes the name alone and lists it in
+  its report, so you can say what it is.
+- A number or a time says what it is measured from ("three hours after the start").
+
 **Cards about an open security weakness** (ones that say they are kept out of the repository) get
 only their number, title and the timing question. The weakness itself is never described outside
 Trello.
 
 **Then Claude stops and reports**: the link to edit the draft, the two names, the counts, the
 proposals where it picked a side, the follow-ups and what each depends on, the choices with no
-recommendation, the timing it recommended for each card, and the security cards. You can change
-anything. When you say publish, it publishes and gives two links, one per person. Open one first
-and check that page 1 doesn't ask for a name.
+recommendation, the timing it recommended for each card, the security cards, and any on-screen
+names it couldn't say the kind of. You can change anything. When you say publish, it publishes
+and gives two links, one per person. Open one first and check that page 1 doesn't ask for a name.
 
 The form itself carries no instructions, so tell the other person one thing: follow-up questions
 only appear once you agree with the proposal they build on.
