@@ -24,6 +24,28 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 19 December 2026
+
+### global-rules: my standing rules for Claude now live here, loaded by a small plugin
+
+Until now the rules I want Claude to follow in every session were written into
+`~/.claude/CLAUDE.md` by the setup script of each of my four cloud environments. That meant four
+copies, each changed through its own approval, and they had drifted apart: one environment was
+missing a whole section. A setup script is also not run for every session. Its result is kept and
+reused for about two days, so having the scripts download the rules would have left sessions on
+old rules for up to that long.
+
+The rules are now one file, `global-rules/rules.md`. A small plugin in the same folder downloads
+that file each time a session starts and prints it for Claude, so a rule change is a commit and
+reaches the next session. If the download fails, the plugin prints the copy it was uploaded with
+and says that copy may be out of date. The four setup scripts no longer write the rules.
+
+- **Tested:** the loader run by hand in the three cases: the download fails, the download works,
+  and the download returns something that is not the rules. An earlier version of the plugin,
+  which printed a bundled copy and downloaded nothing, was checked in fresh cloud sessions.
+- **Not yet tested:** this downloading version in a fresh cloud session, and the plugin in a
+  session on my own computer.
+
 ## 16 December 2026
 
 ### backlog-review: every question reads on its own, and on-screen names are in quotes

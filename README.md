@@ -7,6 +7,12 @@ Skills for [Claude Code](https://claude.com/claude-code). Each folder is one ski
 | [`backlog-review`](backlog-review/) | Runs a backlog review for two people who share a Trello board. It turns the backlog cards into a form (made in Tally) that each person answers separately, compares the answers, builds a second short form holding only what they disagree on, and once they have decided, rewrites the cards and moves them to the right lists. It asks who the two people are the first time it reviews a board, and remembers them for that board only. |
 | [`site-review`](site-review/)       | Reviews a website or web app and improves it over several rounds. It lists the site's areas so you can choose what gets reviewed, then each round a fresh agent tests the site in one particular way, another agent fixes what it found, and every fix comes with before-and-after evidence. It ends by saying what was checked and how each part came out. Optionally records the results on a "What's changed" page in your repo.         |
 
+## Not a skill: `global-rules`
+
+[`global-rules`](global-rules/) is a small plugin. It holds the standing rules I want Claude to
+follow in every session and loads them when a session starts. Its own `README.md` says how it
+works and how to use it for your own rules.
+
 ## Installing a skill
 
 Copy the skill's folder to where Claude Code looks for skills:
