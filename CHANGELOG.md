@@ -26,6 +26,25 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 19 December 2026
 
+### todo-agents: the trial version of todo that works through worker agents is now in this repository
+
+`todo-agents` was uploaded to my claude.ai account on 18 December 2026 and was not in this
+repository. It is a trial: the session I talk to only coordinates, one worker agent does each
+card and a second one reviews it. A trial is the skill most likely to change, so it is the one
+that most needs a history. It is now a folder here, with its own context check and a `README.md`
+that says how it differs from `todo`.
+
+The skill's two files are the account copies, unchanged.
+
+- **Tested:** both files here are the same, byte for byte, as the copies my cloud sessions load
+  from my account. `context-check.sh`, run from this folder in a cloud session, printed
+  `mode=related-only` for the session itself (which had been compacted) and `reuse=yes` for one of
+  its worker agents holding about 42,000 tokens. A threshold that is not a number, an agent ID
+  with unexpected characters and an agent ID that doesn't exist each printed `status=unknown`
+  with the reason.
+- **Not yet tested:** a card worked from start to finish with the skill was not tried for this
+  change, and neither was `reuse=no` for an agent that is full.
+
 ### todo: the skill that picks up Trello To Do cards is now in this repository
 
 `todo` has been in my claude.ai account since 17 December 2026, when it moved there from the
