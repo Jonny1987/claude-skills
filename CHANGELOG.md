@@ -41,10 +41,11 @@ reaches the next session. If the download fails, the plugin prints the copy it w
 and says that copy may be out of date. The four setup scripts no longer write the rules.
 
 - **Tested:** the loader run by hand in the three cases: the download fails, the download works,
-  and the download returns something that is not the rules. An earlier version of the plugin,
-  which printed a bundled copy and downloaded nothing, was checked in fresh cloud sessions.
-- **Not yet tested:** this downloading version in a fresh cloud session, and the plugin in a
-  session on my own computer.
+  and the download returns something that is not the rules. After the plugin was uploaded, a
+  fresh cloud session received the rules from the loader, with every section and no
+  out-of-date note, and the loader's output there matched the file on GitHub exactly.
+- **Not yet tested:** the plugin in a session on my own computer, and whether a rule change
+  pushed to `main` shows up in the next session.
 
 ## 16 December 2026
 
