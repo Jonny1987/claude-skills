@@ -26,6 +26,20 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 19 December 2026
 
+### later: the skill that files deferred issues as Trello cards is now in this repository
+
+The copy of `later` that my sessions use is the one uploaded to my claude.ai account, last on
+13 December 2026, and it was not in this repository. An upload has no history: a new one replaces
+the old one, with no record of what changed or why, and nobody else can read or copy it. The
+skill is now a folder here like the others, with a `README.md` that says what it does and what my
+global rules change about it.
+
+The skill's own file is the account copy, unchanged.
+
+- **Tested:** `later/SKILL.md` here is the same, byte for byte, as the copy my cloud sessions
+  load from my account.
+- **Not yet tested:** nothing about how the skill behaves was tried for this change.
+
 ### global-rules: my standing rules for Claude now live here, loaded by a small plugin
 
 Until now the rules I want Claude to follow in every session were written into
