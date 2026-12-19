@@ -26,6 +26,22 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 19 December 2026
 
+### todo: the skill that picks up Trello To Do cards is now in this repository
+
+`todo` has been in my claude.ai account since 17 December 2026, when it moved there from the
+setup script of a cloud environment, and it was not in this repository. Like `later`, the upload
+had no history and could not be read or copied by anyone else. The skill is now a folder here,
+with its context check beside it and a `README.md` that says what it does and what it needs.
+
+The skill's two files are the account copies, unchanged.
+
+- **Tested:** both files here are the same, byte for byte, as the copies my cloud sessions load
+  from my account. `context-check.sh`, run from this folder in a long cloud session that had been
+  compacted, printed `compacted=yes` and `mode=related-only`. The account copy printed `mode=all`
+  in a fresh session on 17 December.
+- **Not yet tested:** picking up a card with the skill was not tried for this change, and the
+  context check has not been run on my own computer.
+
 ### later: the skill that files deferred issues as Trello cards is now in this repository
 
 The copy of `later` that my sessions use is the one uploaded to my claude.ai account, last on
