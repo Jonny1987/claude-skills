@@ -26,6 +26,47 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 20 December 2026
 
+### wrap: one copy, a plain skill folder, and it works without the dashboard
+
+`/wrap` was saved here yesterday as a plugin of its own, with my page's address swapped for a
+placeholder. It did not run as it stood, it could only ever record to my page, and it took for
+granted that the `later` skill and Trello were there. Nobody else could have used it, and I could
+not have used it in an account without the dashboard.
+
+`wrap/` is now a plain skill folder like `later/` and `todo/`: `SKILL.md`, its two scripts and a
+`README.md`. The plugin wrapper is gone. The dashboard plugin will take these same files when it
+is built, so the repository holds one copy of `/wrap`.
+
+What `/wrap` does differently:
+
+- **The dashboard is optional.** It looks through my own pages for one titled "Session status".
+  If there is one, it writes the session's row there. If there is none, it skips that step and
+  says nothing about it. No address is written in the skill.
+- **The branch that counts as "merged" is no longer two of my repos written into a script.** It is
+  what my own instructions to Claude say; if they say nothing, the dashboard's settings when there
+  is a dashboard; otherwise the repo's default branch. `git-state.sh` takes the branch per repo
+  as `WRAP_TARGETS="owner/name=branch"`.
+- **Filing issues runs only when the `later` skill is installed.** Without it, the step is left
+  out, "make it a card" is not offered, and what I don't settle stays on the final list.
+- It no longer points to `~/.claude/CLAUDE.md` for how to present cards. It follows the user's own
+  instructions where they have any.
+- `session-scan.py` recognises a `/wrap` or `/later` run under any plugin name, such as
+  `session-status:wrap`.
+
+Install `wrap` on its own or as part of the dashboard plugin, not both. With both there are two
+skills named `wrap`, and I have not tested which one runs.
+
+- **Tested:** `git-state.sh` in this repository: with no target it used the default branch; with
+  a `WRAP_TARGETS` pair written in different letter case it used that branch; with a branch that
+  does not exist it said so and asked which branch is meant; and `WRAP_TARGET` overrode the pairs.
+  `session-scan.py`, run in the session that made this change, printed the session's id and link
+  and the rest of its lines. Its two patterns were checked against twelve sample lines.
+- **Not yet tested:** `/wrap` run as an installed command, in any form. That means: on its own,
+  with no dashboard (that it really stays silent about the page), without the `later` skill, and
+  writing a row to a page it found by title. Those parts are instructions that were written and
+  read through, not run. Also untested: both the standalone skill and the plugin installed, and
+  anything on another person's account.
+
 ### Session status: my dashboard of Claude Code sessions is saved here, not yet for others to install
 
 I end up with many cloud sessions across several projects and lose track of which ones still

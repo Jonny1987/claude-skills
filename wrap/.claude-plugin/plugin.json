@@ -1,1 +1,0 @@
-{"name": "wrap", "description": "Close out a session before leaving it. Finds unanswered questions, work that is not merged or pushed, issues not yet filed and manual steps, settles each with the user in one round, then records the session's status on the Session status page. Use for /wrap, or when the user says they are done with this session or are about to start a new one."}

@@ -1,11 +1,19 @@
 #!/bin/bash
 # For each git repo in or directly under the current directory, print what is not yet where it should be:
 # uncommitted files, commits not pushed, and local branches with commits that are not in the target branch.
-# Target branch: $WRAP_TARGET if set; `development` for the repos named in $WRAP_DEV_REPOS
-# (default "first-repo second-repo"); the remote's default branch for any other repo.
+# Target branch of a repo, first that applies: $WRAP_TARGET if set (it then applies to every repo found);
+# the branch $WRAP_TARGETS gives for that repo; the remote's default branch.
+# WRAP_TARGETS holds pairs separated by spaces, each owner/name=branch or name=branch,
+# for example WRAP_TARGETS="acme/my-app=development other-repo=staging".
 # Usage: git-state.sh [directory]
 cd "${1:-.}" || exit 1
-dev_repos=" $(echo "${WRAP_DEV_REPOS:-first-repo second-repo}" | tr 'A-Z' 'a-z') "
+target_for() {   # $1 owner/name, $2 short name, both in lower case; prints the branch WRAP_TARGETS gives, if any
+  local raw key
+  for raw in ${WRAP_TARGETS:-}; do
+    key=$(echo "${raw%%=*}" | tr 'A-Z' 'a-z')
+    if [ "$key" = "$1" ] || [ "$key" = "$2" ]; then echo "${raw#*=}"; return; fi
+  done
+}
 repos=()
 git rev-parse --show-toplevel >/dev/null 2>&1 && repos+=("$(git rev-parse --show-toplevel)")
 for d in */; do [ -e "$d.git" ] && repos+=("$PWD/${d%/}"); done
@@ -21,9 +29,8 @@ for r in "${repos[@]}"; do
   default=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##')
   [ -n "$default" ] || default=$(git remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: //p')
   target=${WRAP_TARGET:-}
-  if [ -z "$target" ]; then
-    case "$dev_repos" in *" $name "*) target=development ;; *) target=$default ;; esac
-  fi
+  [ -n "$target" ] || target=$(target_for "$(echo "$slug" | tr 'A-Z' 'a-z')" "$name")
+  [ -n "$target" ] || target=$default
   if ! git rev-parse -q --verify "refs/remotes/origin/$target" >/dev/null; then
     git fetch -q origin "$target:refs/remotes/origin/$target" 2>/dev/null
   fi

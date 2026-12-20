@@ -38,7 +38,7 @@ def main():
         print("session_id=%s" % sid)
         print("session_url=https://claude.ai/code/%s" % sid)
     else:
-        print("session_id=unknown (not a cloud session: skip the status page)")
+        print("session_id=unknown (not a cloud session)")
     path = find_transcript()
     if not path or not os.path.exists(path):
         print("transcript=not found: judge unanswered questions from your context only")
@@ -63,9 +63,9 @@ def main():
             if is_human(e, text):
                 cur = {"at": ts, "human": text, "reply": ""}
                 turns.append(cur)
-                if re.search(r"(^|[\s>/])later:later|^\s*/later\b|<command-name>/?later", text):
+                if re.search(r"(^|[\s>/])[\w-]+:later\b|^\s*/later\b|<command-name>/?([\w-]+:)?later\b", text):
                     last_later = ts
-                if re.search(r"(^|[\s>/])wrap:wrap|^\s*/wrap\b|<command-name>/?wrap", text):
+                if re.search(r"(^|[\s>/])[\w-]+:wrap\b|^\s*/wrap\b|<command-name>/?([\w-]+:)?wrap\b", text):
                     last_wrap = ts
         elif e.get("type") == "assistant" and isinstance(content, list):
             for b in content:
@@ -79,9 +79,9 @@ def main():
                         last_change = ts
                     elif name == "Bash" and re.search(r"\bgit\s+(commit|merge|push|rebase|cherry-pick)\b", str(inp.get("command", ""))):
                         last_change = ts
-                    elif name == "Skill" and "later" in str(inp.get("skill", "")):
+                    elif name == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "later":
                         last_later = ts
-                    elif name == "Skill" and "wrap" in str(inp.get("skill", "")):
+                    elif name == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "wrap":
                         last_wrap = ts
     print("compacted=%s" % ("yes" if compactions else "no"))
     print("last_file_or_git_change=%s" % (last_change or "none"))

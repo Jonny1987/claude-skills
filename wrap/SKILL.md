@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: Close out a session before leaving it. Finds unanswered questions, work that is not merged or pushed, issues not yet filed and manual steps, settles each with the user in one round, then records the session's status on the Session status page. Use for /wrap, or when the user says they are done with this session or are about to start a new one.
+description: Close out a session before leaving it. Finds unanswered questions, work that is not merged or pushed, issues not yet filed and manual steps, settles each with the user in one round, and records the session's status on the user's Session status page if they have one. Use for /wrap, or when the user says they are done with this session or are about to start a new one.
 ---
 # /wrap: close out this session
 
@@ -13,8 +13,20 @@ Arguments, if given, name one step to run alone: `questions`, `git`, `later`, `m
 Rules for the whole skill:
 - Collect first, ask once. Steps 1 to 4 only gather. Step 5 puts everything to the user in one numbered list.
 - Change nothing without a clear yes: no merge, no push to a shared branch, no card, no card move. A question or silence is not a yes.
-- Cards stay out of the chat, as ~/.claude/CLAUDE.md says: a card is its name and its link.
-- Each item must stand on its own, as "How to answer me" in ~/.claude/CLAUDE.md says: what it is, where, one concrete example, what you recommend.
+- Each item must stand on its own: what it is, where, one concrete example, what you recommend.
+- Where the user's own instructions (their global rules, a `CLAUDE.md`) say how to present issues or Trello cards, follow them.
+- Two parts are optional and are skipped without comment when they are missing: the dashboard (step 0) and the
+  `later` skill with Trello (step 3).
+
+## 0. Find the dashboard, if the user has one
+The Session status page is a dashboard of the user's sessions. It comes with the session-status plugin, and this skill
+works without it. Call `list_artifacts` (claude-artifacts; load it with ToolSearch if it is deferred) with query
+`Session status`. The page is the entry whose `title` is exactly `Session status`, whose `rel` is `mine` and that is
+not `soft_deleted`; of several, the one updated last.
+- Found: remember its slug, and `db_get` the document `meta/config` on it. That document holds the dashboard's
+  settings and may not exist.
+- Not found, or the tool is not available: there is no dashboard. Skip step 6 and do not mention the page, the
+  dashboard or this step in anything you say to the user.
 
 ## 1. Questions the user has not answered
 Run `python3 -I "${CLAUDE_SKILL_DIR}/session-scan.py"`. If that path doesn't exist, find the script first:
@@ -29,10 +41,15 @@ and repeats (keep the latest wording). Keep a question for each: what was asked,
 the chat, and the answer you recommend.
 
 ## 2. Work that is not where it should be
-Run `bash "${CLAUDE_SKILL_DIR}/git-state.sh"` from the session's working directory. It prints, for each repo: uncommitted
-files, commits not pushed, and branches with commits that are not in the target branch.
-The target is `development` for first-repo and second-repo and the default branch for any other repo, unless that
-repo's own CLAUDE.md names another branch (then run it again with `WRAP_TARGET=<branch>`).
+First settle, for each repo this session worked in, the branch its work is merged into. Use the first that applies:
+1. what the user's own instructions say (their global rules, `~/.claude/CLAUDE.md`, the repo's `CLAUDE.md`);
+2. if step 0 found a dashboard: the entry for this repo in `mergeTargets` of its `meta/config`, under `owner/name`
+   or under the short name, in lower case;
+3. the repo's default branch. The script finds it itself.
+
+Then run `bash "${CLAUDE_SKILL_DIR}/git-state.sh"` from the session's working directory. When 1 or 2 gave a branch,
+pass it: `WRAP_TARGETS="owner/name=branch other/name=branch" bash "${CLAUDE_SKILL_DIR}/git-state.sh"`.
+It prints, for each repo: uncommitted files, commits not pushed, and branches with commits that are not in the target branch.
 
 List what it shows. When a branch is behind its target, say that the target has to be merged into the branch and the
 checks run again before it can go in. Also list:
@@ -41,34 +58,41 @@ checks run again before it can go in. Also list:
 
 A session with no repo, or one that only read, has nothing here: say so in one line.
 
-## 3. Issues noticed but not filed
+## 3. Issues noticed but not filed (only with the `later` skill)
+This step files issues as Trello cards through the `later` skill. Run it only when a skill named `later` is among this
+session's skills (it may be listed as `later:later`). Without it, skip this step, and wherever the steps below speak of
+cards, leave the card choice out.
+
 If step 1 printed `later_needed=no`, /later already ran after the last change: only list candidates it left without an answer.
 Otherwise collect the candidates exactly as step 1 of the later skill says (problems noticed but not fixed, re-checked
 against the current code when that is cheap). Don't ask about them yet.
 
 ## 4. Cards in progress and manual steps
 - Trello cards this session moved to Doing: if the work is done and verified, the question is whether to move it to Done.
-  If not, comment on the card as step 7 of the todo skill says (branch, what is done, what remains).
+  If not, comment on the card with the branch, what is done and what remains (as step 7 of the todo skill says, when
+  that skill is installed).
 - Steps this session left for the user to do by hand: rotate a key, set a variable in a dashboard, test on a phone,
-  run something on their own computer. Each one is either done now or becomes a Manual card.
+  run something on their own computer. Each one is done now, becomes a Manual card (with the `later` skill), or stays
+  on the list as a manual step.
 
 ## 5. Ask once
 If steps 1 to 4 found nothing, skip to step 6.
 Otherwise show one numbered list under these headings, leaving out an empty heading: Questions, Git, Issues to file, Manual steps.
 For a git item say exactly what you would run, for example "merge development into claude/x, run the tests, then push to development".
-For an issue to file give the list (To Do or Backlog) and label (Claude or Manual) you suggest and why, as ~/.claude/CLAUDE.md asks.
+For an issue to file say where you suggest it goes (the list, and a label if the user's instructions ask for labels) and why.
 
-Then ask the user to go through the numbers. For each one the choices are: answer it or do it now, make it a card, or drop it.
-An unanswered question that the user doesn't want to decide now becomes a Manual card in To Do, so that it leaves this chat.
+Then ask the user to go through the numbers. For each one the choices are: answer it or do it now, leave it for later,
+or drop it. With the `later` skill there is a fourth choice, make it a card, and that is then what you recommend for a
+question the user doesn't want to decide now, so that it leaves this chat. Whatever is left for later stays an open
+item in steps 6 and 7.
 Carry out what was agreed, one item at a time, and verify each (a merge counts once `git-state.sh` shows 0 for that branch).
 Cards are created as steps 3 to 5 of the later skill say.
 
-## 6. Record the status
-The Session status page is the artifact with slug `YOUR-PAGE-SLUG`
-(https://claude.ai/artifact/YOUR-PAGE-LINK). Each session has one row: the document `sessions/<session id>`,
-with the id that step 1 printed (`session_...`).
+## 6. Record the status (only with a dashboard)
+Skip this step, without saying so, when step 0 found no dashboard. With a dashboard, each session has one row: the
+document `sessions/<session id>` in the page's data, with the id that step 1 printed (`session_...`).
 
-1. `db_get` that document to learn its version, if it exists.
+1. `db_get` that document on the page's slug to learn its version, if it exists.
 2. `db_write` it with op `set` (and `ifVersion` when it existed):
    - `title`: the session's title (from `get_session` with no arguments; if that tool is missing, a short title of your own)
    - `url`: the session link that step 1 printed
@@ -82,11 +106,13 @@ with the id that step 1 printed (`session_...`).
    - `by`: `wrap`
    Nothing secret goes in a row: no keys, no personal data, no card text beyond a card's name.
 
-If the artifact tools are not available in this session, or step 1 printed no session id, skip this step and say so.
+If there is a dashboard but step 1 printed no session id (this is not a cloud session), or the write is refused, say
+in one line that the row was not written and why.
 
 ## 7. Say where the session stands
 End with exactly one of these, as the last lines of the reply:
 - `Wrapped: nothing left here. Safe to archive.`
 - `Not wrapped: N things left.` followed by the list, one line each.
 
-Don't archive the session yourself. If work goes on in this session after a wrap, the row is out of date: run /wrap again before leaving.
+Don't archive the session yourself. If work goes on in this session after a wrap, run /wrap again before leaving: what
+it recorded is then out of date.
