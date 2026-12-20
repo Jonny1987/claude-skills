@@ -1,5 +1,5 @@
 {
-  "description": "Test only. After every response: log the Stop hook's input to ~/stop-hook-test/log.jsonl.",
+  "description": "Test only. After every response: log the Stop hook's input to ~/stop-hook-test/log.jsonl, and write one small test document to the page data of the test copy \"Session status (hook test)\".",
   "hooks": {
     "Stop": [
       {
@@ -7,6 +7,26 @@
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/log-stop.py\" plugin"
+          },
+          {
+            "type": "mcp_tool",
+            "server": "claude-artifacts",
+            "tool": "db_write",
+            "input": {
+              "slug": "a96cedc2-c29b-4aaa-bc58-1433ee92b82f",
+              "ops": [
+                {
+                  "op": "set",
+                  "path": "hooktest/plugin-${session_id}_${prompt_id}",
+                  "data": {
+                    "by": "stop-hook-test plugin",
+                    "sessionId": "${session_id}",
+                    "promptId": "${prompt_id}",
+                    "cwd": "${cwd}"
+                  }
+                }
+              ]
+            }
           }
         ]
       }
