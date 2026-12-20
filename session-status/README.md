@@ -224,23 +224,23 @@ move such a dashboard over:
    Before this version they were a default inside two scripts.
 4. The old button session and its task are then unused: archive the session and delete the task.
 
-This has not been done or tested: this change was made without touching my existing page.
+I moved my own dashboard this way on 20 December 2026. The page kept its address and all 28 of its
+rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
 
 ## Not tested
 
 - **Anything on another person's account.** Everything was run on mine. Whether another account
   has the same tools, whether `publish_files`, the page's database and `fire_trigger` behave the
   same there, and whether an organization's policy blocks any of it, is unknown.
-- **Pressing Save plugin on the built file**, and `/sessions` and `/wrap` loaded from the saved
-  `session-status` plugin. The setup and the refresh were run from an unpacked copy of the built
-  file, following the written steps.
-- **Pressing Refresh on the page.** The task was started by tool, which is what the button does,
-  but not from the page.
+- **`/wrap` loaded from the saved plugin.** The plugin was saved to my account and `/sessions setup`
+  was run from it, but `/wrap` has not been run since it changed: not with a dashboard, and not
+  without one, where it should say nothing about the page.
+- **Setup run a second time in a different session from the first**, where it should create a new
+  task and report the old one as unused.
 - **Both the standalone `wrap` and this plugin installed.** Claude Code then has two skills named
   `wrap` (`wrap` and `session-status:wrap`). Which one runs for `/wrap` is not known. While both
   are the same version they hold the same instructions, so the result is the same; once one is
   older, you cannot tell which ran. Remove one of them.
-- **Moving my own dashboard over**, as described above.
 - `/sessions deep`.
 
 [`CHANGELOG.md`](../CHANGELOG.md) says what was tested for each change.

@@ -127,11 +127,22 @@ touched.
   - My real page, read after all of this: its 28 rows and its stamp are as they were, and its
     newest write is from before this work began. My three existing scheduled tasks show the same
     last runs as before.
-- **Not yet tested:** pressing Save plugin on the built file; `/sessions` and `/wrap` loaded from the saved plugin;
-  pressing Refresh on the page itself; `/sessions target` typed as a command; setup in a new
-  session used for nothing else, and setup run in a different session from the first; moving my
-  own dashboard over; `/sessions deep`; both the standalone `wrap` and the plugin installed; and
-  anything at all on another person's account.
+  - Installing it and moving my own dashboard over, which I did myself once the test copy had
+    passed. I turned the old `wrap` and `sessions` plugins off, pressed Save plugin on the built
+    file, and ran `/sessions setup` in a new session used for nothing else. Checked from another
+    session afterwards: the plugin was in my account with all twelve files, the same as in this
+    repository, and its two skills were listed. On my real page, setup had replaced the page
+    with the current `index.html` at the same address, kept its two capabilities, replaced the
+    three stored files with the ones here, created a task tied to the new session, and written
+    the settings with that task and that session. All 28 rows were still there. The settings
+    held a merge branch for two repos. The new task was then started once and the page got a new
+    stamp a minute and a half later: the new button session had no row, and my old button
+    session, now an ordinary session, had one. No row held a field outside the documented format.
+    The session that checked did not watch me press Refresh on the page or type the
+    `/sessions target` commands: it found the task's start, the stamp and the settings they left.
+- **Not yet tested:** `/wrap` loaded from the saved plugin; setup run in a different session from
+  the first; `/sessions deep`; both the standalone `wrap` and the plugin installed; and anything
+  at all on another person's account.
 
 ### wrap: one copy, a plain skill folder, and it works without the dashboard
 
