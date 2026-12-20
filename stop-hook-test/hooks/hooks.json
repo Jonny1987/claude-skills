@@ -1,0 +1,15 @@
+{
+  "description": "Test only. After every response: log the Stop hook's input to ~/stop-hook-test/log.jsonl.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/log-stop.py\" plugin"
+          }
+        ]
+      }
+    ]
+  }
+}

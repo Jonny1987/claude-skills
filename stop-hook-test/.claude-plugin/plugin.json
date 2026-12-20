@@ -1,0 +1,5 @@
+{
+  "name": "stop-hook-test",
+  "version": "0.1.0",
+  "description": "A test, not a tool: Stop hooks that show whether the Session status dashboard could be updated automatically after every response. Remove it from the account when the test is over."
+}
