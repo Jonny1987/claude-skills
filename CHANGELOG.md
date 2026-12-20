@@ -26,6 +26,31 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 20 December 2026
 
+### Session status: the row format is written down, and /wrap and the page point to it
+
+A row is what `/wrap` writes and the page reads, and until now its format existed only as a list
+of fields inside the `/wrap` instructions and as the reading code in the page. Nothing said what
+the refresh may change in a row that `/wrap` wrote, or what the page does with a value it does not
+know. Someone changing one side had no way to see they were breaking the other.
+
+`session-status/README.md` has a new section, "The data, and the row format". It lists the four
+kinds of document in the page's data, every field of a row with its meaning, the four states and
+six kinds of item, an example row, and who writes what: `/wrap` the whole row, a refresh only
+named parts of it, the page nothing. Step 6 of `/wrap` and the reading code in `index.html` each
+say that this section is the format and that they keep to it. The section ends by naming the
+three places that have to change together.
+
+No field was added, renamed or removed: rows written before this change are still valid.
+
+- **Tested:** the three sides were compared by reading: every field `/wrap` is told to write is
+  in the table, and the page reads every one of them except `repo`, which only a refresh uses.
+  The page was run in a headless browser on rows in exactly the documented format, and drew the
+  title, link, state, items, note, branch and dates of each. A row outside the format (an unknown
+  state, an unknown kind, no title, no project, a link to another site, an item that is not a
+  pair of kind and text) was shown as "Not wrapped", with the item as "Other", under its session
+  id, in the group `account`, without a link, and without the broken item.
+- **Not yet tested:** a row written by `/wrap` itself since this change.
+
 ### Session status: the dashboard is now a plugin another person can install, with a setup command
 
 Yesterday's entry ended with a list of what had to change before anyone else could use the

@@ -90,7 +90,8 @@ Cards are created as steps 3 to 5 of the later skill say.
 
 ## 6. Record the status (only with a dashboard)
 Skip this step, without saying so, when step 0 found no dashboard. With a dashboard, each session has one row: the
-document `sessions/<session id>` in the page's data, with the id that step 1 printed (`session_...`).
+document `sessions/<session id>` in the page's data, with the id that step 1 printed (`session_...`). The format is
+the one in the session-status README, "The row format"; write exactly these fields.
 
 1. `db_get` that document on the page's slug to learn its version, if it exists.
 2. `db_write` it with op `set` (and `ifVersion` when it existed):

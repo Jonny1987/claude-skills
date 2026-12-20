@@ -38,7 +38,7 @@ For each repo, the first of these that applies:
 
 The [Session status dashboard](../session-status/) is a page that lists your cloud sessions and
 what is open in each. `/wrap` looks for a page of yours titled "Session status". If there is one,
-it writes this session's row there. If there is
+it writes this session's row there, in the format the dashboard's README documents. If there is
 none, it skips that step and says nothing about it: the skill is complete without the dashboard.
 
 A row can only be written from a cloud session (claude.ai/code or the Claude app), because the row

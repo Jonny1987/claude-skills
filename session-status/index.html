@@ -198,6 +198,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
   function str(v) { return typeof v === "string" ? v : ""; }
   function hasKind(s, kind) { return s.items.some(function (i) { return i.kind === kind; }); }
 
+  // One stored row -> what the page shows. The row format is written down in the dashboard's README
+  // ("The row format"); /wrap and /sessions write it. Anything outside the format is shown as plainly as
+  // possible, not dropped: an unknown state as "Not wrapped", an unknown kind as "Other".
   function normalise(id, d) {
     d = d || {};
     var state = STATE_LABEL[d.state] ? d.state : "unwrapped";

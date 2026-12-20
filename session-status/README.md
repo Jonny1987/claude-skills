@@ -103,6 +103,83 @@ Setup writes all of them, with an empty map. To change the map, type
 - In `/wrap`: what your own instructions to Claude say (your global rules, a `CLAUDE.md`); if they
   say nothing, `mergeTargets`; otherwise the repo's default branch.
 
+## The data, and the row format
+
+Everything the dashboard knows is in the page's database, which only the page's owner can read and
+write. It holds four kinds of document:
+
+| Path | Written by | What it is |
+| --- | --- | --- |
+| `sessions/<session id>` | `/wrap`, `/sessions` | One row: a session and what is left in it. |
+| `meta/refresh` | `/sessions` | The stamp of the last refresh: `at` (a time), `by` (`sessions`) and `note` (one sentence on what was read). |
+| `meta/config` | `/sessions setup`, `/sessions target` | The settings, above. |
+| `skill/skill-md`, `skill/plan-py`, `skill/branch-check-sh` | `/sessions setup` | The three refresh files: `name` (the file name), `text` (the whole file) and `sha256` (the checksum of `text`). |
+
+### The row format
+
+A row is the document `sessions/<session id>`, where the id is the cloud session's own
+(`session_...`). `/wrap` writes every field below, and the page reads them by these names.
+
+| Field | Value | Meaning |
+| --- | --- | --- |
+| `title` | text | The session's title. |
+| `url` | text | `https://claude.ai/code/<session id>`. The page links the title to it, and only when it starts with `https://claude.ai/`. |
+| `project` | text | The repo's short name in lower case, such as `my-app`. `account` for a session with no repo, `many repos` for one with more than three. The page groups rows by it. |
+| `repo` | text, optional | `owner/name`. Not shown. A refresh uses it to check the branch. |
+| `branch` | text, optional | The session's working branch. |
+| `state` | one of four words | `open`: something is left. `wrapped`: nothing is left, safe to archive. `working`: the session is running. `unwrapped`: nobody has looked inside. |
+| `items` | list of `{kind, text}` | One entry per thing left. Empty when `wrapped`. |
+| `note` | text, optional | One sentence on what the session did. |
+| `lastActivity` | time | When the session was last active. |
+| `checkedAt` | time | When this row was written. |
+| `by` | `wrap` or `refresh` | Who wrote the row. |
+
+Times are UTC in the form `2026-12-19T14:05:00Z`.
+
+An item's `kind` is one of `question` (waiting on your answer), `merge` (a branch not merged),
+`push` (work not pushed), `later` (issues not yet filed), `manual` (a step for you to do by hand)
+or `other`. Its `text` is one or two plain sentences that make sense without the chat.
+
+A row as `/wrap` writes it:
+
+```json
+{
+  "title": "Fix the login form",
+  "url": "https://claude.ai/code/session_01AbCdEfGh",
+  "project": "my-app",
+  "repo": "acme/my-app",
+  "branch": "claude/fix-login",
+  "state": "open",
+  "items": [
+    {"kind": "merge", "text": "claude/fix-login has 2 commits that are not in development, and is 0 behind it."},
+    {"kind": "question", "text": "Should the form keep the old error text? Claude recommends keeping it."}
+  ],
+  "note": "Fixed the login form and added a test for the empty password.",
+  "lastActivity": "2026-12-19T14:05:00Z",
+  "checkedAt": "2026-12-19T14:05:00Z",
+  "by": "wrap"
+}
+```
+
+Who writes what:
+
+- **`/wrap`** writes the whole row with `by: wrap`, and only the states `open` and `wrapped`.
+- **A refresh** writes rows for sessions that have none, with `by: refresh` and the state
+  `working`, `open` or `unwrapped`. In a row that `/wrap` wrote it keeps the items, and changes
+  only these: the `merge` item, which it rebuilds from GitHub; one `other` item starting
+  "Active again", added when the session was used after the wrap; the `state`; and the `title`,
+  `lastActivity` and `checkedAt`. `by` stays `wrap`.
+- **The page** only reads. A state it does not know is shown as "Not wrapped" and a kind it does
+  not know as "Other"; a missing title is shown as the session id and a missing project as
+  `account`; a field it does not know is ignored. Rows on my own page that came from a one-off
+  audit carry `by: audit`, which the page still shows; nothing writes that value now.
+
+Nothing secret goes in a row: no keys, no personal data, and of a Trello card only its name.
+
+The format lives in three places that have to change together: step 6 of
+[`wrap/SKILL.md`](../wrap/SKILL.md), step 3 of [`skills/sessions/SKILL.md`](skills/sessions/SKILL.md)
+with `plan.py`, and `normalise()` in [`index.html`](index.html).
+
 ## How the Refresh button works
 
 The page cannot list sessions itself. Its Refresh button starts the scheduled task named in the
