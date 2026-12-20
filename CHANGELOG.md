@@ -109,8 +109,25 @@ touched.
     settings, the button showed and a press started the task whose ID was in the settings;
     without settings, without connector access, or with something that is not a task ID, no
     button; rows in the documented format drew correctly in all four cases.
-- **Not yet tested:** a refresh through the task (the next step, recorded in its own entry);
-  pressing Save plugin on the built file; `/sessions` and `/wrap` loaded from the saved plugin;
+  - A refresh through the task, started once by tool, after this change was pushed. The task's
+    message reached the session where setup had run. That session found the test page by its
+    title, loaded the three files from the page's data with matching checksums, and started one
+    helper agent on Sonnet, which followed the stored instructions without having seen them
+    before. The page went from no rows to 26 and got its stamp. I then read the result myself:
+    every row holds only the fields of the documented format, with valid states, kinds, times and
+    links; the session the button wakes has no row; and my real button session, which the old
+    version skipped by its title, has an ordinary row on the test copy. Two things did not go as
+    written. The helper was started in the background although the message asks for the
+    foreground; the session was told when it finished and replied then. And the helper did not
+    list the rows again to confirm the count, as step 4 of its instructions says; I counted them.
+  - The merge map in that refresh: no session had a branch where the map changes the answer, so
+    the rows do not show it. Run against the test copy's settings afterwards, the stored
+    `plan.py` compared a branch of this repository with the branch the map names, and without
+    the map with `main`.
+  - My real page, read after all of this: its 28 rows and its stamp are as they were, and its
+    newest write is from before this work began. My three existing scheduled tasks show the same
+    last runs as before.
+- **Not yet tested:** pressing Save plugin on the built file; `/sessions` and `/wrap` loaded from the saved plugin;
   pressing Refresh on the page itself; `/sessions target` typed as a command; setup in a new
   session used for nothing else, and setup run in a different session from the first; moving my
   own dashboard over; `/sessions deep`; both the standalone `wrap` and the plugin installed; and
