@@ -47,9 +47,12 @@ only when they changed.
   change, was skipped on the stop after its own extra step, stayed silent on an unchanged reply,
   and woke the session when run as a background hook. Times and model requests were read from the
   session's record.
-- **Not yet tested:** the plugin itself in a new session, which is the first question and needs
-  the plugin saved to the account; what the Claude app shows the user when the hook blocks or a
-  write fails; permission modes other than auto; whether the local session id survives a new
+  The plugin was then saved to the account and tried in a new session in another repository: its
+  Stop hook ran from the first reply on, logged the same pair of ids, and its direct write reached
+  the trial copy 0.4 seconds after the reply.
+- **Not yet tested:** the check script shipped in a plugin (only the logging hook and the direct
+  write were); what the Claude app shows the user when the hook blocks or a write fails;
+  permission modes other than auto; whether the local session id survives a completely new
   container; sessions with several repositories or none; any change to the page to read the new
   documents. The README lists these in full.
 

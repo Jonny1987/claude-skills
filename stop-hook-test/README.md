@@ -16,8 +16,8 @@ using a Claude Code Stop hook, so that `/wrap` is not needed for the basic signa
   session's local id.
 - The fallback works and writes a real row: a script checks the basic signals after each reply and
   tells Claude to write the row only when they differ from last time. It did not loop.
-- Whether a Stop hook that ships in a plugin runs in a new cloud session is the one question that
-  needs a new session. See "Question 1" below for its state.
+- A Stop hook that ships in a plugin saved to the account does run in a cloud session, from the
+  first reply of a new session on, and its direct write reaches the page.
 
 ## What is in this folder
 
@@ -35,12 +35,22 @@ and name the file `stop-hook-test.plugin`.
 
 ### Question 1. Does a Stop hook that ships in a plugin run in a cloud session?
 
-Not answered yet. It needs the plugin saved to the account and a new session, which only the
-account's owner can do. What is known so far:
+Yes. The plugin was saved to the account and a new session was started from the phone app in
+another repository (`session_01JYrCdatheWmacNygbqBWMK`). After its first reply, "Hello! What would
+you like to work on...":
 
-- A Stop hook in the container's own `~/.claude/settings.json` runs in a cloud session, and is picked
-  up without a restart.
-- The `global-rules` plugin's SessionStart hook runs in cloud sessions, so plugin hooks in general do.
+- `log-stop.py` had written its line, with `CLAUDE_PLUGIN_ROOT` pointing at the plugin's synced copy
+  (`~/.claude/plugins/synced/<account>/stop-hook-test`).
+- The plugin's direct write had created its test document on the trial copy 0.4 seconds after the
+  reply, so the page-data server was connected in time for the first reply. The second reply got its
+  own document as well.
+
+The plugin's hooks also started running in the session that was already open when the plugin was
+saved, the next time that session was resumed. So saving a plugin with a Stop hook reaches existing
+sessions too, not only new ones.
+
+Also seen: a Stop hook in the container's own `~/.claude/settings.json` runs in a cloud session and
+is picked up without a restart.
 
 ### Question 2. Which session id does the hook get?
 
@@ -50,8 +60,9 @@ the environment variable `CLAUDE_CODE_REMOTE_SESSION_ID`, as `cse_01JYrCdYNPwLre
 name is `session_` plus the part after `cse_`, which is what `wrap/session-scan.py` already does.
 
 A command hook can read that variable. An `mcp_tool` hook cannot: `${CLAUDE_CODE_REMOTE_SESSION_ID}`
-in its input became an empty text. This was seen from a hook in the settings file; the plugin round
-checks it from a plugin.
+in its input became an empty text. The plugin's hook in the new session showed the same pair: local id
+`c4c3f11b-454c-57c9-912b-6d0b604bec82` in the input, `cse_01JYrCdatheWmacNygbqBWMK` in the variable.
+The local id of the test session stayed the same after its container was stopped and resumed twice.
 
 ### Question 3. Can an `mcp_tool` hook call the page-data tools?
 
@@ -113,7 +124,7 @@ block twice; and Claude Code itself ends a turn after eight blocked stops in a r
 
 | | Every response | Only when a signal changed |
 | --- | --- | --- |
-| Direct write | One hidden write. Nothing for Claude to do, nothing added to the conversation. | Nothing more. |
+| Direct write | One hidden write, done within 0.4 seconds of the reply in the new session. Nothing for Claude to do, nothing added to the conversation. | Nothing more. |
 | Fallback, blocking | A hidden check of 0.7 to 1.0 seconds before the session counts as finished. Nearly all of it is `git fetch`; the rest takes 0.03 seconds. | One extra step by Claude: 8.5 seconds, three requests to the model (four when the page-data tools have to be loaded first), each reading the whole conversation again from the cache, about 600 tokens written. In the conversation: two tool calls and one short line after the real reply. |
 | Fallback, background | No wait. | The same extra step, started about 3 seconds after the reply. |
 
@@ -140,12 +151,13 @@ Not done; listed so the size of the job is clear.
 
 ## What was not tested
 
-- Question 1, until the plugin round is done: a Stop hook from a saved plugin in a new session, and
-  whether the page-data server is connected in time for the first reply of a session.
+- The fallback from a plugin. Only the logging hook and the direct write were shipped in the plugin;
+  the check script ran from a settings file in one session.
 - What the Claude app shows the user for a hook's block, for the extra step, or for a failed write.
   Only the session's own record was read.
 - Permission modes other than auto. The direct write was never held for approval in auto mode.
-- Whether the local session id stays the same after a session's container is replaced.
+- Whether the local session id stays the same when a session gets a completely new container. It
+  did stay the same across two stops and resumes of the same container.
 - A session with several repositories, or with none, in the fallback's message.
 - Sessions on the user's own computer. The check script skips them; the direct write was not tried there.
 - The page reading the new documents, matching them to rows, or deleting old ones. No page was changed.
