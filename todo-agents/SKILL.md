@@ -11,7 +11,8 @@ context stays small. There are two workers, an implementer and a reviewer, and t
 Start workers as general-purpose subagents (Explore and Plan agents may not return an ID to resume them by),
 one at a time, and wait for each result before going on.
 
-1. Board: find it by the board rule in ~/.claude/CLAUDE.md. Read the open cards on its To Do list only.
+1. Board: find it by the board rule in the user's global rules, which are in your context from the start of the session.
+   Read the open cards on its To Do list only.
    Backlog cards are still undecided: never offer them. Leave out cards labelled Manual and say how many there are.
    Judge for yourself whether a card with neither label is one an agent can finish.
 2. Check this session with the script that ships in this skill's folder: `bash "${CLAUDE_SKILL_DIR}/context-check.sh" [threshold]`.

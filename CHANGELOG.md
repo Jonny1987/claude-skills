@@ -24,6 +24,23 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 20 December 2026
+
+### todo and todo-agents: the board rule is looked for where it now lives
+
+Step 1 of both skills said to find the Trello board "by the board rule in ~/.claude/CLAUDE.md".
+Since 19 December that file no longer exists in my cloud sessions: my rules are loaded at session
+start by the `global-rules` plugin and are in Claude's context from then on. A session that
+followed the step to the letter would look for the file, find nothing, and might stop to ask
+which board to use.
+
+Step 1 now says to find the board by the board rule in my global rules, which are in the
+session's context from its start. That is true however the rules got there, so it also holds on
+a computer where they still come from a `CLAUDE.md` file. Nothing else in either skill changed.
+
+- **Tested:** nothing was run. The change is one sentence of instruction in each skill.
+- **Not yet tested:** `/todo` or `/todo-agents` finding the board with the new wording.
+
 ## 19 December 2026
 
 ### todo-agents: the trial version of todo that works through worker agents is now in this repository

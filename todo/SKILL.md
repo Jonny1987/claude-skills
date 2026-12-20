@@ -4,7 +4,8 @@ description: Get the tasks on the repo's Trello To Do list that suit this sessio
 ---
 # /todo: pick up work from the Trello To Do list
 Arguments, if given, are a filter or one specific card.
-1. Board: find it by the board rule in ~/.claude/CLAUDE.md. Read the open cards on its To Do list only.
+1. Board: find it by the board rule in the user's global rules, which are in your context from the start of the session.
+   Read the open cards on its To Do list only.
    Backlog cards are still undecided: never offer them. Leave out cards labelled Manual and say how many there are.
    Judge for yourself whether a card with neither label is one you can finish.
 2. Run the context check that ships in this skill's folder: `bash "${CLAUDE_SKILL_DIR}/context-check.sh" [threshold]`.
