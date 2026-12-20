@@ -26,6 +26,33 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 20 December 2026
 
+### stop-hook-test: a test of updating a Session status row from a Stop hook
+
+The dashboard only learns a session's open questions and branch state when `/wrap` is run in it.
+The question was whether a Claude Code Stop hook, which runs after every response, could keep the
+row current instead. `stop-hook-test/` is the test plugin and the write-up; nothing in
+`session-status/` or `wrap/` was changed, and every write went to a trial copy of the page.
+
+Its `README.md` has the results. In short: a Stop hook can write to the page's data directly, with
+no step by Claude, but that write cannot name or update a row and cannot carry anything a script
+worked out, so on its own it only adds a small document per reply. A second variant does write a
+real row: a script checks the basic signals after each reply and tells Claude to write the row
+only when they changed.
+
+- **Tested:** in one cloud session, from a settings file in its container: the hook's input and
+  environment (its session id is a local one; the cloud id is in an environment variable that only
+  a command hook can read); a direct read and direct writes to the trial copy; which values the
+  direct write fills in; that a second write to the same document is refused; that the file-upload
+  tool is refused from a hook. The check script was run five times live: it blocked once on a
+  change, was skipped on the stop after its own extra step, stayed silent on an unchanged reply,
+  and woke the session when run as a background hook. Times and model requests were read from the
+  session's record.
+- **Not yet tested:** the plugin itself in a new session, which is the first question and needs
+  the plugin saved to the account; what the Claude app shows the user when the hook blocks or a
+  write fails; permission modes other than auto; whether the local session id survives a new
+  container; sessions with several repositories or none; any change to the page to read the new
+  documents. The README lists these in full.
+
 ### Session status: the row format is written down, and /wrap and the page point to it
 
 A row is what `/wrap` writes and the page reads, and until now its format existed only as a list
