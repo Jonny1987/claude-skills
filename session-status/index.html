@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session status</title>
+<meta name="claude:search" content="A status board of Claude Code sessions, grouped by project. Each session shows what is still left in it: unanswered questions, branches not merged, issues not yet filed and manual steps. Filter by project or by kind of loose end, and tap a session to open it. Also called a session dashboard or open-work tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one scanning column. Counts that double as filters on top, then one block per project,
+   each session a row with a state stripe and its loose ends listed under it. */
+:root {
+  --bg: #f2f4f0;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5c6863;
+  --line: #dde2dc;
+  --accent: #1d6b59;
+  --need: #a8410c;   --need-tint: #fae7da;
+  --unk: #4f5b78;    --unk-tint: #e5e9f2;
+  --ok: #2a7548;     --ok-tint: #dff0e5;
+  --run: #2256b0;    --run-tint: #e0e9fb;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111514; --surface: #191f1d; --ink: #e5ebe8; --muted: #98a59f; --line: #29322f; --accent: #5fc4a9;
+    --need: #f19a63; --need-tint: #38230f;
+    --unk: #a5b0cd;  --unk-tint: #222839;
+    --ok: #71cb95;   --ok-tint: #152e1e;
+    --run: #82aaf6;  --run-tint: #16233d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111514; --surface: #191f1d; --ink: #e5ebe8; --muted: #98a59f; --line: #29322f; --accent: #5fc4a9;
+  --need: #f19a63; --need-tint: #38230f;
+  --unk: #a5b0cd;  --unk-tint: #222839;
+  --ok: #71cb95;   --ok-tint: #152e1e;
+  --run: #82aaf6;  --run-tint: #16233d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+}
+.page { max-width: 860px; margin: 0 auto; padding: 20px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+header.top { display: flex; flex-direction: column; gap: 4px; }
+.titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.refresh {
+  appearance: none; font: 600 14px/1 var(--font-body); cursor: pointer;
+  color: var(--bg); background: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 9px 14px;
+}
+.refresh:hover { filter: brightness(1.08); }
+.refresh:disabled { cursor: default; color: var(--muted); background: transparent; border-color: var(--line); filter: none; }
+h1 { font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.stamp { color: var(--muted); font-size: 13px; margin: 0; }
+.stamp b { font-weight: 600; color: var(--ink); }
+
+/* Counts that are also filters */
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.count {
+  appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.count .n { font: 600 22px/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
+.count .l { font-size: 12.5px; color: var(--muted); }
+.count[data-tone="need"] .n { color: var(--need); }
+.count[data-tone="unk"] .n { color: var(--unk); }
+.count[data-tone="ok"] .n { color: var(--ok); }
+.count[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.count:hover { border-color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none; font: 500 13px/1 var(--font-body); color: var(--ink); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px;
+}
+.chip .c { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] .c { color: inherit; opacity: .75; }
+.chip:hover { border-color: var(--muted); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group h2 {
+  margin: 0; font: 600 13px/1.3 var(--font-mono); color: var(--muted);
+  display: flex; align-items: baseline; gap: 8px;
+}
+.group h2 .c { font-weight: 400; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+
+.row {
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--unk);
+  border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.row[data-state="open"] { border-left-color: var(--need); }
+.row[data-state="working"] { border-left-color: var(--run); }
+.row[data-state="wrapped"] { border-left-color: var(--ok); }
+.row .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.row a.title { color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.row a.title:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.pill { font: 600 11.5px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.pill[data-state="open"] { background: var(--need-tint); color: var(--need); }
+.pill[data-state="unwrapped"] { background: var(--unk-tint); color: var(--unk); }
+.pill[data-state="working"] { background: var(--run-tint); color: var(--run); }
+.pill[data-state="wrapped"] { background: var(--ok-tint); color: var(--ok); }
+.meta { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.meta .mono { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.items li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; }
+.kind { font: 600 11.5px/1.3 var(--font-body); color: var(--need); }
+.kind[data-kind="later"], .kind[data-kind="other"] { color: var(--unk); }
+.items .t { overflow-wrap: anywhere; }
+.note { color: var(--muted); font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .items li { grid-template-columns: 1fr; gap: 1px; }
+}
+
+details.done { border-top: 1px solid var(--line); padding-top: 14px; }
+details.done summary { cursor: pointer; font-weight: 600; }
+details.done .rows { margin-top: 10px; }
+.msg { background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; padding: 16px; color: var(--muted); margin: 0; }
+.msg b { color: var(--ink); }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+footer p { margin: 0; max-width: 65ch; }
+code { font-family: var(--font-mono); font-size: .92em; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="titlebar">
+      <h1>Session status</h1>
+      <button class="refresh" type="button" id="refresh-btn" hidden>Refresh</button>
+    </div>
+    <p class="stamp" id="stamp">Loading the list…</p>
+    <p class="stamp" id="refresh-note" role="status" hidden></p>
+  </header>
+
+  <section class="counts" id="counts" aria-label="Filter by what is left" hidden></section>
+  <nav class="chips" id="projects" aria-label="Filter by project" hidden></nav>
+
+  <p class="msg" id="msg" hidden></p>
+  <main id="groups"></main>
+
+  <details class="done" id="done" hidden>
+    <summary id="done-summary">Safe to archive</summary>
+    <div class="rows" id="done-rows"></div>
+  </details>
+
+  <footer>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. The Refresh button wakes a Claude session called "Session dashboard refresh button", which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</p>
+    <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var STATE_LABEL = { open: "Needs you", unwrapped: "Not wrapped", working: "Working", wrapped: "Safe to archive" };
+  var STATE_ORDER = { open: 0, working: 1, unwrapped: 2, wrapped: 3 };
+  var KIND_LABEL = { question: "Question", merge: "Not merged", push: "Not pushed", later: "Issues to file", manual: "Manual step", other: "Other" };
+  var COUNTS = [
+    { id: "question", label: "with a question for you", tone: "need", test: function (s) { return hasKind(s, "question"); } },
+    { id: "merge", label: "not merged or pushed", tone: "need", test: function (s) { return hasKind(s, "merge") || hasKind(s, "push"); } },
+    { id: "manual", label: "with a manual step", tone: "need", test: function (s) { return hasKind(s, "manual"); } },
+    { id: "later", label: "with issues to file", tone: "unk", test: function (s) { return hasKind(s, "later"); } },
+    { id: "unwrapped", label: "not wrapped", tone: "unk", test: function (s) { return s.state === "unwrapped"; } }
+  ];
+
+  var sessions = [];        // plain copies of the stored rows
+  var meta = null;          // the last-refresh record
+  var loaded = false;
+  var filter = { count: null, project: null };
+  try {
+    var saved = JSON.parse(localStorage.getItem("session-status-filter") || "null");
+    if (saved && typeof saved === "object") { filter.count = saved.count || null; filter.project = saved.project || null; }
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function str(v) { return typeof v === "string" ? v : ""; }
+  function hasKind(s, kind) { return s.items.some(function (i) { return i.kind === kind; }); }
+
+  function normalise(id, d) {
+    d = d || {};
+    var state = STATE_LABEL[d.state] ? d.state : "unwrapped";
+    var items = Array.isArray(d.items) ? d.items.filter(function (i) { return i && typeof i === "object"; }).map(function (i) {
+      return { kind: KIND_LABEL[i.kind] ? i.kind : "other", text: str(i.text) };
+    }) : [];
+    var url = str(d.url);
+    return {
+      id: id, title: str(d.title) || id, url: url.indexOf("https://claude.ai/") === 0 ? url : "",
+      project: str(d.project) || "account", state: state, items: items, note: str(d.note),
+      branch: str(d.branch), lastActivity: str(d.lastActivity), checkedAt: str(d.checkedAt), by: str(d.by)
+    };
+  }
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function day(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var d = new Date(t), now = new Date();
+    var start = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((start(now) - start(d)) / 86400000);
+    if (diff === 0) return "today";
+    if (diff === 1) return "yesterday";
+    return d.getDate() + " " + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "");
+  }
+  function clock(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var d = new Date(t);
+    return day(iso) + " at " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function passes(s) {
+    if (filter.project && s.project !== filter.project) return false;
+    if (filter.count) {
+      var c = COUNTS.filter(function (x) { return x.id === filter.count; })[0];
+      if (c && !c.test(s)) return false;
+    }
+    return true;
+  }
+
+  function rowNode(s) {
+    var row = el("article", { "class": "row", "data-state": s.state });
+    var head = el("div", { "class": "head" });
+    var title = s.url ? el("a", { "class": "title", href: s.url, target: "_blank", rel: "noopener" }, s.title) : el("span", { "class": "title" }, s.title);
+    head.appendChild(title);
+    head.appendChild(el("span", { "class": "pill", "data-state": s.state }, STATE_LABEL[s.state]));
+    row.appendChild(head);
+
+    var m = el("div", { "class": "meta" });
+    if (s.lastActivity) m.appendChild(el("span", null, "Last active " + day(s.lastActivity)));
+    if (s.branch) m.appendChild(el("span", { "class": "mono" }, s.branch));
+    var by = s.by === "wrap" ? "Wrapped " : s.by === "audit" ? "From the audit " : "Checked ";
+    if (s.checkedAt) m.appendChild(el("span", null, by + day(s.checkedAt)));
+    row.appendChild(m);
+
+    if (s.items.length) {
+      var ul = el("ul", { "class": "items" });
+      s.items.forEach(function (i) {
+        var li = el("li");
+        li.appendChild(el("span", { "class": "kind", "data-kind": i.kind }, KIND_LABEL[i.kind]));
+        li.appendChild(el("span", { "class": "t" }, i.text));
+        ul.appendChild(li);
+      });
+      row.appendChild(ul);
+    }
+    if (s.note) row.appendChild(el("p", { "class": "note" }, s.note));
+    return row;
+  }
+
+  function sortRows(a, b) {
+    var d = STATE_ORDER[a.state] - STATE_ORDER[b.state];
+    if (d) return d;
+    return a.lastActivity < b.lastActivity ? 1 : a.lastActivity > b.lastActivity ? -1 : 0;
+  }
+
+  function render() {
+    var live = sessions.filter(function (s) { return s.state !== "wrapped"; });
+    var done = sessions.filter(function (s) { return s.state === "wrapped"; });
+
+    // Stamp
+    var stamp = $("stamp");
+    stamp.textContent = "";
+    if (!loaded) stamp.textContent = "Loading the list…";
+    else if (meta && meta.at) {
+      stamp.appendChild(document.createTextNode("All sessions last checked "));
+      stamp.appendChild(el("b", null, clock(meta.at)));
+      if (meta.note) stamp.appendChild(document.createTextNode(". " + meta.note));
+    } else stamp.textContent = sessions.length ? "Rows are written by /wrap and /sessions." : "";
+
+    // Counts
+    var counts = $("counts");
+    counts.textContent = "";
+    counts.hidden = !sessions.length;
+    COUNTS.forEach(function (c) {
+      var pool = live.filter(function (s) { return !filter.project || s.project === filter.project; });
+      var n = pool.filter(c.test).length;
+      var b = el("button", { "class": "count", type: "button", "data-tone": c.tone, "aria-pressed": String(filter.count === c.id), id: "count-" + c.id });
+      b.appendChild(el("span", { "class": "n" }, String(n)));
+      b.appendChild(el("span", { "class": "l" }, c.label));
+      b.addEventListener("click", function () { filter.count = filter.count === c.id ? null : c.id; save(); render(); });
+      counts.appendChild(b);
+    });
+
+    // Project chips
+    var names = {};
+    live.forEach(function (s) { names[s.project] = (names[s.project] || 0) + 1; });
+    var order = Object.keys(names).sort(function (a, b) { return names[b] - names[a] || a.localeCompare(b); });
+    if (filter.project && !names[filter.project]) filter.project = null;
+    var chips = $("projects");
+    chips.textContent = "";
+    chips.hidden = order.length < 2;
+    var all = el("button", { "class": "chip", type: "button", "aria-pressed": String(!filter.project), id: "project-all" }, "All projects");
+    all.addEventListener("click", function () { filter.project = null; save(); render(); });
+    chips.appendChild(all);
+    order.forEach(function (p, idx) {
+      var b = el("button", { "class": "chip", type: "button", "aria-pressed": String(filter.project === p), id: "project-" + idx }, p);
+      b.appendChild(el("span", { "class": "c" }, String(names[p])));
+      b.addEventListener("click", function () { filter.project = filter.project === p ? null : p; save(); render(); });
+      chips.appendChild(b);
+    });
+
+    // Groups
+    var groups = $("groups");
+    groups.textContent = "";
+    groups.style.display = "flex"; groups.style.flexDirection = "column"; groups.style.gap = "20px";
+    var shown = live.filter(passes);
+    order.forEach(function (p) {
+      var rows = shown.filter(function (s) { return s.project === p; }).sort(sortRows);
+      if (!rows.length) return;
+      var g = el("section", { "class": "group" });
+      var h = el("h2", null, p);
+      h.appendChild(el("span", { "class": "c" }, rows.length + (rows.length === 1 ? " session" : " sessions")));
+      g.appendChild(h);
+      var box = el("div", { "class": "rows" });
+      rows.forEach(function (s) { box.appendChild(rowNode(s)); });
+      g.appendChild(box);
+      groups.appendChild(g);
+    });
+
+    // Message
+    var msg = $("msg");
+    msg.hidden = true; msg.textContent = "";
+    if (loaded && !sessions.length) {
+      msg.hidden = false;
+      msg.appendChild(el("b", null, "No sessions recorded yet. "));
+      msg.appendChild(document.createTextNode("Run /sessions in any Claude Code session to fill this page."));
+    } else if (loaded && !shown.length && live.length) {
+      msg.hidden = false; msg.textContent = "No session matches this filter. Tap the filter again to clear it.";
+    } else if (loaded && !live.length) {
+      msg.hidden = false; msg.textContent = "Nothing is open. Every recorded session is safe to archive.";
+    }
+
+    // Safe to archive
+    var d = $("done");
+    d.hidden = !done.length;
+    $("done-summary").textContent = "Safe to archive (" + done.length + ")";
+    var box2 = $("done-rows");
+    box2.textContent = "";
+    done.sort(sortRows).forEach(function (s) { box2.appendChild(rowNode(s)); });
+  }
+
+  function save() { try { localStorage.setItem("session-status-filter", JSON.stringify(filter)); } catch (e) {} }
+  function say(text) { var m = $("msg"); m.hidden = false; m.textContent = text; $("stamp").textContent = ""; }
+
+  // Markdown export gets every session, not only the filtered ones.
+  addEventListener("claude:export", function (e) {
+    try {
+      e.detail.setRows("#groups", sessions.map(function (s) {
+        return { Session: s.title, Project: s.project, State: STATE_LABEL[s.state], Left: s.items.map(function (i) { return KIND_LABEL[i.kind] + ": " + i.text; }).join(" | "), Link: s.url };
+      }));
+    } catch (err) {}
+  });
+
+  // ---- Refresh button: starts the "Session status: Refresh button" scheduled task, which wakes the session "Session dashboard refresh button"; that session runs the /sessions steps, which are stored in this page's data (collection "skill").
+  var TRIGGER_ID = "YOUR-REFRESH-TASK-ID";
+  var CONNECTOR = "Claude Code Remote";
+  var WAIT_MS = 4 * 60 * 1000;     // one refresh at a time: the button rests this long after a press
+  var refreshStarted = 0;          // when this browser last started a refresh
+  try { refreshStarted = Number(localStorage.getItem("session-status-refresh-started")) || 0; } catch (e) {}
+  var restTimer = null;
+
+  function note(text) { var n = $("refresh-note"); n.hidden = !text; n.textContent = text || ""; }
+  function hhmm(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+  function refreshState() {
+    var btn = $("refresh-btn");
+    if (btn.hidden) return;
+    var done = meta && meta.at && Date.parse(meta.at) > refreshStarted;
+    var resting = refreshStarted && !done && Date.now() - refreshStarted < WAIT_MS;
+    btn.disabled = !!resting;
+    btn.textContent = resting ? "Refreshing…" : "Refresh";
+    clearTimeout(restTimer);
+    if (resting) {
+      note("Refresh started at " + hhmm(refreshStarted) + ". A Claude session is checking your sessions. Rows change here as it writes them, usually within a few minutes.");
+      restTimer = setTimeout(refreshState, WAIT_MS - (Date.now() - refreshStarted) + 500);
+    } else if (refreshStarted && done && Date.now() - refreshStarted < 30 * 60 * 1000) {
+      note("Refreshed at " + hhmm(Date.parse(meta.at)) + ".");
+    } else if (refreshStarted && !done && Date.now() - refreshStarted < 30 * 60 * 1000) {
+      note("The refresh started at " + hhmm(refreshStarted) + " has not reported back. You can press Refresh again, or open claude.ai/code to see what that session did.");
+    }
+  }
+
+  async function setupRefresh() {
+    var mcp = null;
+    try { mcp = window.claude && window.claude.use ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
+    if (!mcp) return;             // no connector access in this view: the page still works, /sessions still refreshes it
+    var btn = $("refresh-btn");
+    btn.hidden = false;
+    refreshState();
+    btn.addEventListener("click", async function () {
+      btn.disabled = true;
+      btn.textContent = "Starting…";
+      note("Starting a refresh. If Claude asks whether this page may use Claude Code, allow it.");
+      try {
+        await mcp.callTool(CONNECTOR, "fire_trigger", { trigger_id: TRIGGER_ID }, { cache: false });
+        refreshStarted = Date.now();
+        try { localStorage.setItem("session-status-refresh-started", String(refreshStarted)); } catch (e) {}
+        refreshState();
+      } catch (err) {
+        var code = err && err.code ? String(err.code) : "unknown";
+        btn.disabled = false;
+        btn.textContent = "Refresh";
+        if (code === "consent_required" || code === "approval_required" || code === "cancelled" || code === "selection_required") {
+          note("The refresh was not started because the page was not allowed to use Claude Code. Press Refresh again and choose Allow.");
+        } else if (code === "needs_reauth") {
+          note("Claude Code needs you to sign in again before this page can start a refresh. Until then, run /sessions in any Claude Code session.");
+        } else if (code === "server_not_connected" || code === "server_not_found" || code === "not_in_manifest" || code === "blocked_by_policy" || code === "not_granted" || code === "capability_disabled" || code === "capability_removed") {
+          note("This page can't start a refresh from here (" + code + "). Run /sessions in any Claude Code session instead.");
+        } else {
+          note("The refresh could not be started (" + code + "). Try again in a minute, or run /sessions in any Claude Code session.");
+        }
+      }
+    });
+  }
+
+  async function start() {
+    var db = null;
+    try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) { say("The list could not be loaded here. Open this page from claude.ai while signed in."); return; }
+
+    var slow = setTimeout(function () {
+      if (!loaded) say("The saved list can't be reached yet. It will appear here as soon as the connection answers.");
+    }, 10000);
+
+    db.collection("sessions").onSnapshot(function (snap) {
+      sessions = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
+      if (!snap.metadata || !snap.metadata.fromCache || sessions.length) { loaded = true; clearTimeout(slow); }
+      render();
+    }, function () {
+      clearTimeout(slow);
+      if (!loaded) say("The saved list could not be loaded. Close and reopen this page to try again.");
+    });
+
+    db.doc("meta/refresh").onSnapshot(function (snap) {
+      var d = snap.exists ? snap.data() : null;
+      meta = d ? { at: str(d.at), note: str(d.note) } : null;
+      if (loaded) render();
+      refreshState();
+    }, function () {});
+  }
+  start();
+  setupRefresh();
+})();
+</script>
+</body>
+</html>

@@ -26,6 +26,33 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 20 December 2026
 
+### Session status: my dashboard of Claude Code sessions is saved here, not yet for others to install
+
+I end up with many cloud sessions across several projects and lose track of which ones still
+have something open: a question I never answered, a branch that is not merged, issues I never
+filed. On 19 December I had a page built that lists my sessions with what is left in each, and
+two skills that keep it filled in. Until now the page and both skills existed only on one
+session's machine and in my account, so one lost machine would have taken the source with it.
+
+Three folders are new. `session-status/` holds the page and a `README.md` that says how the
+parts fit together, how mine was set up and what has to change before anyone else can use it.
+`wrap/` is the `/wrap` skill, run inside a session before leaving it. `sessions/` is the
+`/sessions` skill, which keeps the list current from outside. Both skills are packaged as
+plugins, like `global-rules`.
+
+This is a record of my own setup. My page's address, the Refresh task's ID and my project names
+are replaced by placeholders, so the copies here do not run as they are, and they are not in the
+table in `README.md` yet. The copies in my account are unchanged.
+
+- **Tested:** the Refresh task, fired by hand twice: the session it wakes loaded the
+  instructions from the page's data, removed rows of archived sessions and rewrote changed ones.
+  On the second run it also attached the repos it needed and checked every branch. The branch
+  check gave the same result as a check done by hand on seven branches. The scripts in the
+  copies here pass a syntax check after the placeholders went in.
+- **Not yet tested:** pressing Refresh on the page itself since the task was moved to its own
+  session; `/wrap` and `/sessions` run as installed commands; `/sessions deep`; anything at all
+  on another person's account.
+
 ### todo and todo-agents: the board rule is looked for where it now lives
 
 Step 1 of both skills said to find the Trello board "by the board rule in ~/.claude/CLAUDE.md".
