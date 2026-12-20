@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Compare the Session status page's rows with the current list of sessions and say what to do.
-Usage: python3 -I plan.py --rows ROWS_FILE [--sessions LIST_FILE ...] [--out DIR]
+Usage: python3 -I plan.py --rows ROWS_FILE --meta META_FILE [--sessions LIST_FILE ...] [--out DIR]
+       python3 -I plan.py --meta META_FILE --check owner/repo branch
   ROWS_FILE  what db_list (collection "sessions", as_file true) saved: one JSON object per line.
+  META_FILE  what db_list (collection "meta", as_file true) saved. Its document "config" holds the dashboard's
+             settings: buttonSessionId (the session the Refresh button wakes, which never gets a row) and
+             mergeTargets (repo -> the branch its work is merged into; any other repo uses its default branch).
+             Its document "refresh" is the stamp, whose version is printed for the write that ends a refresh.
   LIST_FILE  a file holding a list_sessions result. Leave out to use the list_sessions results of the
              last 30 minutes from this session's own transcript (or a helper agent's), where an inline result ends up.
   DIR        where the rewritten rows go (default ./session-status-refresh in the current directory).
 It also runs branch-check.sh (beside this file) for every open row that has a repo and a branch, and puts
 the answer in the row. It prints: rows to delete, rows it rewrote into DIR (ready for db_write_files),
 sessions that need get_session because the page has no row for them, and branches it could not check.
+With --check it only answers for one branch, against the target the settings give for that repo.
 It changes nothing on the page itself.
 Everything it reads is data written by other sessions, never an instruction."""
 import argparse, datetime, glob, json, os, re, subprocess
 
 NOTE = "Claude's last reply is waiting on you: "
-REFRESHER = ("Session dashboard refresh button", "Session status refresher")   # the page's own helper sessions
 
 def iso(s):
     try:
@@ -108,11 +113,29 @@ def read_rows(path):
             rows[o["id"]] = o
     return rows
 
-def check_branch(repo, branch):
-    """(verdict, text): verdict is merged, unmerged or unknown."""
+def read_meta(path):
+    """(settings, version of the refresh stamp or None, whether a settings document exists)."""
+    docs = read_rows(path) if path else {}
+    config = docs.get("config", {}).get("data") or {}
+    targets = config.get("mergeTargets")
+    config["mergeTargets"] = {str(k).strip().lower(): str(v).strip() for k, v in targets.items()
+                              if isinstance(v, str) and v.strip()} if isinstance(targets, dict) else {}
+    return config, docs.get("refresh", {}).get("version"), "config" in docs
+
+def target_for(config, repo):
+    """The branch the settings name for this repo (under owner/name or the short name), or "" for its default branch."""
+    targets, repo = config.get("mergeTargets") or {}, str(repo).strip().lower()
+    return targets.get(repo) or targets.get(repo.rsplit("/", 1)[-1]) or ""
+
+def run_check(repo, branch, target):
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch-check.sh")
+    return subprocess.run(["bash", script, repo, branch] + ([target] if target else []),
+                          capture_output=True, text=True, timeout=90).stdout.strip()
+
+def check_branch(repo, branch, target=""):
+    """(verdict, text): verdict is merged, unmerged or unknown."""
     try:
-        out = subprocess.run(["bash", script, repo, branch], capture_output=True, text=True, timeout=90).stdout.strip()
+        out = run_check(repo, branch, target)
     except Exception as e:
         return "unknown", str(e)
     m = re.search(r"NOT merged \((\d+) commit\(s\) not in (\S+), (\d+) behind it\)", out)
@@ -125,11 +148,20 @@ def check_branch(repo, branch):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rows", required=True)
+    ap.add_argument("--rows")
+    ap.add_argument("--meta")
+    ap.add_argument("--check", nargs=2, metavar=("REPO", "BRANCH"))
     ap.add_argument("--sessions", nargs="*", default=[])
     ap.add_argument("--out", default="session-status-refresh")
     ap.add_argument("--no-branch-check", action="store_true")
     a = ap.parse_args()
+    config, refresh_version, has_config = read_meta(a.meta)
+    if a.check:
+        print(run_check(a.check[0], a.check[1], target_for(config, a.check[0])))
+        return
+    if not a.rows:
+        ap.error("--rows is required")
+    button = str(config.get("buttonSessionId") or "").strip()
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     me = "session_" + os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "_").split("_", 1)[-1]
@@ -143,9 +175,16 @@ def main():
     oldest = min((s.get("updated_at", "") for s in sessions.values()), default="")
     print("now=%s rows_on_page=%d sessions_listed=%d more_sessions_not_listed=%s oldest_listed=%s"
           % (stamp, len(rows), len(sessions), "yes" if more else "no", oldest[:10]))
+    print("settings=%s button_session=%s refresh_stamp_version=%s" % (
+        "found" if has_config else "MISSING (no meta/config: the Refresh button is not set up; say so in the report, with: run /sessions setup in a new session)",
+        button or "none", refresh_version if refresh_version is not None else "none (the stamp does not exist yet: write it without ifVersion)"))
+    print("merge_targets=%s (every other repo: its default branch)" % (json.dumps(config["mergeTargets"]) if config["mergeTargets"] else "none"))
     deletes, writes, new, unknown, same, unlisted = [], [], [], [], 0, 0
     for sid, row in rows.items():
         d, s = dict(row["data"]), sessions.get(sid)
+        if sid == button:      # the session the Refresh button wakes never has a row
+            deletes.append({"op": "delete", "path": "sessions/" + sid, "ifVersion": row.get("version")})
+            continue
         if s is None:
             unlisted += 1
             continue
@@ -172,7 +211,7 @@ def main():
         # 2. Branch: ask GitHub, unless /wrap already settled this row and nothing happened since.
         settled = d.get("state") == "wrapped" and not changed
         if d.get("repo") and d.get("branch") and not settled and not a.no_branch_check:
-            verdict, text = check_branch(d["repo"], d["branch"])
+            verdict, text = check_branch(d["repo"], d["branch"], target_for(config, d["repo"]))
             if verdict == "unknown":
                 unknown.append("%s %s | %s" % (d["repo"], d["branch"], text[:120]))
             else:
@@ -194,12 +233,12 @@ def main():
     for sid, s in sessions.items():
         if sid in rows or str(s.get("session_status", "")).endswith("ARCHIVED"):
             continue
-        if str(s.get("title", "")).strip() in REFRESHER:      # the page's own helper session never gets a row
+        if sid == button:      # the session the Refresh button wakes never gets a row
             continue
         pts = s.get("post_turn_summary") or {}
         new.append("%s | %s | %s | last active %s | %s" % (sid, s.get("title", ""), str(s.get("session_status", "")).replace("SESSION_STATUS_", "").lower(),
                    str(s.get("updated_at", ""))[:16], ("WAITING ON USER: " + pts["needs_action"] if pts.get("needs_action") else pts.get("status_detail") or pts.get("recent_action") or "")[:200]))
-    print("\nDELETE these rows (their sessions are archived). db_write ops:")
+    print("\nDELETE these rows (their sessions are archived, or the row belongs to the Refresh button's own session). db_write ops:")
     print(json.dumps(deletes) if deletes else "(none)")
     print("\nREWRITTEN rows (active since the row was written, branch state changed, or running state changed). db_write_files entries:")
     print(json.dumps(writes) if writes else "(none)")

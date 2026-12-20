@@ -1,1 +1,0 @@
-{"name": "sessions", "description": "Refresh the Session status page, the user's dashboard of Claude Code sessions and what is left open in each. Reads the list of cloud sessions, removes archived ones, adds new ones, re-checks unmerged branches and reports the counts. Use for /sessions, or when the user asks to refresh, update or see the session dashboard or session status."}

@@ -130,6 +130,7 @@ details.done .rows { margin-top: 10px; }
 .msg b { color: var(--ink); }
 footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
 footer p { margin: 0; max-width: 65ch; }
+footer a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 code { font-family: var(--font-mono); font-size: .92em; }
 [hidden] { display: none !important; }
 </style>
@@ -157,7 +158,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   </details>
 
   <footer>
-    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. The Refresh button wakes a Claude session called "Session dashboard refresh button", which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</p>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. <span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
     <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
   </footer>
 </div>
@@ -177,7 +178,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
   ];
 
   var sessions = [];        // plain copies of the stored rows
-  var meta = null;          // the last-refresh record
+  var meta = null;          // the last-refresh record, meta/refresh
+  var config = null;        // the settings, meta/config: { taskId, sessionId }. Written by /sessions setup.
+  var configLoaded = false;
   var loaded = false;
   var filter = { count: null, project: null };
   try {
@@ -341,7 +344,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     if (loaded && !sessions.length) {
       msg.hidden = false;
       msg.appendChild(el("b", null, "No sessions recorded yet. "));
-      msg.appendChild(document.createTextNode("Run /sessions in any Claude Code session to fill this page."));
+      msg.appendChild(document.createTextNode(config && config.taskId ? "Press Refresh, or run /sessions in any Claude Code session, to fill this page." : "Run /sessions in any Claude Code session to fill this page."));
     } else if (loaded && !shown.length && live.length) {
       msg.hidden = false; msg.textContent = "No session matches this filter. Tap the filter again to clear it.";
     } else if (loaded && !live.length) {
@@ -369,9 +372,12 @@ code { font-family: var(--font-mono); font-size: .92em; }
     } catch (err) {}
   });
 
-  // ---- Refresh button: starts the "Session status: Refresh button" scheduled task, which wakes the session "Session dashboard refresh button"; that session runs the /sessions steps, which are stored in this page's data (collection "skill").
-  var TRIGGER_ID = "YOUR-REFRESH-TASK-ID";
+  // ---- Refresh button: starts the scheduled task named in this page's settings (meta/config, field refreshTaskId).
+  // The task wakes the session where /sessions setup was run (field buttonSessionId); that session runs the
+  // /sessions steps, which are stored in this page's data (collection "skill"). Nothing about one person's
+  // account is written in this file.
   var CONNECTOR = "Claude Code Remote";
+  var mcpApi = null;               // the connector access, once this view has it
   var WAIT_MS = 4 * 60 * 1000;     // one refresh at a time: the button rests this long after a press
   var refreshStarted = 0;          // when this browser last started a refresh
   try { refreshStarted = Number(localStorage.getItem("session-status-refresh-started")) || 0; } catch (e) {}
@@ -379,6 +385,20 @@ code { font-family: var(--font-mono); font-size: .92em; }
 
   function note(text) { var n = $("refresh-note"); n.hidden = !text; n.textContent = text || ""; }
   function hhmm(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+  // The button shows only when this view can call the connector and the settings name a task.
+  function showButton() {
+    var ready = !!(mcpApi && config && config.taskId);
+    $("refresh-btn").hidden = !ready;
+    var known = configLoaded || ready;
+    $("how-button").hidden = !(known && config && config.taskId);
+    $("how-nobutton").hidden = !(known && !(config && config.taskId));
+    var link = $("button-session");
+    if (config && config.sessionId) link.setAttribute("href", "https://claude.ai/code/" + config.sessionId);
+    else link.removeAttribute("href");
+    if (!ready) note("");
+    refreshState();
+  }
 
   function refreshState() {
     var btn = $("refresh-btn");
@@ -402,15 +422,16 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var mcp = null;
     try { mcp = window.claude && window.claude.use ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
     if (!mcp) return;             // no connector access in this view: the page still works, /sessions still refreshes it
+    mcpApi = mcp;
     var btn = $("refresh-btn");
-    btn.hidden = false;
-    refreshState();
+    showButton();
     btn.addEventListener("click", async function () {
+      if (!config || !config.taskId) return;
       btn.disabled = true;
       btn.textContent = "Starting…";
       note("Starting a refresh. If Claude asks whether this page may use Claude Code, allow it.");
       try {
-        await mcp.callTool(CONNECTOR, "fire_trigger", { trigger_id: TRIGGER_ID }, { cache: false });
+        await mcp.callTool(CONNECTOR, "fire_trigger", { trigger_id: config.taskId }, { cache: false });
         refreshStarted = Date.now();
         try { localStorage.setItem("session-status-refresh-started", String(refreshStarted)); } catch (e) {}
         refreshState();
@@ -455,6 +476,18 @@ code { font-family: var(--font-mono); font-size: .92em; }
       if (loaded) render();
       refreshState();
     }, function () {});
+
+    db.doc("meta/config").onSnapshot(function (snap) {
+      var d = snap.exists ? snap.data() : null;
+      var task = d ? str(d.refreshTaskId) : "", session = d ? str(d.buttonSessionId) : "";
+      config = {
+        taskId: /^trig_[A-Za-z0-9]+$/.test(task) ? task : "",
+        sessionId: /^session_[A-Za-z0-9]+$/.test(session) ? session : ""
+      };
+      if (!snap.metadata || !snap.metadata.fromCache || snap.exists) configLoaded = true;
+      showButton();
+      if (loaded) render();
+    }, function () { configLoaded = true; showButton(); });
   }
   start();
   setupRefresh();

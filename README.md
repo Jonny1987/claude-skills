@@ -1,11 +1,13 @@
 # Claude skills
 
-Skills for [Claude Code](https://claude.com/claude-code). Each folder is one skill.
+Skills for [Claude Code](https://claude.com/claude-code). Each folder is one skill, apart from the
+two plugins: `session-status` and `global-rules`.
 
 | Skill                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`backlog-review`](backlog-review/) | Runs a backlog review for two people who share a Trello board. It turns the backlog cards into a form (made in Tally) that each person answers separately, compares the answers, builds a second short form holding only what they disagree on, and once they have decided, rewrites the cards and moves them to the right lists. It asks who the two people are the first time it reviews a board, and remembers them for that board only. |
 | [`later`](later/)                   | Goes back through a session for problems that were noticed but not fixed, explains each one, and asks which should become Trello cards. It finds the Trello board named like the repo, checks for an existing card on the same issue, and creates one card per issue you choose. Nothing is created until you have chosen.                                                                                                                  |
+| [`session-status`](session-status/)  | A dashboard of your Claude Code cloud sessions and what is still open in each: an unanswered question, a branch that is not merged, issues not yet filed, manual steps. It is a plugin, not a single skill: `/sessions setup` creates the page in your account, `/sessions` or the page's Refresh button keeps the list current, and it brings `/wrap` with it. Its own `README.md` says how to build and install it.                      |
 | [`site-review`](site-review/)       | Reviews a website or web app and improves it over several rounds. It lists the site's areas so you can choose what gets reviewed, then each round a fresh agent tests the site in one particular way, another agent fixes what it found, and every fix comes with before-and-after evidence. It ends by saying what was checked and how each part came out. Optionally records the results on a "What's changed" page in your repo.         |
 | [`todo`](todo/)                     | Picks up work from the To Do list of the repo's Trello board. It first measures how full the session is: a fresh session is offered every card, a long one only the cards related to what it has already worked on. You pick, it works on them one at a time, moves each card to Doing when it starts, and comments on the card with the branch when it stops.                                                                              |
 | [`todo-agents`](todo-agents/)       | A trial version of `todo` in which the session you talk to only coordinates. One worker agent does each card on its own branch and a second, separate agent reviews the change against the card, so the main session stays small. It only runs when you ask for it by name.                                                                                                                                                                 |
@@ -31,6 +33,9 @@ Copy the skill's folder to where Claude Code looks for skills:
 
 Then ask Claude Code for what the skill does, for example "review the site and fix what you find".
 Each skill's own `README.md` says more.
+
+[`session-status`](session-status/) is installed differently, as a plugin built from this
+repository: its `README.md` has the steps. It contains `wrap`, so install one or the other.
 
 ## Changes
 

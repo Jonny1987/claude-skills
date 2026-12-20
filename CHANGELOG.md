@@ -26,6 +26,71 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 20 December 2026
 
+### Session status: the dashboard is now a plugin another person can install, with a setup command
+
+Yesterday's entry ended with a list of what had to change before anyone else could use the
+dashboard. This change does that list. Until now the page's address was written into both skills,
+the Refresh task's ID was written into the page, two of my repos were a default inside two
+scripts, and setting it all up was six steps done by hand.
+
+- **One plugin.** `session-status/` is the plugin: the page, the `sessions` skill with its
+  scripts, the setup step, and `build.py`, which makes `session-status.plugin` from this folder
+  plus `wrap/`. The separate `sessions/` folder is gone. The built file is not committed.
+- **No fixed address.** `/sessions`, `/wrap` and the Refresh task find the page among my own pages
+  by its title, "Session status". If there is none, `/sessions` says to run setup.
+- **Settings live in the page's data**, in the document `meta/config`: the Refresh task's ID, the
+  ID of the session the button wakes, and a map from a repo to the branch its work is merged
+  into. The page reads the task's ID from there and shows the button only when it finds one.
+- **The button's session is skipped by its ID.** Before, a refresh skipped whatever session was
+  titled "Session dashboard refresh button". Now the session can be renamed. A second title that
+  was skipped, "Session status refresher", was a leftover of mine; such a session now gets a row
+  like any other.
+- **The merge branch is a setting.** `/sessions` uses the map, and the repo's default branch for
+  a repo that is not in it. `/sessions target owner/repo branch` changes the map.
+- **`/sessions setup`**, run in a new session, creates the page, declares its database and its
+  permission to start a task, stores the three refresh files in the page's data, creates the
+  scheduled task tied to that session, writes the settings, and says that this session must never
+  be archived. Run again, it updates what changed and keeps the rows and the map.
+- **The Refresh task's message** holds no address either. The session finds the page by its
+  title and hands the helper agent the page it found.
+- Every placeholder is gone, and `build.py` refuses to build if one comes back.
+
+`README.md` in the folder is rewritten for someone installing it: the steps in a cloud session
+(ask Claude to build the plugin and send the file, press Save plugin, run `/sessions setup` in a
+new session), what setup does, the settings, and how to move a dashboard made before this version.
+The main `README.md` has rows for `session-status` and `wrap`.
+
+Everything below was run on my account, in one cloud session, against a second page titled
+"Session status (test copy)". My real page, its data and my existing scheduled tasks were not
+touched.
+
+- **Tested:**
+  - The build, twice: the same twelve files and the same checksum both times.
+  - Setup, first run, from an unpacked copy of the built file, by the session that wrote it: the
+    page was created, both capabilities declared, the three files stored, the task created and
+    tied to the session, and the settings written.
+  - Setup, second run, by a fresh helper agent on Sonnet that was given only the written steps:
+    it found the page by its title, replaced the page because its file had changed, sent no
+    stored files because none had changed, replaced the message of the existing task and did not
+    create a second one, and left the merge map as it was. The places it reported as unclear were
+    then reworded in `setup.md`; the reworded steps have not been run again.
+  - One entry added to the merge map and one removed, by the two writes `/sessions target` sends.
+  - `plan.py` on made-up rows, settings and sessions: it left out the button's session by its ID
+    although the title was different, deleted a row that session had, treated another session
+    titled "Session dashboard refresh button" as an ordinary new one, checked a branch against the
+    branch the map names (written in different letter case), and without settings used the
+    default branch and said that setup had not been run.
+  - The page in a headless browser, with stand-ins for the database and the connector: with
+    settings, the button showed and a press started the task whose ID was in the settings;
+    without settings, without connector access, or with something that is not a task ID, no
+    button; rows in the documented format drew correctly in all four cases.
+- **Not yet tested:** a refresh through the task (the next step, recorded in its own entry);
+  pressing Save plugin on the built file; `/sessions` and `/wrap` loaded from the saved plugin;
+  pressing Refresh on the page itself; `/sessions target` typed as a command; setup in a new
+  session used for nothing else, and setup run in a different session from the first; moving my
+  own dashboard over; `/sessions deep`; both the standalone `wrap` and the plugin installed; and
+  anything at all on another person's account.
+
 ### wrap: one copy, a plain skill folder, and it works without the dashboard
 
 `/wrap` was saved here yesterday as a plugin of its own, with my page's address swapped for a

@@ -1,15 +1,10 @@
 #!/bin/bash
 # Is a branch merged into its target? Prints how many commits it has that the target lacks.
 # Usage: branch-check.sh owner/repo branch [target]
-# Target when not given: `development` for the repos named in $WRAP_DEV_REPOS (default "first-repo second-repo"),
-# the repo's default branch for any other repo.
+# Target when not given: the repo's default branch. The dashboard's settings can name another branch for a repo;
+# plan.py looks that up and passes it here (`plan.py --meta META_FILE --check owner/repo branch`).
 repo=$1; branch=$2; target=$3
 [ -n "$repo" ] && [ -n "$branch" ] || { echo "usage: branch-check.sh owner/repo branch [target]"; exit 1; }
-name=$(basename "$repo" | tr 'A-Z' 'a-z')
-dev_repos=" $(echo "${WRAP_DEV_REPOS:-first-repo second-repo}" | tr 'A-Z' 'a-z') "
-if [ -z "$target" ]; then
-  case "$dev_repos" in *" $name "*) target=development ;; esac
-fi
 if [ -z "$target" ]; then
   target=$(gh api "repos/$repo" --jq .default_branch 2>/dev/null) || target=""
   [ -n "$target" ] || target=$(git ls-remote --symref "https://github.com/$repo" HEAD 2>/dev/null | sed -n 's#^ref: refs/heads/\(.*\)\tHEAD#\1#p')
