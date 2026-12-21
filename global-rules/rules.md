@@ -44,6 +44,9 @@ When I ask to get, pick up or work on tasks from the To Do list, use the /todo s
 - Whenever you read Trello or create, change or move a card, with a skill (/later, /todo, any other) or without one,
   don't show the card in the chat: not its description, checklist or comments, and not a draft of a card you are
   about to create. In the chat a card is its name and its link, nothing more.
+- Never call a Trello tool in the main chat, for reading or for writing. The app shows every Trello call's content
+  on screen, whatever you write. Hand all the Trello work of a job to one helper agent running on Haiku, give it
+  everything it needs (board, list, label, the full card text), and have it report back only card names and links.
 - Use what you read to do the work, and tell me the outcome in a sentence: which cards you created or moved and where
   (names and links), or that a card for this already exists (name and link).
 - When you ask me which issues should become cards, explain each one in two or three plain sentences, as under

@@ -24,6 +24,25 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 21 December 2026
+
+### global-rules: Trello calls go to a helper agent, so cards stay off the screen
+
+The rule "Trello cards stay out of the chat" only governed what Claude writes. The app also shows
+the content of every Trello tool call made in the main chat, so I still saw the whole card each
+time one was created, and the board when it was read. A new bullet in that section of
+`global-rules/rules.md` says to make no Trello call in the main chat and to hand all the Trello
+work of a job to one helper agent on Haiku, which reports back only card names and links.
+
+Sessions download the rules when they start, so the plugin does not need saving again.
+
+- **Tested:** in one cloud session a helper agent on Haiku read a list of the claude-skills
+  board. The phone app showed one line for the helper and no card. The helper took three
+  requests and wrote about 65,000 tokens to its cache.
+- **Not yet tested:** a helper creating or moving a card; `/later`, `/todo`, `/todo-agents` and
+  `/backlog-review` under this rule, which have Trello steps of their own; how much of a plan's
+  weekly limit a helper uses, which Anthropic does not publish per model.
+
 ## 20 December 2026
 
 ### Session status: the row format is written down, and /wrap and the page point to it
