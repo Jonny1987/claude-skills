@@ -40,6 +40,18 @@ When you notice a bug, code smell, or other problem outside the current task:
 ## Picking up work from Trello
 When I ask to get, pick up or work on tasks from the To Do list, use the /todo skill. Never start work on a card on your own.
 
+## Testing and finishing a Trello card
+- Always try to test each card you implement yourself: run it and look at the result, as a person using it would,
+  against what the card says done looks like.
+- When a card's work is finished, move it yourself; don't ask first. This overrides a skill that says to ask before
+  moving a card to Done, /todo and /todo-agents included.
+  - Done: you tested it yourself and it works.
+  - Testing: you could not test it yourself, or could not test part of it (for example it needs a real phone,
+    a real email, the deployed site or an account dashboard). It then needs testing by hand: comment on the card
+    with what you did test and what is left for me to test.
+- If the board lacks one of the two lists, say so and ask where the card goes.
+- Tell me in a sentence where each card went and why.
+
 ## Trello cards stay out of the chat
 - Whenever you read Trello or create, change or move a card, with a skill (/later, /todo, any other) or without one,
   don't show the card in the chat: not its description, checklist or comments, and not a draft of a card you are

@@ -26,6 +26,23 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 21 December 2026
 
+### global-rules: test each card yourself, then move it to Done, or to Testing when you couldn't
+
+A finished card used to wait in Doing while Claude asked whether to move it to Done, whether or
+not anyone had been able to try the work. A new section in `global-rules/rules.md`, "Testing and
+finishing a Trello card", says to always try to test each implemented card, and then to move it
+without asking: to Done when Claude tested it and it works, to Testing when it could not be
+tested, or not all of it (a real phone, a real email, the deployed site), with a comment on the
+card saying what was tested and what is left to test by hand. The rule says it overrides the step
+in `todo` and `todo-agents` that asks before moving a card to Done; those two skill files still
+have that step.
+
+Sessions download the rules when they start, so the plugin does not need saving again.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 8,200 characters,
+  under the 10,000 a hook may print.
+- **Not yet tested:** no session has started with the new rule yet.
+
 ### global-rules: Trello calls go to a helper agent, so cards stay off the screen
 
 The rule "Trello cards stay out of the chat" only governed what Claude writes. The app also shows
