@@ -26,6 +26,25 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 21 December 2026
 
+### todo, todo-agents: a finished card is moved to Done or Testing without asking
+
+Both skills ended by asking whether to move a finished card to Done, which the rule added to
+`global-rules/rules.md` earlier today overrides. The last step of `todo/SKILL.md` and of
+`todo-agents/SKILL.md` now says the same as the rule: try the work as a person using it would,
+then move the card without asking, to Done when that was done and it works, to Testing when it,
+or part of it, could not be tried that way, with a comment on what was tested and what is left
+to test by hand; ask only when the board lacks the list. In `todo-agents` the coordinator reads
+no code and runs nothing, so the implementer's brief (step 8) now asks it to try the change by
+running it and to report what it could and could not try, and step 11 decides from that report;
+passing tests alone don't send a card to Done.
+
+Each skill's `README.md` says the same now. Both skills need installing again wherever they are
+used before sessions get the new steps; until then the global rule already overrides the old
+ones.
+
+- **Tested:** nothing was run. The two files were read through after the change.
+- **Not yet tested:** a `/todo` or `/todo-agents` run with the new steps.
+
 ### global-rules: test each card yourself, then move it to Done, or to Testing when you couldn't
 
 A finished card used to wait in Doing while Claude asked whether to move it to Done, whether or

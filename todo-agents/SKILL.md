@@ -50,9 +50,11 @@ one at a time, and wait for each result before going on.
    - a notes file path outside the repo's tracked files (for example under the system temp folder, named after the card);
    - these working rules: commit at natural breakpoints. At each one append decisions, rejected approaches and progress
      to the notes file, so nothing is lost if your context is compacted. If you need an answer only the user can give,
-     stop and return the question; don't guess. Run the tests that cover the change.
+     stop and return the question; don't guess. Run the tests that cover the change, then try the change yourself:
+     run it and look at the result, as a person using it would, against what done means.
      Report back in at most 15 lines: what changed, branch and commits, how you verified it and the result,
-     anything left undone. Detail belongs in the notes file, not the report.
+     what you tried by running it and what you could not try that way, anything left undone.
+     Detail belongs in the notes file, not the report.
    If it returns a question, ask the user and send the answer to the same agent.
 9. Review. Skip it for a trivial card (a few lines with no change in logic, such as wording, config or a rename) and say you skipped it.
    Otherwise choose the reviewer by the rules of step 7, as a separate agent from the implementer, and brief it with:
@@ -63,5 +65,11 @@ one at a time, and wait for each result before going on.
    the same two agents, even past the limit. After two rounds with findings still open, stop and tell the user.
 10. When work on a card stops, comment on it with the branch or pull request and the substance of the notes file.
     If it isn't finished, add what is done, what remains and anything learnt that the next session needs.
-11. A card is verified when the implementer's tests pass and the review has no open findings (for a trivial card, the tests alone).
-    Then ask whether to move it to the board's Done list. Don't edit, archive or otherwise move cards.
+11. A card's work is finished when the implementer's tests pass and the review has no open findings (for a trivial card,
+    the tests alone). Then move the card without asking:
+    - to the board's Done list when the implementer's report says it ran the change and looked at the result, as a person
+      using it would, against what the card says done looks like, and it works. Passing tests alone are not that;
+    - to its Testing list when the change, or part of it, could not be tried that way (it needs a real phone, a real email,
+      the deployed site or an account dashboard, say). Comment on the card with what was tested and what is left to test by hand.
+    If the board lacks the list the card should go to, say so and ask where it goes.
+    Tell the user in a sentence where each card went and why. Don't edit, archive or otherwise move cards.

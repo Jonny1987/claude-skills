@@ -18,8 +18,10 @@ session, and works on the ones you pick, one at a time.
    Nothing is started until you choose, and the check is run again before each new card.
 5. **Keeps the board up to date.** A card moves to the board's Doing list when work on it starts.
    When work stops, Claude comments on the card with the branch or pull request, and, if the card
-   isn't finished, what is done, what remains and what the next session needs to know. It asks
-   before moving a finished card to Done, and doesn't edit, archive or otherwise move cards.
+   isn't finished, what is done, what remains and what the next session needs to know. When a
+   card is finished, Claude tries the work itself and then moves the card without asking: to Done
+   when it tried it and it works, to Testing when it couldn't try it, or part of it, with a comment
+   on what is left to test by hand. It doesn't edit, archive or otherwise move cards.
 
 ## What it needs
 

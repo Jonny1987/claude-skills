@@ -28,4 +28,10 @@ Arguments, if given, are a filter or one specific card.
    If the board has no such list, comment on the card that a Claude session has started it.
 7. When you stop work on a card, comment on it with the branch or pull request. If it isn't finished, add what is done,
    what remains and anything learnt that the next session needs.
-8. When a card's work is done and verified, ask whether to move it to the board's Done list. Don't edit, archive or otherwise move cards.
+8. When a card's work is done, test it yourself: run it and look at the result, as a person using it would, against what
+   the card says done looks like. Then move the card without asking:
+   - to the board's Done list when you tested it yourself and it works;
+   - to its Testing list when you could not test it, or part of it, yourself (it needs a real phone, a real email,
+     the deployed site or an account dashboard, say). Comment on the card with what you tested and what is left to test by hand.
+   If the board lacks the list the card should go to, say so and ask where it goes.
+   Tell the user in a sentence where each card went and why. Don't edit, archive or otherwise move cards.

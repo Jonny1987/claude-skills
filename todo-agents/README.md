@@ -27,8 +27,9 @@ to pick up To Do tasks goes to `todo`.
 - **An agent is kept for the next card only while it has room.** A large card always gets a new
   implementer. A small one reuses the current agent if the context check says it can.
 
-A card counts as verified when the implementer's tests pass and the review has no open findings.
-Claude then asks whether to move it to Done, as in `todo`.
+A card's work is finished when the implementer's tests pass and the review has no open findings.
+Claude then moves it without asking, as in `todo`: to Done when the implementer tried the change
+by running it and it works, to Testing when it, or part of it, couldn't be tried that way.
 
 ## What it needs
 
