@@ -26,6 +26,29 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 21 December 2026
 
+### wrap: git-state.sh asks the remote before saying a branch is not pushed
+
+`git-state.sh` decided a branch was not on the remote when the clone had no local
+`refs/remotes/origin/<branch>`. A clone that fetches only some branches, such as the
+`--depth 1` clone a cloud session gets when a repo is attached part-way through, has no such ref
+for a branch that was pushed, so `/wrap` listed pushed work as not pushed and the Session status
+row got a wrong `push` item. Now, when the ref is missing, the script asks the remote
+(`git ls-remote`). If the branch is there it fetches that one branch and counts unpushed commits
+as usual. It prints `unpushed=branch-not-on-remote` only when the remote answered and lacks the
+branch, and `unpushed=unknown(remote-unreachable)` when the remote could not be asked.
+
+The dashboard plugin carries a copy of this script, so the plugin needs building and saving
+again, and the standalone `wrap` skill needs installing again, before sessions get the fix.
+
+- **Tested:** against a local copy of the repo used as the remote: in a `--depth 1` clone a
+  pushed branch now shows `unpushed=0` (the old script said `branch-not-on-remote`), a branch
+  never pushed still shows `branch-not-on-remote`, a full clone gives the same output as before
+  line for line, and with the remote moved away both branches show `unknown(remote-unreachable)`.
+  Against GitHub: in a `--depth 1` clone of `main`, a local branch named after one on GitHub
+  was found and counted, where the old script said it was not on the remote. The plugin was
+  rebuilt and holds the new script.
+- **Not yet tested:** `/wrap` run as an installed command with the new script.
+
 ### global-rules: finished work is merged into development, without a pull request
 
 Sessions opened a pull request for each finished branch and waited. I am the only reviewer, I
