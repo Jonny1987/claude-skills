@@ -161,7 +161,14 @@ Not done; listed so the size of the job is clear.
   did stay the same across two stops and resumes of the same container.
 - A session with several repositories, or with none, in the fallback's message.
 - Sessions on the user's own computer. The check script skips them; the direct write was not tried there.
-- The page reading the new documents, matching them to rows, or deleting old ones. No page was changed.
+- The page reading the reply documents, matching them to rows, or deleting old ones. No page was
+  changed, and today's page reads only the `sessions` documents, so those documents would not show.
+- The row on the real page with the real database. What was checked: the page from `main`, run in
+  the artifact viewer with a stand-in database holding the row exactly as the hook had Claude write
+  it. The row was drawn under its project as "Needs you" with its three items, and counted in the
+  tiles at the top. `by: "hook"` is not a value the page knows, so the row is labelled "Checked",
+  like a row from a refresh. When the row was changed in that database while the page was open,
+  the page redrew it within a few seconds without Refresh being pressed.
 - Any account other than the one the test ran on.
 
 ## Cleaning up after the test

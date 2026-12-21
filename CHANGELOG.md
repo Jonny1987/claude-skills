@@ -47,6 +47,9 @@ only when they changed.
   change, was skipped on the stop after its own extra step, stayed silent on an unchanged reply,
   and woke the session when run as a background hook. Times and model requests were read from the
   session's record.
+  The page from `main` was run in the artifact viewer with a stand-in database holding the row
+  as the hook had Claude write it: the row was drawn with its state and items, and redrawn when
+  it changed.
   The plugin was then saved to the account and tried in a new session in another repository: its
   Stop hook ran from the first reply on, logged the same pair of ids, and its direct write reached
   the trial copy 0.4 seconds after the reply.
