@@ -2,7 +2,7 @@
 """Build the dashboard plugin: one file, dist/session-status.plugin, to save to a Claude account.
 Usage: python3 session-status/build.py [--out FILE]
 The plugin is this folder (the page, the Refresh task's message, the `sessions` skill with its scripts and its
-setup step) plus the `wrap` skill, which is taken from ../wrap at build time. That folder is the only copy of
+setup step, and the Stop hook that keeps a session's row current) plus the `wrap` skill, which is taken from ../wrap at build time. That folder is the only copy of
 /wrap in the repository: the same files are the standalone skill. The built file is not committed (dist/ is ignored).
 It is a zip archive with .claude-plugin/plugin.json at the top. Building the same sources twice gives the same file."""
 import argparse, hashlib, json, os, sys, zipfile
@@ -11,7 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WRAP = os.path.join(os.path.dirname(HERE), "wrap")
 OWN = [".claude-plugin/plugin.json", "README.md", "index.html", "refresh-task-prompt.md",
        "skills/sessions/SKILL.md", "skills/sessions/setup.md", "skills/sessions/plan.py",
-       "skills/sessions/branch-check.sh", "skills/sessions/setup-files.py"]
+       "skills/sessions/branch-check.sh", "skills/sessions/setup-files.py",
+       "hooks/hooks.json", "hooks/check-row.py"]
 WRAP_FILES = ["SKILL.md", "git-state.sh", "session-scan.py"]
 RUNS = (".sh", ".py")
 LEFTOVERS = ("YOUR-PAGE-SLUG", "YOUR-PAGE-LINK", "YOUR-REFRESH-TASK-ID", "first-repo")

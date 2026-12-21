@@ -43,7 +43,8 @@ branch of every open row. The branch a repo's work is merged into is the one the
 - the settings it used: the session the Refresh button wakes, the merge targets, and the version of the stamp;
 - the rows to delete, because their sessions are archived;
 - the rows it rewrote into `./session-status-refresh/`: sessions that were active after their row was written (a row from
-  /wrap keeps its items and gains a line saying it needs wrapping again), and rows whose branch was merged or gained commits;
+  /wrap keeps its items and gains a line saying it needs wrapping again; a row from the hook, `by: hook`, is kept current
+  by its own session, so only its `lastActivity` moves on), and rows whose branch was merged or gained commits;
 - the sessions that have no row yet;
 - the branches it could not check.
 
@@ -70,6 +71,8 @@ minutes after its row's `checkedAt`.
   - `lastActivity`: the session's `updated_at`; `checkedAt`: the time now in UTC (`date -u +%FT%TZ`); `by`: `refresh`
   A read-only helper session that another session started (it has a `parent_session_id` and did no work of its own) is
   written as `wrapped`, with a note saying whose helper it was.
+- Rows with `by` `wrap` or `hook` were written by the session itself: apply what the plan printed for them and nothing more.
+  The hook's `question` item starts with "Asked in Claude's last reply: "; leave it as it is.
 - The session this skill runs in gets a row only if it has none; write it as `working`.
 - The session the Refresh button wakes is the one whose id the plan printed as `button_session`. It never gets a row,
   also when this skill runs inside it: the plan leaves it out of the new sessions and deletes a row it has. It is

@@ -253,7 +253,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var m = el("div", { "class": "meta" });
     if (s.lastActivity) m.appendChild(el("span", null, "Last active " + day(s.lastActivity)));
     if (s.branch) m.appendChild(el("span", { "class": "mono" }, s.branch));
-    var by = s.by === "wrap" ? "Wrapped " : s.by === "audit" ? "From the audit " : "Checked ";
+    var by = s.by === "wrap" ? "Wrapped " : s.by === "hook" ? "Updated automatically " : s.by === "audit" ? "From the audit " : "Checked ";
     if (s.checkedAt) m.appendChild(el("span", null, by + day(s.checkedAt)));
     row.appendChild(m);
 

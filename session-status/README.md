@@ -5,7 +5,7 @@ never answered, a branch that is not merged, issues not yet filed, manual steps 
 is for people who end up with many sessions across several projects and lose track of which ones
 still need them.
 
-This folder is a Claude Code plugin. It gives you two commands and one page:
+This folder is a Claude Code plugin. It gives you two commands, one page and one hook:
 
 - `/sessions setup` creates the page in your Claude account, once.
 - `/wrap`, run inside a session before you leave it, settles what is open there and writes that
@@ -13,6 +13,10 @@ This folder is a Claude Code plugin. It gives you two commands and one page:
 - `/sessions`, or the page's Refresh button, keeps the list current from outside: it removes
   archived sessions, adds new ones as "Not wrapped", re-checks each branch, and marks sessions
   that were active again after their row was written.
+- A hook that runs after every response in a cloud session keeps that session's basic status on
+  the page current without `/wrap`: whether the last reply asked you something, whether `/later`
+  is still needed, and whether the branch is merged, pushed and clean. See "The automatic update"
+  below.
 
 Only `/wrap` knows what is open inside a session. `/sessions` sees a session from outside (its
 title, branch, last activity), so a session where `/wrap` was never run shows as "Not wrapped",
@@ -25,6 +29,7 @@ never as done.
 | [`index.html`](index.html) | The page. It is a Claude artifact with its own small database. Nothing about one person's account is written in it. |
 | [`skills/sessions/`](skills/sessions/) | The `/sessions` skill: `SKILL.md`, its two scripts (`plan.py`, `branch-check.sh`), and the setup step (`setup.md`, `setup-files.py`). |
 | [`refresh-task-prompt.md`](refresh-task-prompt.md) | The message the Refresh button's scheduled task sends. |
+| [`hooks/`](hooks/) | The automatic update: `hooks.json`, which runs `check-row.py` after every response. |
 | [`build.py`](build.py) | Builds the plugin file. |
 | [`../wrap/`](../wrap/) | The `/wrap` skill. It is not in this folder: the build takes it from `wrap/`, which is the only copy and is also a skill you can install on its own. |
 
@@ -110,7 +115,7 @@ write. It holds four kinds of document:
 
 | Path | Written by | What it is |
 | --- | --- | --- |
-| `sessions/<session id>` | `/wrap`, `/sessions` | One row: a session and what is left in it. |
+| `sessions/<session id>` | `/wrap`, `/sessions`, the hook | One row: a session and what is left in it. |
 | `meta/refresh` | `/sessions` | The stamp of the last refresh: `at` (a time), `by` (`sessions`) and `note` (one sentence on what was read). |
 | `meta/config` | `/sessions setup`, `/sessions target` | The settings, above. |
 | `skill/skill-md`, `skill/plan-py`, `skill/branch-check-sh` | `/sessions setup` | The three refresh files: `name` (the file name), `text` (the whole file) and `sha256` (the checksum of `text`). |
@@ -132,7 +137,7 @@ A row is the document `sessions/<session id>`, where the id is the cloud session
 | `note` | text, optional | One sentence on what the session did. |
 | `lastActivity` | time | When the session was last active. |
 | `checkedAt` | time | When this row was written. |
-| `by` | `wrap` or `refresh` | Who wrote the row. |
+| `by` | `wrap`, `refresh` or `hook` | Who wrote the row. The page shows `hook` rows as "Updated automatically". |
 
 Times are UTC in the form `2026-12-19T14:05:00Z`.
 
@@ -169,6 +174,15 @@ Who writes what:
   only these: the `merge` item, which it rebuilds from GitHub; one `other` item starting
   "Active again", added when the session was used after the wrap; the `state`; and the `title`,
   `lastActivity` and `checkedAt`. `by` stays `wrap`.
+- **The hook** (see "The automatic update") writes a row only when the session's basic signals
+  changed. In an existing row it replaces only the items of kind `merge`, `push` and `later`, and
+  the one `question` item whose text starts with "Asked in Claude's last reply: ", which is the
+  hook's own; every other item and the note stay. It sets `by: hook`, `lastActivity`,
+  `checkedAt`, `repo` and `branch`, and the state: `open` when any item remains, otherwise
+  `wrapped` if the row was wrapped, else `unwrapped`. A new row gets every field, with `by: hook`.
+  It never writes a row for the session the Refresh button wakes. A refresh does not count a
+  `hook` row as out of date when the session was active after it was written, since the session
+  updates it itself: it only moves `lastActivity` on, and rebuilds the `merge` item as for any row.
 - **The page** only reads. A state it does not know is shown as "Not wrapped" and a kind it does
   not know as "Other"; a missing title is shown as the session id and a missing project as
   `account`; a field it does not know is ignored. Rows on my own page that came from a one-off
@@ -176,9 +190,51 @@ Who writes what:
 
 Nothing secret goes in a row: no keys, no personal data, and of a Trello card only its name.
 
-The format lives in three places that have to change together: step 6 of
+The format lives in four places that have to change together: step 6 of
 [`wrap/SKILL.md`](../wrap/SKILL.md), step 3 of [`skills/sessions/SKILL.md`](skills/sessions/SKILL.md)
-with `plan.py`, and `normalise()` in [`index.html`](index.html).
+with `plan.py`, the message in [`hooks/check-row.py`](hooks/check-row.py), and `normalise()` and
+`rowNode()` in [`index.html`](index.html).
+
+## The automatic update
+
+Without it a session's row is written only when you run `/wrap` there, so most rows are stale or
+"Not wrapped". The plugin ships a Stop hook, `hooks/hooks.json`, that runs
+`hooks/check-row.py` after **every response in every cloud session on your account** once the
+plugin is saved.
+
+What it does after each response, in the background (your reply is not delayed):
+
+1. It works out four yes/no signals: did the last reply ask you something; is `/later` still
+   needed (only when a `later` skill is installed); and, for each repo in the working folder, is
+   the branch merged into its target, and is it pushed with nothing uncommitted. It uses the
+   `/wrap` scripts for this, so it runs `git fetch`.
+2. It compares them with the values it saved after the last response. Same values: it stops there
+   and nothing else happens.
+3. Different values: it saves the new ones, then wakes Claude in the same session with a message
+   saying what to write. Claude finds the page by its title, checks that this is not the Refresh
+   button's session, and updates the row as described under "Who writes what". Then it replies
+   with one short line saying the row was updated.
+
+It does nothing outside cloud sessions, nothing while Claude is already continuing because of a
+Stop hook, and nothing more in a session once Claude found you have no page titled "Session
+status". Any error in the script ends it quietly. The first time it wakes Claude in a session,
+Claude also saves which branch each repo's work is merged into (from the page's `mergeTargets`
+or your own instructions), so the merge check compares with the right branch from then on.
+
+**What it costs.** Every response: a check of about one second in the background, nearly all of
+it `git fetch`, with nothing for Claude to do. Only when a signal changed: one extra step by
+Claude a few seconds after the reply, with three or four requests to the model and two or three
+tool calls in the conversation, plus a line saying the row was updated. In the test that led to
+this, that step took about 8.5 seconds. The signal that changes most is "the last reply asked
+you something", which in a back-and-forth session can flip every other reply.
+
+**Turning it off.** In one environment: set the environment variable `SESSION_STATUS_HOOK=off`
+in that environment's settings; sessions started there skip the check. Everywhere: Claude Code's
+`disableAllHooks` setting turns off all hooks, or remove the plugin from your account (which also
+removes `/sessions` and `/wrap`).
+
+To try it on a trial copy without touching your page, set `SESSION_STATUS_TITLE` to the trial
+copy's title (from `/sessions setup <another title>`): the hook then writes there instead.
 
 ## How the Refresh button works
 
@@ -242,5 +298,8 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   are the same version they hold the same instructions, so the result is the same; once one is
   older, you cannot tell which ran. Remove one of them.
 - `/sessions deep`.
+- **The hook shipped in the saved plugin.** It was tested from a settings file inside one session,
+  on a trial copy of the page; whether it runs the same once the plugin is saved to an account
+  has to be tried in a new session.
 
 [`CHANGELOG.md`](../CHANGELOG.md) says what was tested for each change.

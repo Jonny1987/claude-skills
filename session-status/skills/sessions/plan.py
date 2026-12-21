@@ -194,7 +194,12 @@ def main():
         old_items = [i for i in d.get("items", []) if isinstance(i, dict)]
         running = str(s.get("session_status", "")).endswith("RUNNING")
         checked, active = iso(d.get("checkedAt")), iso(s.get("updated_at"))
-        changed = bool(checked and active and active > checked + datetime.timedelta(minutes=10)) and sid != me
+        # A row from the Stop hook is rewritten by the session itself whenever its signals change, so later activity
+        # does not make it stale: only its lastActivity moves on.
+        hook = d.get("by") == "hook"
+        changed = bool(checked and active and active > checked + datetime.timedelta(minutes=10)) and sid != me and not hook
+        last = iso(d.get("lastActivity"))
+        moved = bool(hook and active and (last is None or active > last + datetime.timedelta(minutes=10)))
         # 1. What the session itself recorded stays. The two kinds of line this script writes are rebuilt.
         again = [i for i in old_items if str(i.get("text", "")).startswith("Active again")]
         items = [i for i in old_items if not str(i.get("text", "")).startswith(("Active again", NOTE))]
@@ -219,9 +224,9 @@ def main():
                 if verdict == "unmerged":
                     items.insert(0, {"kind": "merge", "text": text})
         state = "working" if running else "open" if items else "wrapped" if settled else "unwrapped"
-        if changed or state != d.get("state") or json.dumps(items, sort_keys=True) != json.dumps(old_items, sort_keys=True):
+        if changed or moved or state != d.get("state") or json.dumps(items, sort_keys=True) != json.dumps(old_items, sort_keys=True):
             d.update(items=items, state=state, checkedAt=stamp)
-            if changed:
+            if changed or moved:
                 d["lastActivity"] = str(s.get("updated_at", ""))[:19] + "Z"
             if s.get("title"):
                 d["title"] = s["title"]
