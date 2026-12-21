@@ -142,12 +142,36 @@ Not done; listed so the size of the job is clear.
 - The row format (written in `wrap/SKILL.md` step 6, `skills/sessions/SKILL.md` step 3 with `plan.py`,
   and `normalise()` in `index.html`): a new value `hook` for `by`, and a rule for what a hook may
   overwrite. The test replaced the whole row. A real version must keep the items `/wrap` found.
-- To cut the extra steps, both variants together: the direct write stores each reply's text, and the
+- (Found not to work on 21 December, see "Stage 2" below.) To cut the extra steps, both variants together: the direct write stores each reply's text, and the
   page works out "asked something" and the last activity from it; the fallback then only fires for
   the branch and `/later` signals, which change rarely. For that the row needs one new field holding
   the local session id (the script knows both ids), the page has to read the new documents and match
   them to rows by it, and `/sessions` has to delete old ones.
 - The README: what the hook does, that it runs in every session on the account, and how to turn it off.
+
+## Stage 2, tested on 21 December 2026: updating with no step in the main chat
+
+Two ways were tried to keep "the last reply asked something" and the last activity current without
+Claude taking a step in the conversation. Neither works as things stand.
+
+**Reply documents read by the page.** The hook's direct write stores each reply, and the page was to
+pick the newest one per session. It cannot: page code gets a document's id and fields but not the
+time it was written (checked in the database's type definitions and by probing the page's database
+object in the artifact viewer), and the hook has no time or running number to put in the document
+or its name (the turn id is random). With two documents for one session the page cannot tell which
+is newer.
+
+**A helper agent run by the hook.** A Stop hook of the kind `agent` with `"model": "haiku"` starts a
+small agent after each reply. In the test it had the session's tools, found the page-data tools and
+read a document (`db_get` worked). Writing was refused, and so was running a command: "Permission
+to use mcp__claude-artifacts__db_write has been denied because Claude Code is running in don't ask
+mode", and the same for Bash. An agent hook only gets tools that a permission rule already allows.
+It would need such rules in every environment the sessions run in, which was not tried because it
+widens what sessions may do without asking. The hook took 11 seconds per reply, during which the
+session does not count as finished, and it cannot run in the background.
+
+So only stage 1 is workable today: the script checks after each reply, and Claude writes the row
+in the conversation when something changed.
 
 ## What was not tested
 

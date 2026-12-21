@@ -50,6 +50,9 @@ only when they changed.
   The page from `main` was run in the artifact viewer with a stand-in database holding the row
   as the hook had Claude write it: the row was drawn with its state and items, and redrawn when
   it changed.
+  Updating with no step in the conversation was tried two ways and neither works today: the
+  page cannot tell which stored reply is the newest, and a helper agent started by the hook may
+  read page data but is refused writing it.
   The plugin was then saved to the account and tried in a new session in another repository: its
   Stop hook ran from the first reply on, logged the same pair of ids, and its direct write reached
   the trial copy 0.4 seconds after the reply.
