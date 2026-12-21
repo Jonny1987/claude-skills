@@ -51,7 +51,8 @@ only when they changed.
   Stop hook ran from the first reply on, logged the same pair of ids, and its direct write reached
   the trial copy 0.4 seconds after the reply.
 - **Not yet tested:** the check script shipped in a plugin (only the logging hook and the direct
-  write were); what the Claude app shows the user when the hook blocks or a write fails;
+  write were); what the Claude app shows the user when the hook blocks or a write fails (one thing was seen:
+  a button for the page appears when Claude writes the row);
   permission modes other than auto; whether the local session id survives a completely new
   container; sessions with several repositories or none; any change to the page to read the new
   documents. The README lists these in full.

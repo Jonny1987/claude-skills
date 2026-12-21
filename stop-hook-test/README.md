@@ -125,7 +125,7 @@ block twice; and Claude Code itself ends a turn after eight blocked stops in a r
 | | Every response | Only when a signal changed |
 | --- | --- | --- |
 | Direct write | One hidden write, done within 0.4 seconds of the reply in the new session. Nothing for Claude to do, nothing added to the conversation. | Nothing more. |
-| Fallback, blocking | A hidden check of 0.7 to 1.0 seconds before the session counts as finished. Nearly all of it is `git fetch`; the rest takes 0.03 seconds. | One extra step by Claude: 8.5 seconds, three requests to the model (four when the page-data tools have to be loaded first), each reading the whole conversation again from the cache, about 600 tokens written. In the conversation: two tool calls and one short line after the real reply. |
+| Fallback, blocking | A hidden check of 0.7 to 1.0 seconds before the session counts as finished. Nearly all of it is `git fetch`; the rest takes 0.03 seconds. | One extra step by Claude: 8.5 seconds, three requests to the model (four when the page-data tools have to be loaded first), each reading the whole conversation again from the cache, about 600 tokens written. In the conversation: two tool calls and one short line after the real reply. In the phone app, a button for the page ("Session status (hook test)") also appeared under the reply. |
 | Fallback, background | No wait. | The same extra step, started about 3 seconds after the reply. |
 
 The signal that changes most often is "the last reply asked something". In a back-and-forth session it
@@ -153,8 +153,9 @@ Not done; listed so the size of the job is clear.
 
 - The fallback from a plugin. Only the logging hook and the direct write were shipped in the plugin;
   the check script ran from a settings file in one session.
-- What the Claude app shows the user for a hook's block, for the extra step, or for a failed write.
-  Only the session's own record was read.
+- Most of what the Claude app shows the user. One thing is known, from the phone app: when Claude
+  wrote the row, a button for the page appeared under the reply. Whether a notice for the hook's
+  block or for a failed write is shown was not looked at.
 - Permission modes other than auto. The direct write was never held for approval in auto mode.
 - Whether the local session id stays the same when a session gets a completely new container. It
   did stay the same across two stops and resumes of the same container.
@@ -166,6 +167,5 @@ Not done; listed so the size of the job is clear.
 ## Cleaning up after the test
 
 - Remove the `stop-hook-test` plugin from the account. While it is saved, its hooks run after every
-  response in every new session.
-- The trial copy "Session status (hook test)" and its scheduled task "Session status (hook test):
-  Refresh button" were made for this test and can be deleted.
+  response in every session, and since the trial copy is gone its direct write now fails quietly.
+- The trial copy "Session status (hook test)" and its scheduled task were deleted on 21 December 2026.
