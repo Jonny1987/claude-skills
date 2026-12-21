@@ -26,6 +26,54 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 21 December 2026
 
+### session-status: a session's row is updated automatically after each response
+
+A row was written only when `/wrap` ran in its session, so most rows were stale or "Not
+wrapped". The plugin now ships a Stop hook (`hooks/hooks.json`, `hooks/check-row.py`, built from
+the prototype on the branch `claude/session-status-hook-test`). After every response in a cloud
+session it checks four signals in the background: a question in the last reply, `/later` still
+needed (only when a `later` skill is installed), and for each repo whether the branch is merged
+into its target, and pushed with nothing uncommitted. Only when they differ from the last check
+does it wake Claude, which updates the row: in an existing row it replaces only the `merge`,
+`push` and `later` items and its own question item (marked "Asked in Claude's last reply: "),
+keeps everything else `/wrap` recorded, and sets `by: hook`. It never writes the Refresh button's
+session, finds the page by its title, and goes quiet for the rest of a session with no page.
+
+Other changes that go with it:
+- The page shows `by: hook` rows as "Updated automatically", and its stamp line and "How this
+  page stays current" mention the automatic update.
+- `plan.py` does not count a `hook` row as out of date when its session was active after it was
+  written (the session updates it itself): it only moves `lastActivity` on.
+- The row format is updated in the README, `wrap/SKILL.md` step 6 and
+  `skills/sessions/SKILL.md`. The README says what the hook does, that it runs after every
+  response in every cloud session on the account, what it costs, and how to turn it off
+  (`SESSION_STATUS_HOOK=off` in an environment).
+- Two points the card left open: the first time the hook wakes Claude in a session, Claude saves
+  the branch each repo's work is merged into (from `mergeTargets` or the user's own instructions),
+  so the merge check is right from then on; and the session's title is taken from `get_session`
+  when the local session name is one Claude Code made up (`nameSource: derived`).
+
+The plugin needs building and saving again before sessions get the hook.
+
+- **Tested:** the script on its own: a change gives the message and exit 2, the same values again
+  give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
+  `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took
+  0.8 seconds. Live in a cloud session, with the hook in the container's `~/.claude/settings.json`
+  and pointed at a trial copy of the page ("Session status (hook trial)") holding a row as `/wrap`
+  writes it: a reply that asked a question woke the session about 3 seconds later and the row was
+  rewritten with `/wrap`'s manual step, question and note kept and its merge and later items
+  replaced; the turn after that extra step woke nothing; a commit and push woke it once more, the
+  push item went away, and the merge-target step was not asked again. Feeding the same signals
+  again woke nothing. `plan.py` on a `hook` row active after it was written kept its items, added
+  no "Active again" line and moved only `lastActivity`. The page, run in the artifact viewer with
+  that row in its database, shows "Updated automatically today" and counts the row in the tiles.
+  `build.py` builds the plugin with the two new files and `claude plugin validate` passes (its two
+  warnings, no icon and no marketplace line, were there before).
+- **Not yet tested:** the hook shipped in the saved plugin, run from `${CLAUDE_PLUGIN_ROOT}` in
+  a new session; the merge-target step in a repo whose work goes into a branch other than the
+  default; a session with several repos or none; permission modes other than auto; any account
+  but mine.
+
 ### wrap: git-state.sh asks the remote before saying a branch is not pushed
 
 `git-state.sh` decided a branch was not on the remote when the clone had no local
