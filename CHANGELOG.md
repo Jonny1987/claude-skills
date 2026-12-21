@@ -26,6 +26,24 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 21 December 2026
 
+### global-rules: finished work is merged into development, without a pull request
+
+Sessions opened a pull request for each finished branch and waited. I am the only reviewer, I
+don't read code, and the repos run no checks on a pull request, so it only added a step, and a
+second branch built on the first had to wait for it. A new section in `global-rules/rules.md`,
+"Merging finished work", says to merge a finished, tested branch into the repo's development
+branch with an ordinary merge commit, and that this is the permission to push there that a
+session's own instructions ask for. It keeps three stops: a change to sign-in or to who may see
+or do what waits for its security review and my yes; nothing is merged into main or the branch
+the live site is built from; and a repo with no development branch gets a question first.
+
+Sessions download the rules when they start, so the plugin does not need saving again.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 9,014 characters,
+  under the 10,000 a hook may print.
+- **Not yet tested:** no session has started with the new rule yet, so whether a cloud session
+  takes it as leave to push to development is untried.
+
 ### todo, todo-agents: a finished card is moved to Done or Testing without asking
 
 Both skills ended by asking whether to move a finished card to Done, which the rule added to

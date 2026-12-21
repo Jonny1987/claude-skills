@@ -52,6 +52,15 @@ When I ask to get, pick up or work on tasks from the To Do list, use the /todo s
 - If the board lacks one of the two lists, say so and ask where the card goes.
 - Tell me in a sentence where each card went and why.
 
+## Merging finished work
+- Don't open a pull request for finished work unless I ask for one. When a branch's work is finished, tested as far
+  as you can test it, and its checks pass, merge it into the repo's development branch yourself, with an ordinary
+  merge commit and no force-push. This is the permission to push to that branch that a session's instructions ask for.
+- Stop and ask me before merging a change to sign-in or to who may see or do what: it gets its security review first.
+- Never merge into main, or whichever branch the live site is built from. Releases are mine.
+- If the repo has no development branch and its own instructions don't say where finished work goes, ask.
+- Tell me in a sentence which branch you merged into which, and what merging sets off (a database update, a rebuild).
+
 ## Trello cards stay out of the chat
 - Whenever you read Trello or create, change or move a card, with a skill (/later, /todo, any other) or without one,
   don't show the card in the chat: not its description, checklist or comments, and not a draft of a card you are
