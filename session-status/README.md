@@ -212,8 +212,8 @@ What it does after each response, in the background (your reply is not delayed):
    and nothing else happens.
 3. Different values: it saves the new ones, then wakes Claude in the same session with a message
    saying what to write. Claude finds the page by its title, checks that this is not the Refresh
-   button's session, and updates the row as described under "Who writes what". Then it replies
-   with one short line saying the row was updated.
+   button's session, and updates the row as described under "Who writes what". It writes no
+   text afterwards, so your last reply stays the last thing you read.
 
 It does nothing outside cloud sessions, nothing while Claude is already continuing because of a
 Stop hook, and nothing more in a session once Claude found you have no page titled "Session
@@ -224,7 +224,9 @@ or your own instructions), so the merge check compares with the right branch fro
 **What it costs.** Every response: a check of about one second in the background, nearly all of
 it `git fetch`, with nothing for Claude to do. Only when a signal changed: one extra step by
 Claude a few seconds after the reply, with three or four requests to the model and two or three
-tool calls in the conversation, plus a line saying the row was updated. In the test that led to
+tool calls in the conversation. Under your reply the app then shows a collapsed line for those
+tool calls and a card for the page ("Untitled artifact" in the phone app): the app adds that card
+whenever Claude writes to a page's data, and the hook cannot hide it. In the test that led to
 this, that step took about 8.5 seconds. The signal that changes most is "the last reply asked
 you something", which in a back-and-forth session can flip every other reply.
 

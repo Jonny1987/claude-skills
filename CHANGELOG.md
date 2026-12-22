@@ -55,6 +55,13 @@ Other changes that go with it:
 
 The plugin needs building and saving again before sessions get the hook.
 
+Changed after the first try in a real session (22 December): saved in the account, the hook
+worked in a new session, but after updating the row Claude wrote "The dashboard row for this
+session was updated" and repeated its question. The hook's message now tells Claude to end the
+extra step without writing any text. The app still shows a card for the page under the reply:
+it adds one whenever Claude writes to a page's data, and the hook cannot hide it. The plugin's
+version is now 0.2.0, so a session's start-up record shows which copy it loaded.
+
 - **Tested:** the script on its own: a change gives the message and exit 2, the same values again
   give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
   `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took

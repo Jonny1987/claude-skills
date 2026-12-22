@@ -153,7 +153,7 @@ def main():
     title = title_of(local)
     lines = [
         "[session-status hook] This session's basic status changed after your reply, so its row on the user's \"%s\" page is out of date. "
-        "Update it now, quietly, with the claude-artifacts tools (load them with ToolSearch if they are deferred). Don't mention this to the user beyond the one line at the end." % page_title,
+        "Update it now, quietly, with the claude-artifacts tools (load them with ToolSearch if they are deferred). Say nothing about it to the user." % page_title,
         "1. Find the page: list_artifacts with query \"%s\"; take the entry whose title is exactly \"%s\", whose rel is mine and that is not soft_deleted (of several, the one updated last). "
         "If there is none, run `touch %s` (so this check stays quiet for the rest of the session), write nothing, and end without a reply." % (page_title, page_title, nopage),
         "2. db_get meta/config on that page. If its buttonSessionId is %s, write nothing and end without a reply." % sid,
@@ -183,9 +183,8 @@ def main():
         '   state: "%s", items: <the hook\'s items>' % ("open" if items else "unwrapped"),
         "   note: <one sentence on what this session did>",
         '   lastActivity: "%s", checkedAt: "%s", by: "hook"' % (now, now),
-        "Nothing secret goes in a row. Write to no other artifact. Afterwards reply with one short line only: that the dashboard row was updated."
-        + (" Then repeat your open question as the last line." if questions else "")
-        + " Do not repeat or summarise your previous reply.",
+        "Nothing secret goes in a row. Write to no other artifact. Then end your turn without writing any text: no line saying the row was "
+        "updated, and no repeat of your previous reply or its question. The user still sees your previous reply as the last thing you wrote.",
     ]
     message = "\n".join(lines)
     if a.print:
