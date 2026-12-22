@@ -26,6 +26,34 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### global-rules: the section on testing and finishing a card is gone, because todo holds it
+
+"Testing and finishing a Trello card" was 12 lines of `global-rules/rules.md` that every session
+carried, whether or not it touched Trello. It was added on 21 December to overrule the step in
+`todo` and `todo-agents` that asked before moving a card to Done. Both skills were changed the
+same day to say what the rule says: try the work as a person using it would, then move the card
+without asking, to Done or to Testing. Card work only ever starts through `/todo` (the rule
+"Picking up work from Trello" says so), so the skill always covers it and the rule had become a
+second copy. It is removed. The rules are 82 lines and 8,038 characters now, from 95 and 9,014
+two commits ago.
+
+One other place still asked: step 4 of `wrap/SKILL.md` said that for a finished card "the
+question is whether to move it to Done". Until now the rule overruled that. Step 4 now says that
+a finished card is moved as the last step of `todo` says, without asking, when `todo` or
+`todo-agents` is among the session's skills, and that it is asked about only when neither is.
+The rule at the top of the skill, "Change nothing without a clear yes", names this as its one
+exception. `wrap/README.md` says the same.
+
+Before this reaches `main`, `todo-agents` has to be installed again. The copy in my account is
+from 18 December: it still asks before moving a card to Done, and it looks for the board rule in
+`~/.claude/CLAUDE.md`, which a cloud session does not have. With the rule gone, nothing would
+overrule it. The `session-status` plugin needs saving again too, for the changed `wrap`.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 8,038 characters.
+  The last step of `todo/SKILL.md` and of `todo-agents/SKILL.md` was compared with the removed
+  section by reading: each of its five points is in both.
+- **Not yet tested:** a `/todo` or `/wrap` run without the rule.
+
 ### later, todo, todo-agents: the global rules say how a card is filed, and the skills no longer disagree
 
 How an issue becomes a Trello card was written down twice: in `global-rules/rules.md`, under

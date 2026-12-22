@@ -13,6 +13,7 @@ Arguments, if given, name one step to run alone: `questions`, `git`, `later`, `m
 Rules for the whole skill:
 - Collect first, ask once. Steps 1 to 4 only gather. Step 5 puts everything to the user in one numbered list.
 - Change nothing without a clear yes: no merge, no push to a shared branch, no card, no card move. A question or silence is not a yes.
+  The one exception is a finished card that the todo skill says to move without asking: see step 4.
 - Each item must stand on its own: what it is, where, one concrete example, what you recommend.
 - Where the user's own instructions (their global rules, a `CLAUDE.md`) say how to present issues or Trello cards, follow them.
 - Two parts are optional and are skipped without comment when they are missing: the dashboard (step 0) and the
@@ -68,9 +69,14 @@ Otherwise collect the candidates exactly as step 1 of the later skill says (prob
 against the current code when that is cheap). Don't ask about them yet.
 
 ## 4. Cards in progress and manual steps
-- Trello cards this session moved to Doing: if the work is done and verified, the question is whether to move it to Done.
-  If not, comment on the card with the branch, what is done and what remains (as step 7 of the todo skill says, when
-  that skill is installed).
+- Trello cards this session moved to Doing and has not moved on since.
+  - The work is finished, and the `todo` skill (or `todo-agents`) is among this session's skills: that skill's last step
+    applies. It moves a finished card without asking, to Done when you tested the work yourself and it works, to Testing
+    when you could not test it, or part of it. Note the card and where it goes. In step 5 it is listed as something you
+    are doing, not as a question, and it is moved when the agreed items are carried out.
+  - The work is finished, and neither skill is there: the question is whether to move the card to Done.
+  - The work is not finished: comment on the card with the branch, what is done and what remains (as step 7 of the todo
+    skill says, when that skill is installed).
 - Steps this session left for the user to do by hand: rotate a key, set a variable in a dashboard, test on a phone,
   run something on their own computer. Each one is done now, becomes a Manual card (with the `later` skill), or stays
   on the list as a manual step.
