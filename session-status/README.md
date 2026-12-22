@@ -10,9 +10,13 @@ This folder is a Claude Code plugin. It gives you two commands, one page and one
 - `/sessions setup` creates the page in your Claude account, once.
 - `/wrap`, run inside a session before you leave it, settles what is open there and writes that
   session's row on the page.
-- `/sessions`, or the page's Refresh button, keeps the list current from outside: it removes
-  archived sessions, adds new ones as "Not wrapped", re-checks each branch, and marks sessions
-  that were active again after their row was written.
+- `/sessions`, or the page's Refresh button, keeps the list current from outside: it marks
+  archived sessions, removes deleted ones, adds new ones as "Not wrapped", re-checks each branch,
+  and marks sessions that were active again after their row was written.
+- Opening the page starts a lighter check by itself when nothing was checked for 30 minutes:
+  archived sessions move to their own "Archived" group, deleted ones are removed, new ones are
+  added and stand-in titles get the real title, without checking branches. See "The light check"
+  below.
 - A hook that runs after every response in a cloud session keeps that session's basic status on
   the page current without `/wrap`: whether the last reply asked you something, whether `/later`
   is still needed, and whether the branch is merged, pushed and clean. See "The automatic update"
@@ -29,6 +33,7 @@ never as done.
 | [`index.html`](index.html) | The page. It is a Claude artifact with its own small database. Nothing about one person's account is written in it. |
 | [`skills/sessions/`](skills/sessions/) | The `/sessions` skill: `SKILL.md`, its two scripts (`plan.py`, `branch-check.sh`), and the setup step (`setup.md`, `setup-files.py`). |
 | [`refresh-task-prompt.md`](refresh-task-prompt.md) | The message the Refresh button's scheduled task sends. |
+| [`light-check-task-prompt.md`](light-check-task-prompt.md) | The message the light check's scheduled task sends. |
 | [`hooks/`](hooks/) | The automatic update: `hooks.json`, which runs `check-row.py` after every response. |
 | [`build.py`](build.py) | Builds the plugin file. |
 | [`../wrap/`](../wrap/) | The `/wrap` skill. It is not in this folder: the build takes it from `wrap/`, which is the only copy and is also a skill you can install on its own. |
@@ -66,12 +71,14 @@ Run in a session you started yourself, it:
    permission to call `fire_trigger` on the "Claude Code Remote" connector;
 3. stores the three refresh files (`SKILL.md`, `plan.py`, `branch-check.sh`) in the page's data,
    collection `skill`, each with a checksum;
-4. creates a scheduled task with no schedule, tied to that session, holding the message in
-   [`refresh-task-prompt.md`](refresh-task-prompt.md);
+4. creates two scheduled tasks with no schedule, tied to that session: the Refresh button's, holding
+   the message in [`refresh-task-prompt.md`](refresh-task-prompt.md), and the light check's, holding
+   the one in [`light-check-task-prompt.md`](light-check-task-prompt.md);
 5. writes the settings (below) and tells you which session must never be archived.
 
 Running it again, in the same session, updates what changed: the page if `index.html` is newer,
-the stored files, and the task's message. Rows and settings are kept. Run it again after you save
+the stored files, and the tasks' messages (creating the light check's task if it is missing). Rows
+and settings are kept. Run it again after you save
 a newer version of the plugin. Run in a different session, it creates a new task tied to that
 session and points the button at it; the old task and session are then unused, and setup tells you
 so without removing them.
@@ -94,7 +101,8 @@ The settings are one document in the page's data, `meta/config`:
 | Field | What it holds |
 | --- | --- |
 | `refreshTaskId` | The ID of the scheduled task the Refresh button starts. The page reads it from here. |
-| `buttonSessionId` | The ID of the session that task wakes. A refresh never gives this session a row. It is recognised by this ID, never by its title, so you can rename it. |
+| `lightTaskId` | The ID of the scheduled task the page starts by itself for the light check. It wakes the same session. Without it (a page set up before this version) the page starts no check by itself. |
+| `buttonSessionId` | The ID of the session both tasks wake. A refresh never gives this session a row. It is recognised by this ID, never by its title, so you can rename it. |
 | `mergeTargets` | A map from a repo to the branch its work is merged into, for example `{"acme/my-app": "development"}`. The key is `owner/name` in lower case, or just the name. |
 | `pageSha256`, `setupAt` | The checksum of the `index.html` the page was last made from, and when setup last ran. |
 
@@ -115,9 +123,10 @@ write. It holds four kinds of document:
 
 | Path | Written by | What it is |
 | --- | --- | --- |
-| `sessions/<session id>` | `/wrap`, `/sessions`, the hook when it wakes Claude | One row: a session and what is left in it. |
+| `sessions/<session id>` | `/wrap`, `/sessions`, the light check, the hook when it wakes Claude | One row: a session and what is left in it. |
 | `auto/<session id>_<time>` | the hook | A quiet write: what the hook found when a session's basic status last changed. Fields: `session`, `at`, `by` (`hook`), `url`, `project`, `items`, and `title` (or `titleHint`), `repo`, `branch` when known. The page lays the newest one per session over the row; a refresh folds it into the row and deletes it. |
 | `meta/refresh` | `/sessions` | The stamp of the last refresh: `at` (a time), `by` (`sessions`) and `note` (one sentence on what was read). |
+| `meta/light` | the light check, the page | The stamp of the last light check: `at`, `by` (`light`) and `note`, and `requestedAt`, which the page writes when it starts one. |
 | `meta/config` | `/sessions setup`, `/sessions target` | The settings, above. |
 | `skill/skill-md`, `skill/plan-py`, `skill/branch-check-sh` | `/sessions setup` | The three refresh files: `name` (the file name), `text` (the whole file) and `sha256` (the checksum of `text`). |
 
@@ -133,7 +142,7 @@ A row is the document `sessions/<session id>`, where the id is the cloud session
 | `project` | text | The repo's short name in lower case, such as `my-app`. `account` for a session with no repo, `many repos` for one with more than three. The page groups rows by it. |
 | `repo` | text, optional | `owner/name`. Not shown. A refresh uses it to check the branch. |
 | `branch` | text, optional | The session's working branch. |
-| `state` | one of four words | `open`: something is left. `wrapped`: nothing is left, safe to archive. `working`: the session is running. `unwrapped`: nobody has looked inside. |
+| `state` | one of five words | `open`: something is left. `wrapped`: nothing is left, safe to archive. `working`: the session is running. `unwrapped`: nobody has looked inside. `archived`: the session is archived; the row keeps what it said before and is shown under "Archived" until the session is deleted. |
 | `items` | list of `{kind, text}` | One entry per thing left. Empty when `wrapped`. |
 | `note` | text, optional | One sentence on what the session did. |
 | `lastActivity` | time | When the session was last active. |
@@ -170,11 +179,17 @@ A row as `/wrap` writes it:
 Who writes what:
 
 - **`/wrap`** writes the whole row with `by: wrap`, and only the states `open` and `wrapped`.
-- **A refresh** writes rows for sessions that have none, with `by: refresh` and the state
-  `working`, `open` or `unwrapped`. In a row that `/wrap` wrote it keeps the items, and changes
-  only these: the `merge` item, which it rebuilds from GitHub; one `other` item starting
+- **A refresh** writes rows for sessions that have none (of the 50 most recent), with `by: refresh`
+  and the state `working`, `open` or `unwrapped`. In a row that `/wrap` wrote it keeps the items,
+  and changes only these: the `merge` item, which it rebuilds from GitHub; one `other` item starting
   "Active again", added when the session was used after the wrap; the `state`; and the `title`,
-  `lastActivity` and `checkedAt`. `by` stays `wrap`.
+  `lastActivity` and `checkedAt`. `by` stays `wrap`. When a row's session is archived it sets only
+  `state: archived`, `checkedAt` and the `title`, and leaves the items. When get_session says a
+  row's session does not exist, it deletes the row.
+- **The light check** does the same for archived and deleted sessions and for sessions with no
+  row (which it writes from get_session alone, without a `merge` item), sets the real `title` in
+  any row whose title differs from the session's, folds in the hook's quiet writes, and changes
+  nothing else.
 - **The hook** (see "The automatic update") writes only when the session's basic signals
   changed, and normally not the row itself but a document `auto/<session id>_<time>`. The page
   and a refresh apply that document to the row by the rule in this paragraph, unless the row
@@ -186,7 +201,7 @@ Who writes what:
   It never writes a row for the session the Refresh button wakes. A refresh does not count a
   `hook` row as out of date when the session was active after it was written, since the session
   updates it itself: it only moves `lastActivity` on, and rebuilds the `merge` item as for any row.
-- **The page** only reads. It shows each row with the newest quiet write for its session laid
+- **The page** only reads rows. (It writes one thing, `meta/light.requestedAt`, when it starts a light check.) It shows each row with the newest quiet write for its session laid
   over it, and a session that has a quiet write but no row as a row of its own. A state it does not know is shown as "Not wrapped" and a kind it does
   not know as "Other"; a missing title is shown as the session id and a missing project as
   `account`; a field it does not know is ignored. Rows on my own page that came from a one-off
@@ -197,7 +212,7 @@ Nothing secret goes in a row: no keys, no personal data, and of a Trello card on
 The format lives in four places that have to change together: step 6 of
 [`wrap/SKILL.md`](../wrap/SKILL.md), step 3 of [`skills/sessions/SKILL.md`](skills/sessions/SKILL.md)
 with `plan.py`, the message in [`hooks/check-row.py`](hooks/check-row.py), and `normalise()` and
-`rowNode()` in [`index.html`](index.html). The rule for laying a quiet write over a row is written
+`rowNode()` in [`index.html`](index.html). The state `archived` is written only by `plan.py`. The rule for laying a quiet write over a row is written
 twice and has to stay the same: `overlay()` in `index.html` and `fold()` in `plan.py`.
 
 ## The automatic update
@@ -295,12 +310,45 @@ depend on the plugin having loaded in that session.
 
 Three things this depends on, all found by testing on my account:
 
-- The session must be one you started yourself. A session started by a scheduled task had none of
-  the tools needed; one started by another session could list sessions but could not write to the
-  page's data.
+- The session must be one that has both the artifact tools and the Claude Code Remote tools. A
+  fresh session started by a scheduled task (one per run) has the artifact tools but not
+  `list_sessions` or `get_session` (retested on 22 December 2026), so it cannot do a refresh. A
+  session started by another session with `create_session` had both on 22 December 2026 (earlier
+  it could not write the page's data); setup still asks for a session you started yourself.
 - That session must never be archived, or the button stops working.
 - The task's stored message could only be changed from inside that session. That is why a second
   setup run belongs in the same session.
+
+## The light check
+
+When the page is opened and neither a refresh nor a light check ran in the last 30 minutes (and no
+light check was started in that time), the page calls `fire_trigger` for the task in `lightTaskId`
+by itself, with no click. It writes `meta/light.requestedAt` once the task has started, so a second
+tab or device opened meanwhile does not start another. The task wakes the Refresh button's session,
+which loads the stored refresh files as for a refresh and starts one helper agent on Haiku. That
+helper follows the section "Light check" at the end of
+[`skills/sessions/SKILL.md`](skills/sessions/SKILL.md), with `plan.py --light`:
+
+- It reads the list of sessions 100 at a time until every row's session has been listed (at most
+  ten pages), then calls `get_session` for each row whose session is still missing. A row is deleted
+  only when `get_session` answers "not found"; a session that is merely old keeps its row.
+- An archived session's row is marked `archived`. The page shows those under "Archived", apart from
+  the open rows and from "Safe to archive", and leaves them out of the counts.
+- Each of the 50 most recent sessions with no row gets one, made from its `get_session` result.
+- Rows whose title differs from the session's real title (a stand-in from the hook, or a renamed
+  session) get the real one; the hook's quiet writes are folded into their rows and deleted.
+- No branch is checked against GitHub. The Refresh button and `/sessions` still do that.
+
+Why it runs in the Refresh button's session and not somewhere cheaper: a page can only start a
+scheduled task, and a fresh session started by a task has no `list_sessions`. The helper keeps the
+long session list out of the button session's own conversation; the button session itself only
+reads the stored files and starts the helper.
+
+In the artifact viewer's test stand-in, the call made on load without a click showed the usual
+"Give this artifact access?" prompt for Claude Code the first time, and went through after Allow.
+Whether claude.ai itself lets a page start the task with no click is not yet tested (see "Not
+tested"). If the call fails, the page says so under the title and nothing else changes; Refresh
+still works.
 
 ## What it needs
 
@@ -356,6 +404,10 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   plugin copy in the container it runs in. A session that was already open when the new plugin
   was saved may still hold the old copy, and setup then changes nothing: this happened on
   22 December 2026, and the page and files were updated by hand from another session.
+- **The light check started from the real page.** Not tested: whether claude.ai lets the page call
+  `fire_trigger` when it loads, with no click, on a computer and on a phone; and the "Archived"
+  group on the real page. The light check itself was run by starting its task directly, on a trial
+  copy (see the CHANGELOG entry).
 - **Whether Claude Code keeps reading `~/.claude/settings.json` in cloud containers.** Its
   documentation says user settings are not read in cloud sessions; in the container the file was
   read and reloaded within about two seconds. If that stops, the quiet write is never sent and
