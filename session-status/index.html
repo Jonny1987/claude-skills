@@ -158,7 +158,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   </details>
 
   <footer>
-    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. <span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
     <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
   </footer>
 </div>
@@ -177,7 +177,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
     { id: "unwrapped", label: "not wrapped", tone: "unk", test: function (s) { return s.state === "unwrapped"; } }
   ];
 
-  var sessions = [];        // plain copies of the stored rows
+  var sessions = [];        // the rows shown: the stored rows with the hook's quiet writes laid over them
+  var stored = [];          // plain copies of the stored rows
+  var autos = [];           // the hook's quiet writes, collection "auto"
   var meta = null;          // the last-refresh record, meta/refresh
   var config = null;        // the settings, meta/config: { taskId, sessionId }. Written by /sessions setup.
   var configLoaded = false;
@@ -213,6 +215,46 @@ code { font-family: var(--font-mono); font-size: .92em; }
       project: str(d.project) || "account", state: state, items: items, note: str(d.note),
       branch: str(d.branch), lastActivity: str(d.lastActivity), checkedAt: str(d.checkedAt), by: str(d.by)
     };
+  }
+
+  // The Stop hook's quiet writes. The hook cannot change a row, so each time a session's basic status changes it
+  // adds a document auto/<session>_<time> instead. The newest one per session is laid over that session's row
+  // here, by the same rule the hook's writes always followed: it replaces the row's merge, push and later items
+  // and the hook's own question item, and keeps everything else. A row written after it (by /wrap or a refresh,
+  // which folds these documents in) wins. The Refresh button's own session never gets a row.
+  var HOOK_QUESTION = "Asked in Claude's last reply: ";
+  function overlay(rows, autos, buttonId) {
+    var newest = {};
+    autos.forEach(function (a) {
+      var sid = str(a.session), at = str(a.at);
+      if (!/^session_[A-Za-z0-9]+$/.test(sid) || isNaN(Date.parse(at)) || sid === buttonId) return;
+      if (!newest[sid] || Date.parse(at) >= Date.parse(str(newest[sid].at))) newest[sid] = a;
+    });
+    var seen = {};
+    var out = rows.map(function (r) {
+      seen[r.id] = true;
+      var a = newest[r.id];
+      if (!a || Date.parse(r.checkedAt) >= Date.parse(str(a.at))) return r;
+      return laid(r, a);
+    });
+    Object.keys(newest).forEach(function (sid) {
+      if (!seen[sid]) out.push(laid(normalise(sid, { state: "unwrapped" }), newest[sid]));
+    });
+    return out;
+  }
+  function laid(r, a) {
+    var kept = r.items.filter(function (i) {
+      return !(i.kind === "merge" || i.kind === "push" || i.kind === "later" ||
+               (i.kind === "question" && i.text.indexOf(HOOK_QUESTION) === 0));
+    });
+    var n = normalise(r.id, {
+      title: str(a.title) || (r.title !== r.id ? r.title : "") || str(a.titleHint), url: str(a.url) || r.url,
+      project: str(a.project) || r.project, branch: str(a.branch) || r.branch, items: a.items,
+      note: r.note, lastActivity: a.at, checkedAt: a.at, by: "hook"
+    });
+    n.items = kept.concat(n.items);
+    n.state = n.items.length ? "open" : r.state === "wrapped" ? "wrapped" : "unwrapped";
+    return n;
   }
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -253,7 +295,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var m = el("div", { "class": "meta" });
     if (s.lastActivity) m.appendChild(el("span", null, "Last active " + day(s.lastActivity)));
     if (s.branch) m.appendChild(el("span", { "class": "mono" }, s.branch));
-    var by = s.by === "wrap" ? "Wrapped " : s.by === "audit" ? "From the audit " : "Checked ";
+    var by = s.by === "wrap" ? "Wrapped " : s.by === "hook" ? "Updated automatically " : s.by === "audit" ? "From the audit " : "Checked ";
     if (s.checkedAt) m.appendChild(el("span", null, by + day(s.checkedAt)));
     row.appendChild(m);
 
@@ -289,7 +331,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
       stamp.appendChild(document.createTextNode("All sessions last checked "));
       stamp.appendChild(el("b", null, clock(meta.at)));
       if (meta.note) stamp.appendChild(document.createTextNode(". " + meta.note));
-    } else stamp.textContent = sessions.length ? "Rows are written by /wrap and /sessions." : "";
+    } else stamp.textContent = sessions.length ? "Rows are written by /wrap, /sessions and the automatic update after each reply." : "";
 
     // Counts
     var counts = $("counts");
@@ -464,8 +506,15 @@ code { font-family: var(--font-mono); font-size: .92em; }
       if (!loaded) say("The saved list can't be reached yet. It will appear here as soon as the connection answers.");
     }, 10000);
 
+    db.collection("auto").onSnapshot(function (snap) {
+      autos = snap.docs.map(function (d) { return d.data() || {}; });
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
+      if (loaded) render();
+    }, function () {});
+
     db.collection("sessions").onSnapshot(function (snap) {
-      sessions = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
+      stored = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
       if (!snap.metadata || !snap.metadata.fromCache || sessions.length) { loaded = true; clearTimeout(slow); }
       render();
     }, function () {
@@ -489,6 +538,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
       };
       if (!snap.metadata || !snap.metadata.fromCache || snap.exists) configLoaded = true;
       showButton();
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
       if (loaded) render();
     }, function () { configLoaded = true; showButton(); });
   }

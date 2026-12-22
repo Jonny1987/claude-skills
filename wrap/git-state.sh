@@ -44,10 +44,22 @@ for r in "${repos[@]}"; do
     [ "$b" = "$target" ] && [ "$b" != "$cur" ] && continue
     ahead=$(git rev-list --count "origin/$target..$b" 2>/dev/null || echo "?")
     behind=$(git rev-list --count "$b..origin/$target" 2>/dev/null || echo "?")
+    # A clone that fetches only some branches (git clone --depth 1, say) has no local ref for a branch that
+    # was pushed. So when the ref is missing, ask the remote before saying the branch is not there.
+    if ! git rev-parse -q --verify "refs/remotes/origin/$b" >/dev/null; then
+      git ls-remote --exit-code --heads origin "refs/heads/$b" >/dev/null 2>&1; on_remote=$?
+      [ "$on_remote" = 0 ] && git fetch -q origin "+refs/heads/$b:refs/remotes/origin/$b" 2>/dev/null
+    else
+      on_remote=0
+    fi
     if git rev-parse -q --verify "refs/remotes/origin/$b" >/dev/null; then
       unpushed=$(git rev-list --count "origin/$b..$b" 2>/dev/null || echo "?")
-    else
+    elif [ "$on_remote" = 2 ]; then   # ls-remote exits 2 when the remote answered and has no such branch
       unpushed="branch-not-on-remote"
+    elif [ "$on_remote" = 0 ]; then
+      unpushed="unknown(on-the-remote-but-could-not-fetch-it)"
+    else
+      unpushed="unknown(remote-unreachable)"
     fi
     [ "$b" = "$cur" ] || [ "$ahead" != 0 ] || { [ "$unpushed" != 0 ] && [ "$unpushed" != branch-not-on-remote ]; } || continue
     line="   branch=$b not_in_${target}=$ahead behind_${target}=$behind unpushed=$unpushed"

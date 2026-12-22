@@ -1,0 +1,17 @@
+{
+  "description": "After every response in a cloud session, check in the background whether the session's basic status changed (a question in the last reply, /later still needed, the branch merged, pushed and clean). When it changed, the script writes the new status to the Session status page's data itself: it adds a hook to the container's ~/.claude/settings.json for a few seconds that calls db_write, then restores the file. Claude is woken to write the row only when the script does not know the page yet or that write cannot be sent. Set SESSION_STATUS_HOOK=off in an environment to turn it off there.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/check-row.py\" --wrap-dir \"${CLAUDE_PLUGIN_ROOT}/skills/wrap\"",
+            "asyncRewake": true,
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

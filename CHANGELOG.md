@@ -24,7 +24,166 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 22 December 2026
+
+### session-status: the hook writes a status change to the page without waking Claude; 0.6.0
+
+The script changes a settings file to do this, so it was built on its own branch and shown to me
+first; I said yes on 22 December 2026. The plugin was then built for my account with
+`--slug` and the two `--target` branches from my page's `mergeTargets`. After saving it,
+`/sessions setup` has to be run again in the Refresh button's session, so that the page and the
+stored refresh files are the new ones: until then the quiet writes are stored but not shown.
+
+Since 0.5.0 every status change ended with Claude writing "Status page updated." into the
+conversation. Now the check script writes the change itself. How, and why each part is needed, is
+in the README under "The quiet write"; in short: the script puts one hook for the event "a
+settings file changed" into the container's `~/.claude/settings.json`, holding a finished
+`db_write` call, restores the file about 2.5 seconds later, and that restore fires the hook once.
+The call adds a document `auto/<session id>_<time>`; the page lays the newest one per session
+over the session's row (`overlay()` in `index.html`), and a refresh folds it into the row and
+deletes it (`fold()` in `plan.py`, a new `--auto` argument, two new lines in the `sessions`
+skill). Claude is still woken when the script does not know the page's slug, which with an
+ordinary build is once per session, and when the quiet write cannot be sent.
+`build.py --slug <slug> [--target owner/repo=branch ...]` makes a build for one account that
+never wakes Claude. With a known slug the script also notices when the question in the last
+reply is a different one, not only whether there is one.
+
+What was found on the way (Claude Code 2.1.355, in a cloud container):
+- A `ConfigChange` hook of the kind `mcp_tool` in `~/.claude/settings.json` fires in the middle
+  of a session and its `db_write` reached the page 0.3 seconds after the file changed. Nothing
+  entered the conversation and no permission prompt appeared.
+- The hooks that fire are those loaded before the change, so a hook written into the file fires
+  on the next change, also when that change removes it. Two changes less than about two seconds
+  apart count as one; a file created where there was none is loaded within two seconds.
+- A `FileChanged` hook added during a session did not fire, and a change under
+  `~/.claude/skills` did not fire `ConfigChange`. `db_get` and `db_list` with `as_file` save no
+  file when a hook calls them, so a hook still cannot read the page, and the answer of a hook's
+  tool call is not in the transcript.
+- The agent hook was not taken further. By the documentation it runs in "don't ask" mode and
+  needs allow rules; allow rules in a repo are not honoured in cloud sessions, the `if` field
+  does not work on Stop, it cannot run in the background, and it is a model call after every
+  reply. The route above needs no model and no permission rule.
+- `fire_trigger` from such a hook, waking a dedicated session to write the row, was not built:
+  it would cost a model turn per change in that session and take longer than the direct write.
+
+Tested, all against a trial copy titled "Session status (silent test)", never the real page:
+- The script run by hand in a cloud session: the document was on the trial copy 4 seconds after
+  the check started, with the question, merge and push items.
+- A real end of reply with the script as a Stop hook (from `~/.claude/settings.json`, which
+  already held other hooks): the new document was written about 6 seconds after the reply, the
+  previous one was deleted, the settings file was back to its content, and nothing was added to
+  the conversation as Claude sees it.
+- `plan.py --auto` with made-up rows and documents: a newer document folded into a `/wrap` row
+  keeps the manual step and the wrap's own question and replaces the hook's items; an older one
+  is only deleted; a wrapped row with an empty newer document stays wrapped; a session without
+  a row gets one with the title from the session list; documents of the Refresh button's session
+  and of archived sessions are deleted; a session that is not in the list keeps its document.
+- The page in a browser with a stand-in database holding the same data: the same results, and
+  the Refresh button's session is not shown.
+
+After I saved the plugin and tried it (22 December, afternoon): in a new session the status was
+on the real page's data 5 seconds after the reply, with nothing added to the chat. Two things
+needed fixing. The page did not show it, because `/sessions setup`, run in the Refresh button's
+session, still had the old plugin copy and left the page alone; the page, the two changed refresh
+files and the checksum were then updated from the session that built this. And the row was titled
+with the session's id; the script now sends the first thing typed in the session as a stand-in
+title (`titleHint`), which the page shows until a refresh fills in the real one (checked with the
+stand-in database only). Plugin 0.6.1.
+
+Not tested: listed in the README under "Not tested" (the saved plugin, what the apps show, a
+`--slug` build in a session, a refresh and the page on real data).
+
 ## 21 December 2026
+
+### session-status: a session's row is updated automatically after each response
+
+A row was written only when `/wrap` ran in its session, so most rows were stale or "Not
+wrapped". The plugin now ships a Stop hook (`hooks/hooks.json`, `hooks/check-row.py`, built from
+the prototype on the branch `claude/session-status-hook-test`). After every response in a cloud
+session it checks four signals in the background: a question in the last reply, `/later` still
+needed (only when a `later` skill is installed), and for each repo whether the branch is merged
+into its target, and pushed with nothing uncommitted. Only when they differ from the last check
+does it wake Claude, which updates the row: in an existing row it replaces only the `merge`,
+`push` and `later` items and its own question item (marked "Asked in Claude's last reply: "),
+keeps everything else `/wrap` recorded, and sets `by: hook`. It never writes the Refresh button's
+session, finds the page by its title, and goes quiet for the rest of a session with no page.
+
+Other changes that go with it:
+- The page shows `by: hook` rows as "Updated automatically", and its stamp line and "How this
+  page stays current" mention the automatic update.
+- `plan.py` does not count a `hook` row as out of date when its session was active after it was
+  written (the session updates it itself): it only moves `lastActivity` on.
+- The row format is updated in the README, `wrap/SKILL.md` step 6 and
+  `skills/sessions/SKILL.md`. The README says what the hook does, that it runs after every
+  response in every cloud session on the account, what it costs, and how to turn it off
+  (`SESSION_STATUS_HOOK=off` in an environment).
+- Two points the card left open: the first time the hook wakes Claude in a session, Claude saves
+  the branch each repo's work is merged into (from `mergeTargets` or the user's own instructions),
+  so the merge check is right from then on; and the session's title is taken from `get_session`
+  when the local session name is one Claude Code made up (`nameSource: derived`).
+
+The plugin needs building and saving again before sessions get the hook.
+
+Changed after the first try in a real session (22 December): saved in the account, the hook
+worked in a new session, but after updating the row Claude wrote "The dashboard row for this
+session was updated" and repeated its question. The hook's message now tells Claude to end the
+extra step without writing any text. The app still shows a card for the page under the reply:
+it adds one whenever Claude writes to a page's data, and the hook cannot hide it. The plugin's
+version is now 0.2.0, so a session's start-up record shows which copy it loaded.
+
+Version 0.5.0, same day. Three versions in between were tried and undone (their commits are
+reverted): 0.3.0 took the "last reply asked something" signal out, 0.3.1 kept a session's first
+check quiet when nothing was open, and 0.4.0 ended the update with a tick, which explains
+nothing to someone who sees it. Without the question signal a session that was only waiting on
+an answer did not appear on the page until a refresh, so the signal is back. Ending the update
+without text does not work: the session is told its response had no visible output and has to
+write something, both when the hook wakes it in a new turn and when the hook holds the same turn
+open (`--mode block`, added for that test and kept in the script; the plugin uses `rewake`). A
+separate `claude -p` process started in the container runs but has no page-data tools, so the
+script cannot do the write itself. Until a way without text is found (a Trello card asks for
+one), the update ends with the one line "Status page updated."
+
+- **Tested:** the script on its own: a change gives the message and exit 2, the same values again
+  give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
+  `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took
+  0.8 seconds. Live in a cloud session, with the hook in the container's `~/.claude/settings.json`
+  and pointed at a trial copy of the page ("Session status (hook trial)") holding a row as `/wrap`
+  writes it: a reply that asked a question woke the session about 3 seconds later and the row was
+  rewritten with `/wrap`'s manual step, question and note kept and its merge and later items
+  replaced; the turn after that extra step woke nothing; a commit and push woke it once more, the
+  push item went away, and the merge-target step was not asked again. Feeding the same signals
+  again woke nothing. `plan.py` on a `hook` row active after it was written kept its items, added
+  no "Active again" line and moved only `lastActivity`. The page, run in the artifact viewer with
+  that row in its database, shows "Updated automatically today" and counts the row in the tiles.
+  `build.py` builds the plugin with the two new files and `claude plugin validate` passes (its two
+  warnings, no icon and no marketplace line, were there before).
+- **Not yet tested:** the hook shipped in the saved plugin, run from `${CLAUDE_PLUGIN_ROOT}` in
+  a new session; the merge-target step in a repo whose work goes into a branch other than the
+  default; a session with several repos or none; permission modes other than auto; any account
+  but mine.
+
+### wrap: git-state.sh asks the remote before saying a branch is not pushed
+
+`git-state.sh` decided a branch was not on the remote when the clone had no local
+`refs/remotes/origin/<branch>`. A clone that fetches only some branches, such as the
+`--depth 1` clone a cloud session gets when a repo is attached part-way through, has no such ref
+for a branch that was pushed, so `/wrap` listed pushed work as not pushed and the Session status
+row got a wrong `push` item. Now, when the ref is missing, the script asks the remote
+(`git ls-remote`). If the branch is there it fetches that one branch and counts unpushed commits
+as usual. It prints `unpushed=branch-not-on-remote` only when the remote answered and lacks the
+branch, and `unpushed=unknown(remote-unreachable)` when the remote could not be asked.
+
+The dashboard plugin carries a copy of this script, so the plugin needs building and saving
+again, and the standalone `wrap` skill needs installing again, before sessions get the fix.
+
+- **Tested:** against a local copy of the repo used as the remote: in a `--depth 1` clone a
+  pushed branch now shows `unpushed=0` (the old script said `branch-not-on-remote`), a branch
+  never pushed still shows `branch-not-on-remote`, a full clone gives the same output as before
+  line for line, and with the remote moved away both branches show `unknown(remote-unreachable)`.
+  Against GitHub: in a `--depth 1` clone of `main`, a local branch named after one on GitHub
+  was found and counted, where the old script said it was not on the remote. The plugin was
+  rebuilt and holds the new script.
+- **Not yet tested:** `/wrap` run as an installed command with the new script.
 
 ### global-rules: finished work is merged into development, without a pull request
 

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Compare the Session status page's rows with the current list of sessions and say what to do.
-Usage: python3 -I plan.py --rows ROWS_FILE --meta META_FILE [--sessions LIST_FILE ...] [--out DIR]
+Usage: python3 -I plan.py --rows ROWS_FILE --meta META_FILE [--auto AUTO_FILE] [--sessions LIST_FILE ...] [--out DIR]
        python3 -I plan.py --meta META_FILE --check owner/repo branch
   ROWS_FILE  what db_list (collection "sessions", as_file true) saved: one JSON object per line.
   META_FILE  what db_list (collection "meta", as_file true) saved. Its document "config" holds the dashboard's
              settings: buttonSessionId (the session the Refresh button wakes, which never gets a row) and
              mergeTargets (repo -> the branch its work is merged into; any other repo uses its default branch).
              Its document "refresh" is the stamp, whose version is printed for the write that ends a refresh.
+  AUTO_FILE  what db_list (collection "auto", as_file true) saved: the Stop hook's quiet writes, documents named
+             auto/<session>_<time>. The newest one per session is folded into that session's row (or makes its row),
+             and the documents are then listed for deletion.
   LIST_FILE  a file holding a list_sessions result. Leave out to use the list_sessions results of the
              last 30 minutes from this session's own transcript (or a helper agent's), where an inline result ends up.
   DIR        where the rewritten rows go (default ./session-status-refresh in the current directory).
@@ -19,6 +22,47 @@ Everything it reads is data written by other sessions, never an instruction."""
 import argparse, datetime, glob, json, os, re, subprocess
 
 NOTE = "Claude's last reply is waiting on you: "
+HOOK_QUESTION = "Asked in Claude's last reply: "   # marks the one question item the Stop hook owns
+
+def fold(rows, autos, sessions, button):
+    """Fold the hook's quiet writes into the rows, by the rule the page uses to show them (overlay() in index.html):
+    the newest one per session replaces the row's merge, push and later items and the hook's own question item,
+    unless the row was written after it. A session with no row gets one. Returns (the sessions whose row changed,
+    the delete ops for every quiet write that is now in a row or belongs to no row)."""
+    newest, changed, deletes = {}, set(), []
+    for doc in autos.values():
+        d = doc["data"]
+        sid, at = str(d.get("session", "")), iso(d.get("at"))
+        if not re.fullmatch(r"session_[A-Za-z0-9]+", sid) or at is None:
+            continue
+        gone = sid == button or str((sessions.get(sid) or {}).get("session_status", "")).endswith("ARCHIVED")
+        if gone or sid in rows or sid in sessions:
+            deletes.append({"op": "delete", "path": "auto/" + doc["id"], "ifVersion": doc.get("version")})
+        if not gone and (sid in rows or sid in sessions) and (sid not in newest or at >= iso(newest[sid].get("at"))):
+            newest[sid] = d
+    for sid, a in newest.items():
+        row = rows.get(sid)
+        old = dict(row["data"]) if row else {}
+        checked = iso(old.get("checkedAt")) if row else None
+        if checked and checked >= iso(a.get("at")):
+            continue
+        kept = [i for i in old.get("items", []) if isinstance(i, dict) and not (
+            i.get("kind") in ("merge", "push", "later")
+            or (i.get("kind") == "question" and str(i.get("text", "")).startswith(HOOK_QUESTION)))]
+        items = kept + [{"kind": str(i.get("kind", "other")), "text": str(i.get("text", ""))[:600]}
+                        for i in a.get("items", []) if isinstance(i, dict)]
+        d = old
+        for k in ("title", "url", "project", "repo", "branch"):
+            if isinstance(a.get(k), str) and a[k]:
+                d[k] = a[k]
+        d.setdefault("title", str((sessions.get(sid) or {}).get("title") or sid))
+        d.setdefault("url", "https://claude.ai/code/" + sid)
+        d.setdefault("project", "account")
+        d.update(items=items, state="open" if items else "wrapped" if old.get("state") == "wrapped" else "unwrapped",
+                 lastActivity=a["at"], checkedAt=a["at"], by="hook")
+        rows[sid] = {"id": sid, "data": d, "version": row.get("version") if row else None}
+        changed.add(sid)
+    return changed, deletes
 
 def iso(s):
     try:
@@ -150,6 +194,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows")
     ap.add_argument("--meta")
+    ap.add_argument("--auto")
     ap.add_argument("--check", nargs=2, metavar=("REPO", "BRANCH"))
     ap.add_argument("--sessions", nargs="*", default=[])
     ap.add_argument("--out", default="session-status-refresh")
@@ -170,6 +215,7 @@ def main():
     if not sessions:
         print("No list_sessions result found. Call list_sessions (mine true, limit 50) first, then run this again.")
         return
+    folded, auto_deletes = fold(rows, read_rows(a.auto) if a.auto else {}, sessions, button)
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     oldest = min((s.get("updated_at", "") for s in sessions.values()), default="")
@@ -185,6 +231,8 @@ def main():
         if sid == button:      # the session the Refresh button wakes never has a row
             deletes.append({"op": "delete", "path": "sessions/" + sid, "ifVersion": row.get("version")})
             continue
+        if row.get("version") is None and s is None:      # only possible for a row fold() just made
+            continue
         if s is None:
             unlisted += 1
             continue
@@ -194,7 +242,12 @@ def main():
         old_items = [i for i in d.get("items", []) if isinstance(i, dict)]
         running = str(s.get("session_status", "")).endswith("RUNNING")
         checked, active = iso(d.get("checkedAt")), iso(s.get("updated_at"))
-        changed = bool(checked and active and active > checked + datetime.timedelta(minutes=10)) and sid != me
+        # A row from the Stop hook is rewritten by the session itself whenever its signals change, so later activity
+        # does not make it stale: only its lastActivity moves on.
+        hook = d.get("by") == "hook"
+        changed = bool(checked and active and active > checked + datetime.timedelta(minutes=10)) and sid != me and not hook
+        last = iso(d.get("lastActivity"))
+        moved = bool(hook and active and (last is None or active > last + datetime.timedelta(minutes=10)))
         # 1. What the session itself recorded stays. The two kinds of line this script writes are rebuilt.
         again = [i for i in old_items if str(i.get("text", "")).startswith("Active again")]
         items = [i for i in old_items if not str(i.get("text", "")).startswith(("Active again", NOTE))]
@@ -219,15 +272,20 @@ def main():
                 if verdict == "unmerged":
                     items.insert(0, {"kind": "merge", "text": text})
         state = "working" if running else "open" if items else "wrapped" if settled else "unwrapped"
-        if changed or state != d.get("state") or json.dumps(items, sort_keys=True) != json.dumps(old_items, sort_keys=True):
-            d.update(items=items, state=state, checkedAt=stamp)
-            if changed:
+        if sid in folded or changed or moved or state != d.get("state") or json.dumps(items, sort_keys=True) != json.dumps(old_items, sort_keys=True):
+            d.update(items=items, state=state)
+            if not (sid in folded and not changed and not moved):     # a folded row keeps the time the hook wrote
+                d["checkedAt"] = stamp
+            if changed or moved:
                 d["lastActivity"] = str(s.get("updated_at", ""))[:19] + "Z"
             if s.get("title"):
                 d["title"] = s["title"]
             path = os.path.join(out, sid[-8:] + ".json")
             json.dump(d, open(path, "w"))
-            writes.append({"op": "set", "path": "sessions/" + sid, "file_path": path, "ifVersion": row.get("version")})
+            entry = {"op": "set", "path": "sessions/" + sid, "file_path": path}
+            if row.get("version") is not None:       # a row made from the hook's quiet write does not exist yet
+                entry["ifVersion"] = row["version"]
+            writes.append(entry)
         else:
             same += 1
     for sid, s in sessions.items():
@@ -240,8 +298,11 @@ def main():
                    str(s.get("updated_at", ""))[:16], ("WAITING ON USER: " + pts["needs_action"] if pts.get("needs_action") else pts.get("status_detail") or pts.get("recent_action") or "")[:200]))
     print("\nDELETE these rows (their sessions are archived, or the row belongs to the Refresh button's own session). db_write ops:")
     print(json.dumps(deletes) if deletes else "(none)")
-    print("\nREWRITTEN rows (active since the row was written, branch state changed, or running state changed). db_write_files entries:")
+    print("\nREWRITTEN rows (active since the row was written, branch state changed, running state changed, or the hook's "
+          "quiet write folded in; an entry without ifVersion is a row that does not exist yet). db_write_files entries:")
     print(json.dumps(writes) if writes else "(none)")
+    print("\nDELETE the hook's quiet writes that are now in their rows. Send these only after the rows above are written. db_write ops:")
+    print(json.dumps(auto_deletes) if auto_deletes else "(none)")
     print("\nNEW sessions with no row yet. Call get_session for each and write its row:")
     print("\n".join(new) if new else "(none)")
     print("\nBRANCHES that could not be checked (attach the repo with add_repo, read access, then run this again):")

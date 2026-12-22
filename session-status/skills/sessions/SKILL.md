@@ -31,11 +31,14 @@ If there is none, tell the user: "You have no page titled "Session status" yet. 
 - `db_list` with the slug, collection `sessions`, `as_file` true. Note the path of the saved file (ROWS_FILE).
 - `db_list` with the slug, collection `meta`, `as_file` true. Note that path too (META_FILE). It holds two documents:
   `refresh`, the stamp of the last refresh, and `config`, the dashboard's settings.
+- `db_list` with the slug, collection `auto`, `as_file` true. Note that path as well (AUTO_FILE). These are the Stop
+  hook's quiet writes: small documents a session's hook adds when its basic status changes. The page already shows
+  the newest one laid over the session's row; the plan folds them into the rows. Leave it out when the collection is empty.
 - `list_sessions` with `mine` true and `limit` 50. Its result arrives in the chat and is large, so call it once and
   don't repeat or summarise it. Read further pages (`after_id` = `last_id`) only if the user asked for older sessions.
 
 ## 2. Plan
-From the working directory, run `python3 -I "${CLAUDE_SKILL_DIR}/plan.py" --rows ROWS_FILE --meta META_FILE`
+From the working directory, run `python3 -I "${CLAUDE_SKILL_DIR}/plan.py" --rows ROWS_FILE --meta META_FILE --auto AUTO_FILE`
 (find the script with `find ~/.claude/plugins ~/.claude/skills -path '*/sessions/plan.py' | head -1` if that path doesn't exist).
 It takes the session list from this session's own transcript, so nothing has to be retyped, and asks GitHub about the
 branch of every open row. The branch a repo's work is merged into is the one the settings name for that repo
@@ -43,7 +46,9 @@ branch of every open row. The branch a repo's work is merged into is the one the
 - the settings it used: the session the Refresh button wakes, the merge targets, and the version of the stamp;
 - the rows to delete, because their sessions are archived;
 - the rows it rewrote into `./session-status-refresh/`: sessions that were active after their row was written (a row from
-  /wrap keeps its items and gains a line saying it needs wrapping again), and rows whose branch was merged or gained commits;
+  /wrap keeps its items and gains a line saying it needs wrapping again; a row from the hook, `by: hook`, is kept current
+  by its own session, so only its `lastActivity` moves on), and rows whose branch was merged or gained commits;
+- the hook's quiet writes to delete, once the rows they were folded into are written;
 - the sessions that have no row yet;
 - the branches it could not check.
 
@@ -56,6 +61,8 @@ minutes after its row's `checkedAt`.
   Call it once per repo, and leave a repo out only when its call is refused or fails; say which in the report.
 - Delete: send the printed ops with `db_write`.
 - Rewritten rows: send the printed entries with `db_write_files`.
+- The hook's quiet writes: after the rewritten rows are written, send the printed delete ops with `db_write`. If one is
+  refused, leave it: the page ignores a quiet write that is older than its row.
 - New sessions: for each, `get_session`, then `db_write` a row with op `set`:
   - `title`, `url` (`https://claude.ai/code/<session id>`)
   - `project`: the repo's short name in lower case; `account` when the session has no repo; `many repos` for more than three
@@ -70,6 +77,8 @@ minutes after its row's `checkedAt`.
   - `lastActivity`: the session's `updated_at`; `checkedAt`: the time now in UTC (`date -u +%FT%TZ`); `by`: `refresh`
   A read-only helper session that another session started (it has a `parent_session_id` and did no work of its own) is
   written as `wrapped`, with a note saying whose helper it was.
+- Rows with `by` `wrap` or `hook` were written by the session itself: apply what the plan printed for them and nothing more.
+  The hook's `question` item starts with "Asked in Claude's last reply: "; leave it as it is.
 - The session this skill runs in gets a row only if it has none; write it as `working`.
 - The session the Refresh button wakes is the one whose id the plan printed as `button_session`. It never gets a row,
   also when this skill runs inside it: the plan leaves it out of the new sessions and deletes a row it has. It is
@@ -78,7 +87,7 @@ minutes after its row's `checkedAt`.
 
 ## 4. Check what was written
 Run `db_list` on `sessions` again with `as_file` true and confirm the row count is what the plan implies: the old count,
-minus the deletes, plus the new sessions. If a write was refused because a version changed, read that row again and resend it.
+minus the deleted rows, plus the new sessions, plus the rewritten entries that had no `ifVersion`. If a write was refused because a version changed, read that row again and resend it.
 Then remove the folder the plan made: `rm -r ./session-status-refresh`.
 
 ## 5. Only with `deep`: look for questions in sessions that were never wrapped
