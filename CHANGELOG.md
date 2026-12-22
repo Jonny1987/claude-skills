@@ -26,6 +26,39 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### site-review: the two parts that are needed once moved out of the main file
+
+`site-review/SKILL.md` was 592 lines and 44,092 characters. Claude Code's documentation suggests
+keeping a skill's main file under 500 lines, and says that when a long conversation is summarised
+a skill in use is given back only up to its first 5,000 tokens, about 20,000 characters. In this
+file that point fell on line 265, partway through "Set up". Everything after it is what a review
+needs while it is running: "Keeping to the scope", "Each round", "Security rounds", "After the
+last round" and "Rules that hold throughout". A review of several rounds is the kind of
+conversation that gets summarised, and it would have got back the opening questions, which it no
+longer needed, and not the steps of a round.
+
+- "Look, then ask" (the survey and the four questions) moved, word for word, to
+  `references/look-then-ask.md`, and "Set up" (the branch, the set-up agent, the plan of rounds)
+  to `references/set-up.md`. Each is read once. `SKILL.md` keeps a short section for each that
+  says what the part does and sends Claude to the file. The "Set up" section also names `START`,
+  `AFTER_SETUP` and `NOTES/progress.md`, which the later sections use.
+- Two pointers in the moved text now say "in `SKILL.md`" where they said "below", since the
+  section they point at is in another file.
+- "You organise; agents do the work" gained a paragraph: if the conversation is summarised
+  partway through a review, read the whole of `SKILL.md` again, then `NOTES/progress.md`, before
+  the next step. It sits near the top, inside the part that is given back.
+
+`SKILL.md` is 338 lines and 23,629 characters now. That is still a little over 20,000, so the
+end of the file (the last lines of the closing summary, "Rules that hold throughout" and "Without
+a What's changed page") could still go missing; the new paragraph is what covers that.
+`README.md` lists the two new files. The skill needs installing again.
+
+- **Tested:** every line of the old file is in the three new ones, apart from the two pointers
+  above. This was checked with a line-by-line comparison, not by reading. The new `SKILL.md` was
+  read through from the top.
+- **Not yet tested:** a review run from the new files, and what a summarised conversation
+  really gets back. The 20,000 characters are my estimate, not a measurement.
+
 ### backlog-review: each stage is a file of its own, and the standing rules come first
 
 `backlog-review/SKILL.md` was one file of 22,700 characters, read whole on every run, though a

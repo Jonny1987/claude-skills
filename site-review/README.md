@@ -145,7 +145,9 @@ or be specific, and it skips the questions you've already answered:
 
 |                                   |                                                                                                                                                                                          |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SKILL.md`                        | The process Claude follows as organiser.                                                                                                                                                 |
+| `SKILL.md`                        | The process Claude follows as organiser: the rounds, the final pass and the rules.                                                                                                       |
+| `references/look-then-ask.md`     | The first part, read once: the survey of the site and the four questions Claude asks you.                                                                                                |
+| `references/set-up.md`            | The second part, read once: the review's branch, getting the site running, and planning the rounds.                                                                                      |
 | `references/briefs.md`            | The written instructions it gives each agent: survey, set-up, tester, fixer, reviewer, finisher.                                                                                         |
 | `references/review-types.md`      | For each kind of improvement: who the tester is, how they test, and what counts as evidence.                                                                                             |
 | `references/add-whats-changed.md` | How Claude adds the What's changed page to a repo, the first time you say yes.                                                                                                           |
