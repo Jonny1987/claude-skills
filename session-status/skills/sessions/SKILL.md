@@ -72,7 +72,7 @@ minutes after its row's `checkedAt`.
   A read-only helper session that another session started (it has a `parent_session_id` and did no work of its own) is
   written as `wrapped`, with a note saying whose helper it was.
 - Rows with `by` `wrap` or `hook` were written by the session itself: apply what the plan printed for them and nothing more.
-  The hook's `question` item starts with "Asked in Claude's last reply: "; leave it as it is.
+  The hook does not look for questions; the plan adds the platform's note to its rows as for rows this skill wrote.
 - The session this skill runs in gets a row only if it has none; write it as `working`.
 - The session the Refresh button wakes is the one whose id the plan printed as `button_session`. It never gets a row,
   also when this skill runs inside it: the plan leaves it out of the new sessions and deletes a row it has. It is
