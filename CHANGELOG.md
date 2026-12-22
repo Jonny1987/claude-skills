@@ -62,17 +62,6 @@ extra step without writing any text. The app still shows a card for the page und
 it adds one whenever Claude writes to a page's data, and the hook cannot hide it. The plugin's
 version is now 0.2.0, so a session's start-up record shows which copy it loaded.
 
-Changed again the same day (version 0.3.0). A step with no text does not stay silent: the
-session is made to write something, and in a test on the desktop app Claude filled it by asking
-its question again, so it looked as if it answered twice. The cause is the signal "the last reply
-asked something", which nearly every conversational reply sets. It is gone: the hook now wakes
-Claude only when the branch is merged, pushed or left uncommitted, or `/later` becomes needed,
-and the step ends with the one line "Status page updated." Questions reach the page from the
-next refresh: `plan.py` now adds the platform's note of what a session is waiting on to `hook`
-rows, as it did for its own rows, and drops the question items earlier hook versions wrote.
-Tested: a reply with a question and no git change woke nothing, a git change still woke Claude
-with the new last line, and `plan.py` replaced an old hook question with the platform's note.
-
 - **Tested:** the script on its own: a change gives the message and exit 2, the same values again
   give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
   `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took

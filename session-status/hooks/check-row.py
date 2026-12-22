@@ -2,13 +2,11 @@
 """The Session status plugin's Stop hook: after every response, check this session's basic signals and,
 only when they differ from the last check, wake Claude to update the session's row on the Session status page.
 
-The signals, each yes or no:
+The four signals, each yes or no:
+- the last reply asked the user something (the same test wrap/session-scan.py uses);
 - /later is still needed (session-scan.py says later_needed=yes; only counted when a `later` skill is installed);
 - the working branch of each repo is merged into its target;
 - the working branch is pushed, and the repo has no uncommitted files (both from wrap/git-state.sh).
-Whether the last reply asked something is deliberately not a signal: nearly every conversational reply asks
-something, and each wake costs an extra step that shows in the conversation. Questions reach the page through
-/sessions, which uses the platform's note of what a session is waiting on.
 
 It runs in the background (a command hook with asyncRewake), so replies are not delayed. When nothing changed
 it exits 0 and says nothing. When something changed it saves the new values first, so the same values never
@@ -26,7 +24,7 @@ Environment: SESSION_STATUS_TITLE, the title of the page to write to (default "S
 import argparse, glob, hashlib, json, os, re, subprocess, sys, time, traceback
 
 DEFAULT_STATE = os.path.expanduser("~/.claude/session-status-hook")
-QUESTION_PREFIX = "Asked in Claude's last reply: "   # the question item earlier versions of this hook wrote; it is cleared
+QUESTION_PREFIX = "Asked in Claude's last reply: "   # marks the one question item this hook owns
 
 
 def run(cmd, cwd=None, env=None, timeout=60):
@@ -34,6 +32,12 @@ def run(cmd, cwd=None, env=None, timeout=60):
         return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout).stdout
     except Exception:            # a missing script or a timeout is a signal we could not read, not a crash
         return ""
+
+
+def asked(reply):
+    """The same test wrap/session-scan.py uses: a paragraph or list line of the reply that holds a question mark."""
+    parts = [p for p in re.split(r"\n\s*\n|\n(?=[-*\d])", reply or "") if "?" in p]
+    return [" ".join(p.split())[:320] for p in parts[-2:]]
 
 
 def git_signals(text):
@@ -117,7 +121,9 @@ def main():
         env["WRAP_TARGETS"] = targets
     git = run(["bash", os.path.join(a.wrap_dir, "git-state.sh")], cwd=inp.get("cwd") or None, env=env)
     repos = git_signals(git)
-    signals = {"later_needed": later,
+    questions = asked(inp.get("last_assistant_message", ""))
+
+    signals = {"asked": bool(questions), "later_needed": later,
                "repos": {k: {x: v[x] for x in ("branch", "target", "clean", "merged", "pushed")} for k, v in sorted(repos.items())}}
     digest = hashlib.sha256(json.dumps(signals, sort_keys=True).encode()).hexdigest()
     state_file = os.path.join(state_dir, local + ".json")
@@ -133,6 +139,8 @@ def main():
 
     # The message for Claude
     items = []
+    if questions:
+        items.append('{"kind": "question", "text": "%s<the question your last reply left open, in one or two plain sentences, with the answer you recommend>"}' % QUESTION_PREFIX)
     for slug, r in sorted(repos.items()):
         if not r["merged"]:
             items.append('{"kind": "merge", "text": "%s is not merged into %s. (%s)"}' % (r["branch"], r["target"], r["line"]))
@@ -175,8 +183,8 @@ def main():
         '   state: "%s", items: <the hook\'s items>' % ("open" if items else "unwrapped"),
         "   note: <one sentence on what this session did>",
         '   lastActivity: "%s", checkedAt: "%s", by: "hook"' % (now, now),
-        "Nothing secret goes in a row. Write to no other artifact. Then end with exactly this one line and nothing else: Status page updated. "
-        "Do not repeat, answer again or summarise your previous reply, and do not repeat its question.",
+        "Nothing secret goes in a row. Write to no other artifact. Then end your turn without writing any text: no line saying the row was "
+        "updated, and no repeat of your previous reply or its question. The user still sees your previous reply as the last thing you wrote.",
     ]
     message = "\n".join(lines)
     if a.print:

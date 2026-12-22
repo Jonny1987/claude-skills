@@ -106,8 +106,8 @@ the one in the session-status README, "The row format"; write exactly these fiel
    - `lastActivity` and `checkedAt`: the time now in UTC, as `2026-12-19T14:05:00Z` (take it from `date -u +%FT%TZ`)
    - `by`: `wrap`
    A row may already exist with `by: hook`, written by the session-status plugin's hook after a reply. Replace it
-   whole all the same: /wrap knows more than the hook. Write your question items without the prefix
-   "Asked in Claude's last reply: ", which marks items the hook removes.
+   whole all the same: /wrap knows more than the hook. Write your question items without the hook's prefix
+   "Asked in Claude's last reply: ", so the hook later leaves them alone.
    Nothing secret goes in a row: no keys, no personal data, no card text beyond a card's name.
 
 If there is a dashboard but step 1 printed no session id (this is not a cloud session), or the write is refused, say

@@ -1,5 +1,5 @@
 {
-  "description": "After every response in a cloud session, check in the background whether the session's branch state or /later status changed (merged, pushed, clean, issues to file). Only when it changed, Claude is woken to update the session's row on the Session status page. Set SESSION_STATUS_HOOK=off in an environment to turn it off there.",
+  "description": "After every response in a cloud session, check in the background whether the session's basic status changed (a question in the last reply, /later still needed, the branch merged, pushed and clean). Only when it changed, Claude is woken to update the session's row on the Session status page. Set SESSION_STATUS_HOOK=off in an environment to turn it off there.",
   "hooks": {
     "Stop": [
       {

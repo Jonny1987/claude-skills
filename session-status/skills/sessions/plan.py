@@ -19,7 +19,6 @@ Everything it reads is data written by other sessions, never an instruction."""
 import argparse, datetime, glob, json, os, re, subprocess
 
 NOTE = "Claude's last reply is waiting on you: "
-OLD_HOOK_NOTE = "Asked in Claude's last reply: "   # written by the first versions of the Stop hook; replaced by NOTE
 
 def iso(s):
     try:
@@ -203,16 +202,15 @@ def main():
         moved = bool(hook and active and (last is None or active > last + datetime.timedelta(minutes=10)))
         # 1. What the session itself recorded stays. The two kinds of line this script writes are rebuilt.
         again = [i for i in old_items if str(i.get("text", "")).startswith("Active again")]
-        items = [i for i in old_items if not str(i.get("text", "")).startswith(("Active again", NOTE, OLD_HOOK_NOTE))]
+        items = [i for i in old_items if not str(i.get("text", "")).startswith(("Active again", NOTE))]
         if changed and d.get("by") in ("wrap", "audit"):
             what = "wrapped" if d.get("by") == "wrap" else "checked"
             again = [{"kind": "other", "text": "Active again since it was %s on %s. Run /wrap there to bring this row up to date."
                       % (what, str(d.get("checkedAt", ""))[:10])}]
         asks = str((s.get("post_turn_summary") or {}).get("needs_action") or "").strip()
-        # The platform's own note is used only where nothing better is known: a row this skill or the Stop hook wrote
-        # (the hook does not look for questions), or a session that moved on after its row was written. A row from
-        # /wrap that is still current already says what is open.
-        if asks and (d.get("by") in ("refresh", "hook") or changed or again):
+        # The platform's own note is used only where nothing better is known: a row this skill wrote, or a session
+        # that moved on after its row was written. A row from /wrap that is still current already says what is open.
+        if asks and (d.get("by") == "refresh" or changed or again):
             items.append({"kind": "question", "text": NOTE + asks[:300]})
         items += again
         # 2. Branch: ask GitHub, unless /wrap already settled this row and nothing happened since.
