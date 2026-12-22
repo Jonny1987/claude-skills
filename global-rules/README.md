@@ -21,8 +21,27 @@ does not need uploading again. Sessions that are already open keep the rules the
 until they resume or are compacted.
 
 Keep the first line of `rules.md` starting with `# My global rules`: the loader uses it to tell
-the rules from an error page. What a hook prints is cut off at 10,000 characters, so keep the file
-under that.
+the rules from an error page.
+
+## The size limit
+
+A hook may print at most 10,000 characters. Text longer than that is not cut off at the end.
+Claude Code's documentation says it is saved to a file, and Claude is given only the first 2,000
+characters and the file's path, without being asked to read the file. A rules file one line over
+the limit would therefore leave a session with about a fifth of the rules, and nothing would say
+so. Keep `rules.md` well under 10,000 characters. The loader counts what it prints and helps in
+two ways:
+
+- **From 9,200 characters:** it adds a line at the end asking Claude to tell you, once, how close
+  the rules are to the limit. Everything still arrives.
+- **Over 10,000 characters:** it puts a note first, inside the 2,000 characters Claude does get,
+  asking Claude to read the whole file before anything else and to tell you the rules have to be
+  shortened. This is a safety net, not a way to have longer rules: it depends on Claude reading a
+  file it was not otherwise asked to read.
+
+A rule that only matters for one kind of task (how a release is cut, how a review is run) belongs
+in a skill, which Claude reads when the task calls for it. The rules file is for what Claude has
+to know at a moment nobody can predict.
 
 ## Installing it
 

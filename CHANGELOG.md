@@ -26,6 +26,41 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### global-rules: the loader warns before the rules reach the 10,000 character limit
+
+`global-rules/README.md` said that what a hook prints "is cut off at 10,000 characters". Claude
+Code's documentation says something worse: text over the limit is saved to a file, and Claude is
+given only the first 2,000 characters and the file's path, without being asked to read the file.
+The rules were 9,014 characters yesterday. One more section would have left every session with
+the rules up to line 20 and nothing to say the rest was missing.
+
+`hooks/load-rules.sh` now counts what it is about to print:
+
+- from 9,200 characters it adds a line at the end asking Claude to tell me once how close the
+  rules are to the limit, as long as that line itself still fits;
+- over 10,000 it prints a note first, inside the 2,000 characters Claude still gets, asking
+  Claude to read the whole saved file before anything else and to tell me the rules have to be
+  shortened.
+
+The README has a new section, "The size limit", with the corrected description and both
+warnings. The plugin's version is 0.3.0.
+
+The loader changed, so the plugin has to be saved to my account again. That also replaces the
+copy of `rules.md` bundled in it, which is used when the download fails: the one in my account
+is from 19 December and lacks the rules on merging and on keeping Trello calls out of the main
+chat.
+
+- **Tested:** the loader was run against made-up rules files of 8,038, 9,199, 9,200, 9,790,
+  9,850, 10,000, 10,001 and 12,000 characters. Below 9,200 it printed the file and nothing else.
+  At 9,200 and 9,790 it added the closing warning and stayed under 10,000. At 9,850 and 10,000,
+  where the warning would no longer fit, it printed the file alone. At 10,001 and 12,000 the note
+  came first. It was also run with a download that fails (the bundled copy and its note were
+  printed) and with an error page in place of the rules (the bundled copy again), and against
+  `main` (9,014 characters, no warning). The two documentation passages were read word for word.
+- **Not yet tested:** what a session really receives when a hook prints more than 10,000
+  characters, and whether Claude then reads the saved file as the note asks. Both would need a
+  new session started with an over-long rules file.
+
 ### global-rules: the section on testing and finishing a card is gone, because todo holds it
 
 "Testing and finishing a Trello card" was 12 lines of `global-rules/rules.md` that every session
