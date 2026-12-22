@@ -28,8 +28,11 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ### session-status: the hook writes a status change to the page without waking Claude; 0.6.0
 
-**Not merged and not saved to the account yet: it waits for a yes, because the script changes a
-settings file.** Until then the plugin in use is 0.5.0.
+The script changes a settings file to do this, so it was built on its own branch and shown to me
+first; I said yes on 22 December 2026. The plugin was then built for my account with
+`--slug` and the two `--target` branches from my page's `mergeTargets`. After saving it,
+`/sessions setup` has to be run again in the Refresh button's session, so that the page and the
+stored refresh files are the new ones: until then the quiet writes are stored but not shown.
 
 Since 0.5.0 every status change ended with Claude writing "Status page updated." into the
 conversation. Now the check script writes the change itself. How, and why each part is needed, is
