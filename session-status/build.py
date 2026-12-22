@@ -31,7 +31,7 @@ def main():
     if a.slug:
         import re
         if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", a.slug):
-            sys.exit("Not built. --slug must be the page's slug, such as 3720deff-93b0-4dd8-b82c-150155f51f9c.")
+            sys.exit("Not built. --slug must be the page's slug, such as 01234567-89ab-cdef-0123-456789abcdef.")
         bad = [t for t in a.target if not re.fullmatch(r"[\w.-]+/[\w.-]+=[\w./-]+", t)]
         if bad:
             sys.exit("Not built. --target must look like owner/repo=branch: " + ", ".join(bad))

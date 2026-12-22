@@ -158,6 +158,31 @@ def write_quietly(slug, path, data, old_path, state_dir, wait=2.5):
     return False
 
 
+def first_prompt(transcript):
+    """The first thing the user typed in this session, cut short: a stand-in for a title the script cannot read."""
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as f:
+            for n, line in enumerate(f):
+                if n > 400:
+                    break
+                if '"type":"user"' not in line and '"type": "user"' not in line:
+                    continue
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if e.get("type") != "user" or e.get("isMeta") or e.get("isSidechain"):
+                    continue
+                c = (e.get("message") or {}).get("content")
+                parts = [c] if isinstance(c, str) else [x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text"] if isinstance(c, list) else []
+                text = " ".join(" ".join(p.split()) for p in parts if p and not p.lstrip().startswith("<")).strip()
+                if text:
+                    return text[:60] + ("…" if len(text) > 60 else "")
+    except OSError:
+        pass
+    return ""
+
+
 def later_installed():
     pats = ("~/.claude/plugins/**/later/SKILL.md", "~/.claude/skills/later/SKILL.md")
     return any(glob.glob(os.path.expanduser(p), recursive=True) for p in pats)
@@ -248,6 +273,10 @@ def main():
         doc = {"session": sid, "at": now, "by": "hook", "url": "https://claude.ai/code/" + sid, "project": project, "items": found}
         if title:
             doc["title"] = title
+        else:                        # the real title is only known outside the container; a refresh fills it in
+            hint = first_prompt(inp.get("transcript_path", ""))
+            if hint:
+                doc["titleHint"] = hint
         if slugs:
             doc.update(repo=slugs[0], branch=repos[slugs[0]]["branch"])
         path = "auto/%s_%s" % (sid, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))

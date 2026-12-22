@@ -81,6 +81,15 @@ Tested, all against a trial copy titled "Session status (silent test)", never th
 - The page in a browser with a stand-in database holding the same data: the same results, and
   the Refresh button's session is not shown.
 
+After I saved the plugin and tried it (22 December, afternoon): in a new session the status was
+on the real page's data 5 seconds after the reply, with nothing added to the chat. Two things
+needed fixing. The page did not show it, because `/sessions setup`, run in the Refresh button's
+session, still had the old plugin copy and left the page alone; the page, the two changed refresh
+files and the checksum were then updated from the session that built this. And the row was titled
+with the session's id; the script now sends the first thing typed in the session as a stand-in
+title (`titleHint`), which the page shows until a refresh fills in the real one (checked with the
+stand-in database only).
+
 Not tested: listed in the README under "Not tested" (the saved plugin, what the apps show, a
 `--slug` build in a session, a refresh and the page on real data).
 

@@ -116,7 +116,7 @@ write. It holds four kinds of document:
 | Path | Written by | What it is |
 | --- | --- | --- |
 | `sessions/<session id>` | `/wrap`, `/sessions`, the hook when it wakes Claude | One row: a session and what is left in it. |
-| `auto/<session id>_<time>` | the hook | A quiet write: what the hook found when a session's basic status last changed. Fields: `session`, `at`, `by` (`hook`), `url`, `project`, `items`, and `title`, `repo`, `branch` when known. The page lays the newest one per session over the row; a refresh folds it into the row and deletes it. |
+| `auto/<session id>_<time>` | the hook | A quiet write: what the hook found when a session's basic status last changed. Fields: `session`, `at`, `by` (`hook`), `url`, `project`, `items`, and `title` (or `titleHint`), `repo`, `branch` when known. The page lays the newest one per session over the row; a refresh folds it into the row and deletes it. |
 | `meta/refresh` | `/sessions` | The stamp of the last refresh: `at` (a time), `by` (`sessions`) and `note` (one sentence on what was read). |
 | `meta/config` | `/sessions setup`, `/sessions target` | The settings, above. |
 | `skill/skill-md`, `skill/plan-py`, `skill/branch-check-sh` | `/sessions setup` | The three refresh files: `name` (the file name), `text` (the whole file) and `sha256` (the checksum of `text`). |
@@ -253,8 +253,9 @@ answer of the write (a tool's answer does not come back to a hook; the script on
 event fired), it cannot read the page (so it never learns `mergeTargets` or which session the
 Refresh button wakes; the page and the refresh leave that session out), it writes the question
 as the reply's own words, cut to 400 characters, not as a summary with a recommendation, and
-it writes no `note`. A session whose title Claude Code made up itself appears under its session
-id until a refresh fills in the title.
+it writes no `note`. The script cannot read a session's title either: for a session that has no row
+yet it sends the first thing you typed there, cut to 60 characters (`titleHint`), which the page
+shows until a refresh fills in the real title.
 
 What this gives the script that it did not have: it can write to the page's data without Claude
 and without a permission check, by putting a hook into the container's settings file for a few
@@ -351,6 +352,10 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   conversation); a build made with `--slug` running in a session; a refresh folding real quiet
   writes on the real page; the page with the real database showing a quiet write (it was run
   with a stand-in database).
+- **Setup after a plugin update.** `/sessions setup` takes the page and the refresh files from the
+  plugin copy in the container it runs in. A session that was already open when the new plugin
+  was saved may still hold the old copy, and setup then changes nothing: this happened on
+  22 December 2026, and the page and files were updated by hand from another session.
 - **Whether Claude Code keeps reading `~/.claude/settings.json` in cloud containers.** Its
   documentation says user settings are not read in cloud sessions; in the container the file was
   read and reloaded within about two seconds. If that stops, the quiet write is never sent and

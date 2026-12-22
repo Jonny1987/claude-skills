@@ -248,7 +248,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
                (i.kind === "question" && i.text.indexOf(HOOK_QUESTION) === 0));
     });
     var n = normalise(r.id, {
-      title: str(a.title) || (r.title !== r.id ? r.title : ""), url: str(a.url) || r.url,
+      title: str(a.title) || (r.title !== r.id ? r.title : "") || str(a.titleHint), url: str(a.url) || r.url,
       project: str(a.project) || r.project, branch: str(a.branch) || r.branch, items: a.items,
       note: r.note, lastActivity: a.at, checkedAt: a.at, by: "hook"
     });
