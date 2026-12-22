@@ -87,6 +87,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wrap-dir", required=True)
     ap.add_argument("--state-dir", default=DEFAULT_STATE)
+    ap.add_argument("--mode", choices=("block", "rewake"), default="block")
     ap.add_argument("--print", action="store_true")
     a = ap.parse_args()
     a.wrap_dir = os.path.abspath(a.wrap_dir)
@@ -189,6 +190,9 @@ def main():
     message = "\n".join(lines)
     if a.print:
         print(message)
+        return 0
+    if a.mode == "block":     # Claude takes one more step in the same turn, after the reply the user already has
+        print(json.dumps({"decision": "block", "reason": message}))
         return 0
     sys.stderr.write(message + "\n")
     return 2
