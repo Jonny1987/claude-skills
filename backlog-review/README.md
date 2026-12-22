@@ -256,7 +256,10 @@ Where a card goes:
 
 ## Installing
 
-The whole `backlog-review` folder is the skill. Put it where Claude Code looks for skills:
+The whole `backlog-review` folder is the skill: keep `SKILL.md` and the three stage files
+(`stage-1.md`, `stage-2.md`, `stage-3.md`) together. `SKILL.md` holds what applies to every run,
+and each run reads only the file for the stage it is doing. Put the folder where Claude Code looks
+for skills:
 
 - **For all your projects, on your computer:** in your personal skills folder, so that this file
   is at `~/.claude/skills/backlog-review/README.md`.

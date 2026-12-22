@@ -26,6 +26,36 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### backlog-review: each stage is a file of its own, and the standing rules come first
+
+`backlog-review/SKILL.md` was one file of 22,700 characters, read whole on every run, though a
+run does only one of the three stages. Its last section, "Rules that hold throughout", holds the
+rules that matter most: publish, rewrite, move or archive nothing without my say-so, and copy no
+detail of a security weakness outside Trello. Claude Code's documentation says that when a long
+conversation is summarised to make room, a skill in use is given back only up to its first 5,000
+tokens. At about four characters a token that is 20,000 characters, which falls inside Stage 3,
+so the part most likely to go missing was that last section. A Stage 1 run reads every Backlog
+card, which is the kind of run that gets summarised.
+
+- "Rules that hold throughout" moved to the top of `SKILL.md`, straight after the introduction.
+- The three stages moved, word for word, into `stage-1.md`, `stage-2.md` and `stage-3.md` beside
+  it. "Which stage to run" now ends by saying to read the file for the stage being run and no
+  other, and to read it again if the conversation is summarised partway through.
+- One sentence changed. Stage 2 ended with "Report and ask whether to publish, as in Stage 1",
+  and a Stage 2 run no longer reads Stage 1. It now says: give the edit link, ask whether to
+  publish, publish only when told to, then give the form's public link.
+
+`SKILL.md` is 10,257 characters. A Stage 1 run reads 19,586 in all, a Stage 2 run 12,723 and a
+Stage 3 run 11,975, where each read 22,700 before. `README.md` says to keep the four files
+together. The skill needs installing again.
+
+- **Tested:** every line of the old file is in the four new ones, apart from the three stage
+  headings, which became the titles of their files, and the Stage 2 sentence above. This was
+  checked with a line-by-line comparison, not by reading.
+- **Not yet tested:** a review run from the new files, and whether a summarised conversation
+  really gets the first 5,000 tokens of the skill back. The 20,000 characters are my estimate
+  from that number, not a measurement.
+
 ### global-rules: the loader warns before the rules reach the 10,000 character limit
 
 `global-rules/README.md` said that what a hook prints "is cut off at 10,000 characters". Claude
