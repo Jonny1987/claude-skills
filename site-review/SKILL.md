@@ -1,6 +1,7 @@
 ---
 name: site-review
 description: Reviews a website or web app and improves it in rounds - in each, a fresh agent tests the site in one particular way (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, and another agent fixes what was chosen, with before-and-after evidence of each fix. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first looks over the site and asks the user a few questions, among them what kinds of improvement they want, how many people should try the site, and whether to record the results on a "What's changed" page that it adds to the repo.
+disable-model-invocation: true
 ---
 
 # Reviewing and improving a site in rounds

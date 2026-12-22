@@ -5,8 +5,9 @@ repo's Trello To Do list as `todo` does, but the session you talk to only coordi
 each card is done by two worker agents, an implementer and a reviewer, so the main session stays
 small and can get through more cards.
 
-It only runs when you ask for it by name, or ask for the agent version of todo. A plain request
-to pick up To Do tasks goes to `todo`.
+It runs only when you type `/todo-agents`. Claude cannot start it by itself, because it starts
+worker agents, which use more of your plan than `todo` does. A plain request to pick up To Do
+tasks goes to `todo`.
 
 ## How it differs from `todo`
 
@@ -53,5 +54,6 @@ card gets a new agent. The limit is the same as in `todo`: 200,000 tokens (or th
 ## Installing
 
 The whole `todo-agents` folder is the skill: keep `SKILL.md` and `context-check.sh` together. The
-repository's main [`README.md`](../README.md) says where to put it. It doesn't need `todo`
-installed.
+repository's main [`README.md`](../README.md) says where to put it. For cloud sessions it has to
+be saved to your account as a plugin (`python3 build-plugin.py todo-agents`), not uploaded as a
+plain skill: the main `README.md` says why. It doesn't need `todo` installed.

@@ -8,11 +8,11 @@ and at the end rewrites the cards and moves them to the right lists.
 A review takes three runs of the skill, usually spread over a few days. Each run does one stage
 and stops:
 
-| Stage | You say                                                     | Claude does                                                                   | Then you                                              |
+| Stage | You type                                                    | Claude does                                                                   | Then you                                              |
 | ----- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------- |
-| 1     | `/backlog-review`, or "start a backlog review"              | Reads every Backlog card and builds the **answers form** in Tally             | Each answer it on your own, through your own link     |
-| 2     | `/backlog-review compare`, or "we've both filled it in"     | Compares the two sets of answers and builds the **decisions form**            | Sit down together and fill in the decisions form once |
-| 3     | `/backlog-review apply`, or "we've filled in the decisions" | Shows a plan for every card, and after you approve it, updates and moves them | Start building what is now in To do                   |
+| 1     | `/backlog-review`                                           | Reads every Backlog card and builds the **answers form** in Tally             | Each answer it on your own, through your own link     |
+| 2     | `/backlog-review compare`                                   | Compares the two sets of answers and builds the **decisions form**            | Sit down together and fill in the decisions form once |
+| 3     | `/backlog-review apply`                                     | Shows a plan for every card, and after you approve it, updates and moves them | Start building what is now in To do                   |
 
 ## What you need
 
@@ -266,11 +266,17 @@ for skills:
 - **For one project, shared with everyone who works on it:** in that repo, at
   `.claude/skills/backlog-review/`, and commit it.
 - **For cloud sessions (claude.ai/code):** those don't see your computer's personal folder. Either
-  use the per-project option above, or zip the folder and upload it as a custom skill in your
-  claude.ai settings, which makes it available to your cloud sessions.
+  use the per-project option above, or save the skill to your account as a plugin. A plain skill
+  upload does not work for this skill: its `SKILL.md` carries the setting
+  `disable-model-invocation`, and claude.ai refuses an uploaded skill that has it. In a session
+  on this repository, ask Claude: "Build the backlog-review plugin and send me the file." Claude runs
+  `python3 build-plugin.py backlog-review` and sends you `backlog-review.plugin`; press **Save plugin** on it.
 
-If you already have an older copy uploaded, upload this one in its place. A review that is
-already under way carries on: see "Forms made by an older copy" above.
+The skill starts only when you type `/backlog-review`. Claude cannot start it by itself, because
+it publishes forms and rewrites, moves and archives cards.
+
+If you already have an older copy saved, save this one in its place. A review that is already
+under way carries on: see "Forms made by an older copy" above.
 
 ## Using it
 

@@ -1,6 +1,7 @@
 ---
 name: todo-agents
-description: Trial version of /todo in which worker subagents implement and review Trello To Do cards while the main session only coordinates. Use only for /todo-agents or when the user asks for the agent version of todo; plain /todo requests go to the todo skill.
+description: Trial version of /todo in which worker subagents implement and review Trello To Do cards while the main session only coordinates. Runs only when the user types /todo-agents; plain requests to pick up To Do tasks go to the todo skill.
+disable-model-invocation: true
 ---
 # /todo-agents: work To Do cards through worker agents
 Arguments, if given, are a filter or one specific card.

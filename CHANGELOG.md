@@ -26,6 +26,51 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### backlog-review, site-review, todo-agents: they start only when I type their name
+
+Claude sees the description of every installed skill in every session and may start a skill by
+itself when a request seems to match. For three skills that is the wrong way round.
+`backlog-review` publishes forms and rewrites, moves and archives cards. `todo-agents` starts
+worker agents, and its description already said "use only for /todo-agents". `site-review` runs
+many agents over several rounds, and its description, 1,104 characters carried by every session,
+listed "polish the app" and "make this better" among the sentences that should start it.
+
+Each of the three now has `disable-model-invocation: true` at the top of its `SKILL.md`. Claude
+can no longer start them and no longer sees their descriptions; they run when I type
+`/backlog-review`, `/site-review` or `/todo-agents`. The description of `todo-agents` and the
+three `README.md` files say so, and no longer offer a plain sentence as a way to start a review.
+
+`later`, `todo` and `wrap` do not get the line, on purpose. `wrap` files issues only when it
+finds a skill named `later` among the session's skills, and a skill with the line is not among
+them, so `/wrap` would skip that step without a word. My rules tell Claude to use `todo` when I
+ask for tasks in plain words. `wrap` starts when I say I am done with a session.
+
+The line has a cost for cloud sessions. claude.ai allows six settings at the top of an uploaded
+skill (name, description, license, compatibility, metadata, allowed-tools) and refuses the upload
+when there is any other. A skill inside a plugin may use every setting. So there is a new script
+at the top of the repository:
+
+    python3 build-plugin.py todo-agents
+
+It writes `dist/todo-agents.plugin`: the skill's folder under `skills/todo-agents/`, without its
+`README.md`, and a `.claude-plugin/plugin.json` written from the name and description in
+`SKILL.md`. It works for every skill folder and for `global-rules`, and refuses `session-status`,
+which has its own build script. `dist/` is ignored. The main `README.md` has a new section,
+"Skills that start only when you type their name", and each of the three skills' `README.md`
+gives the build command in place of the upload.
+
+- **Tested:** all seven plugin files were built (`backlog-review`, `site-review`, `todo-agents`,
+  `later`, `todo`, `wrap`, `global-rules`), and `claude plugin validate` passed each one. Building
+  twice gave the same file. The setting itself was tried in Claude Code 2.1.354 on a made-up
+  plugin with two skills, one with the line and one without, in sessions on Haiku. Asked which
+  skills it had, Claude listed the one without the line and not the one with it. Asked in plain
+  words for what the skill with the line does, it had no skill for it; the one without the line
+  ran. Typed as `/plugin:skill` and typed by its short name alone, the skill with the line ran
+  both times.
+- **Not yet tested:** saving any of these plugin files to my account; whether saving a plugin
+  named like a skill I uploaded earlier replaces that upload or sits beside it; and typing the
+  three commands in a cloud session or the phone app, where only the terminal was tried.
+
 ### site-review: the two parts that are needed once moved out of the main file
 
 `site-review/SKILL.md` was 592 lines and 44,092 characters. Claude Code's documentation suggests

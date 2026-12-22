@@ -1,6 +1,7 @@
 ---
 name: "backlog-review"
 description: "Runs the two-person Trello backlog review: builds the Tally answers form, compares both sets of answers, builds the decisions form, then updates and moves the cards. Use for /backlog-review."
+disable-model-invocation: true
 ---
 
 # Backlog review

@@ -1,7 +1,7 @@
 # site-review: a Claude Code skill
 
-Ask Claude Code to review your site and make the changes itself, and it runs the review in
-rounds. Each round a fresh AI agent tests the site in one particular way, usually as a particular
+Type `/site-review` to have Claude Code review your site and make the changes itself. It runs
+the review in rounds. Each round a fresh AI agent tests the site in one particular way, usually as a particular
 person with their own role and aim, and reports what it found, a second agent fixes it, and the
 next round's tester checks that fix before looking further.
 
@@ -128,18 +128,25 @@ The whole `site-review` folder is the skill. Put it where Claude Code looks for 
 - **For one project, shared with everyone who works on it:** in that repo, at
   `.claude/skills/site-review/`, and commit it.
 - **For cloud sessions (claude.ai/code):** those don't see your computer's personal folder. Either
-  use the per-project option above, or upload the zip as a custom skill in your claude.ai
-  settings, which makes it available to your cloud sessions.
+  use the per-project option above, or save the skill to your account as a plugin. A plain skill
+  upload does not work for this skill: its `SKILL.md` carries the setting
+  `disable-model-invocation`, and claude.ai refuses an uploaded skill that has it. In a session
+  on this repository, ask Claude: "Build the site-review plugin and send me the file." Claude runs
+  `python3 build-plugin.py site-review` and sends you `site-review.plugin`; press **Save plugin** on it.
 
 ## Using it
 
-Just ask, in a Claude Code session on your project:
+Type its name, in a Claude Code session on your project:
 
-    Review the site and fix what you find.
+    /site-review
 
-or be specific, and it skips the questions you've already answered:
+or add what you want, and it skips the questions you've already answered:
 
-    Make the site easier to use and accessible with 5 people, and put the results on What's changed.
+    /site-review Make the site easier to use and accessible with 5 people, and put the results on What's changed.
+
+The skill starts only when you type `/site-review`. Claude cannot start it by itself: a review
+runs many agents over several rounds on a branch of its own, so a passing "make this better"
+should not set one off.
 
 ## What's inside
 
