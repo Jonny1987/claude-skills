@@ -212,8 +212,10 @@ What it does after each response, in the background (your reply is not delayed):
    and nothing else happens.
 3. Different values: it saves the new ones, then wakes Claude in the same session with a message
    saying what to write. Claude finds the page by its title, checks that this is not the Refresh
-   button's session, and updates the row as described under "Who writes what". It writes no
-   text afterwards, so your last reply stays the last thing you read.
+   button's session, and updates the row as described under "Who writes what". It ends with the
+   one line "Status page updated." and does not repeat its previous reply. A turn may not end
+   without visible text: ending silently was tried, in a new turn and in the same turn, and both
+   times the session was made to write something.
 
 It does nothing outside cloud sessions, nothing while Claude is already continuing because of a
 Stop hook, and nothing more in a session once Claude found you have no page titled "Session

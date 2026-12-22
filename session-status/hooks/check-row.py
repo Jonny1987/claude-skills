@@ -87,7 +87,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wrap-dir", required=True)
     ap.add_argument("--state-dir", default=DEFAULT_STATE)
-    ap.add_argument("--mode", choices=("block", "rewake"), default="block")
+    ap.add_argument("--mode", choices=("block", "rewake"), default="rewake")
     ap.add_argument("--print", action="store_true")
     a = ap.parse_args()
     a.wrap_dir = os.path.abspath(a.wrap_dir)
@@ -184,8 +184,8 @@ def main():
         '   state: "%s", items: <the hook\'s items>' % ("open" if items else "unwrapped"),
         "   note: <one sentence on what this session did>",
         '   lastActivity: "%s", checkedAt: "%s", by: "hook"' % (now, now),
-        "Nothing secret goes in a row. Write to no other artifact. Then end your turn without writing any text: no line saying the row was "
-        "updated, and no repeat of your previous reply or its question. The user still sees your previous reply as the last thing you wrote.",
+        "Nothing secret goes in a row. Write to no other artifact. Then end with exactly this one line and nothing else: Status page updated. "
+        "(A turn may not end without visible text.) Do not repeat, answer again or summarise your previous reply or its question.",
     ]
     message = "\n".join(lines)
     if a.print:

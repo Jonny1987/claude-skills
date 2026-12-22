@@ -62,6 +62,18 @@ extra step without writing any text. The app still shows a card for the page und
 it adds one whenever Claude writes to a page's data, and the hook cannot hide it. The plugin's
 version is now 0.2.0, so a session's start-up record shows which copy it loaded.
 
+Version 0.5.0, same day. Three versions in between were tried and undone (their commits are
+reverted): 0.3.0 took the "last reply asked something" signal out, 0.3.1 kept a session's first
+check quiet when nothing was open, and 0.4.0 ended the update with a tick, which explains
+nothing to someone who sees it. Without the question signal a session that was only waiting on
+an answer did not appear on the page until a refresh, so the signal is back. Ending the update
+without text does not work: the session is told its response had no visible output and has to
+write something, both when the hook wakes it in a new turn and when the hook holds the same turn
+open (`--mode block`, added for that test and kept in the script; the plugin uses `rewake`). A
+separate `claude -p` process started in the container runs but has no page-data tools, so the
+script cannot do the write itself. Until a way without text is found (a Trello card asks for
+one), the update ends with the one line "Status page updated."
+
 - **Tested:** the script on its own: a change gives the message and exit 2, the same values again
   give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
   `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took
