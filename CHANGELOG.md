@@ -73,6 +73,13 @@ rows, as it did for its own rows, and drops the question items earlier hook vers
 Tested: a reply with a question and no git change woke nothing, a git change still woke Claude
 with the new last line, and `plan.py` replaced an old hook question with the platform's note.
 
+Version 0.3.1, same day: a new session still got "Status page updated." after its first reply.
+The first check of a session has no saved values, so it counted as a change even with nothing
+open. It now saves the values and stays quiet when nothing is open (no repo, or a branch that is
+merged, pushed and clean, and `/later` not needed); such a session gets its row from the next
+refresh. Tested: a first reply in a folder with no repo woke nothing, a first check in a repo
+with uncommitted work still woke Claude, and so did that repo becoming clean again.
+
 - **Tested:** the script on its own: a change gives the message and exit 2, the same values again
   give nothing, and it skips with `stop_hook_active`, outside a cloud session, with
   `SESSION_STATUS_HOOK=off`, with the no-page marker, and on broken input (exit 0). A check took
