@@ -127,13 +127,6 @@ def main():
         before = None
     if before == digest:
         return 0
-    # The first check of a session has nothing to compare with. When nothing is open either, there is nothing
-    # worth a row: save the values and stay quiet, so a new session is not woken after its first reply.
-    nothing_open = not later and all(r["merged"] and r["pushed"] and r["clean"] for r in repos.values())
-    if before is None and nothing_open:
-        with open(state_file, "w") as f:
-            json.dump({"digest": digest, "signals": signals, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, f)
-        return 0
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with open(state_file, "w") as f:          # saved before waking Claude: the same values never wake it twice
         json.dump({"digest": digest, "signals": signals, "at": now}, f)
