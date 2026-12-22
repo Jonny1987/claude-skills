@@ -88,7 +88,7 @@ session, still had the old plugin copy and left the page alone; the page, the tw
 files and the checksum were then updated from the session that built this. And the row was titled
 with the session's id; the script now sends the first thing typed in the session as a stand-in
 title (`titleHint`), which the page shows until a refresh fills in the real one (checked with the
-stand-in database only).
+stand-in database only). Plugin 0.6.1.
 
 Not tested: listed in the README under "Not tested" (the saved plugin, what the apps show, a
 `--slug` build in a session, a refresh and the page on real data).
