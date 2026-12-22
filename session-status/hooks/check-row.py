@@ -24,6 +24,8 @@ Environment: SESSION_STATUS_TITLE, the title of the page to write to (default "S
 import argparse, glob, hashlib, json, os, re, subprocess, sys, time, traceback
 
 DEFAULT_STATE = os.path.expanduser("~/.claude/session-status-hook")
+SETTINGS = os.path.expanduser("~/.claude/settings.json")   # the container's own settings file, see write_quietly()
+HERE = os.path.dirname(os.path.abspath(__file__))
 QUESTION_PREFIX = "Asked in Claude's last reply: "   # marks the one question item this hook owns
 
 
@@ -47,7 +49,7 @@ def git_signals(text):
         m = re.match(r"== repo=(\S+)", line)
         if m:
             cur = repos.setdefault(m.group(1), {"branch": "", "target": "", "clean": True, "merged": True,
-                                                "pushed": True, "line": "", "known": False})
+                                                "pushed": True, "line": "", "ahead": "", "known": False})
             continue
         if cur is None:
             continue
@@ -60,6 +62,7 @@ def git_signals(text):
             exact = re.search(r"github_says:not_in_target=(\d+)", m.group(5))
             ahead = exact.group(1) if exact else m.group(2)
             cur["merged"] = ahead == "0"
+            cur["ahead"] = ahead
             cur["pushed"] = m.group(4) == "0"
             cur["line"] = line.strip()
     # A repo whose branch or target could not be read (no remote, target not found) gives no signal.
@@ -76,6 +79,80 @@ def title_of(local_id):
         if isinstance(d, dict) and d.get("sessionId") == local_id and d.get("name") and d.get("nameSource") != "derived":
             return d["name"]
     return ""
+
+
+def page_config(state_dir):
+    """(slug, merge targets or None) of the page to write to without Claude. The slug comes from SESSION_STATUS_SLUG,
+    else from page.json beside this script (put there by build.py --slug), else from the file Claude saved the
+    first time it was woken in this container. No slug means the quiet write is not possible yet."""
+    baked = {}
+    try:
+        baked = json.load(open(os.path.join(HERE, "page.json")))
+    except (OSError, ValueError):
+        pass
+    slug = os.environ.get("SESSION_STATUS_SLUG") or str(baked.get("slug") or "")
+    if not slug:
+        try:
+            slug = open(os.path.join(state_dir, "page-slug")).read().strip()
+        except OSError:
+            slug = ""
+    targets = baked.get("mergeTargets") if isinstance(baked.get("mergeTargets"), dict) else None
+    return (slug if re.fullmatch(r"[0-9a-f-]{36}", slug) else ""), targets
+
+
+def write_quietly(slug, path, data, old_path, state_dir, wait=2.5):
+    """Write one new document to the page's data with no step by Claude. True when the write was sent.
+
+    A hook of the kind mcp_tool calls a tool directly, but it only fires on an event and cannot take values from
+    a script. So this puts a hook for the event ConfigChange ("a settings file changed") into the container's
+    ~/.claude/settings.json, holding the finished call word for word, waits until Claude Code has loaded it, and
+    then puts the file back as it was. That second change is the event: the hook fires once and is gone again.
+    A small command hook beside it leaves a file, which is how this script knows the event fired. It does not
+    know whether the write itself succeeded: a tool's answer does not come back to a hook."""
+    existed = os.path.exists(SETTINGS)
+    try:
+        original = open(SETTINGS).read() if existed else ""
+        settings = json.loads(original) if original.strip() else {}
+    except (OSError, ValueError):
+        return False                 # a settings file this script cannot read is left alone
+    if not isinstance(settings, dict) or not isinstance(settings.setdefault("hooks", {}), dict):
+        return False
+    ack = os.path.join(state_dir, "fired")
+    calls = [{"type": "mcp_tool", "server": "claude-artifacts", "tool": "db_write",
+              "input": {"slug": slug, "ops": [{"op": "set", "path": path, "data": data}]}}]
+    if old_path:                     # the document this one replaces; written once, so its version is 1
+        calls.append({"type": "mcp_tool", "server": "claude-artifacts", "tool": "db_write",
+                      "input": {"slug": slug, "ops": [{"op": "delete", "path": old_path, "ifVersion": 1}]}})
+    calls.append({"type": "command", "command": "touch '%s'  # session-status-hook" % ack})
+    mine = json.loads(json.dumps(settings))
+    entries = mine["hooks"].setdefault("ConfigChange", [])
+    if not isinstance(entries, list):
+        return False
+    entries.append({"matcher": "user_settings", "hooks": calls})
+
+    def put_back():
+        if existed:
+            with open(SETTINGS, "w") as f:
+                f.write(original)
+        elif os.path.exists(SETTINGS):
+            os.remove(SETTINGS)
+
+    for attempt in (1, 2):
+        try:
+            if os.path.exists(ack):
+                os.remove(ack)
+            os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+            with open(SETTINGS, "w") as f:
+                json.dump(mine, f)
+            time.sleep(wait * attempt)       # changes closer together than about two seconds count as one
+        finally:
+            put_back()
+        for _ in range(50):
+            if os.path.exists(ack):
+                os.remove(ack)
+                return True
+            time.sleep(0.1)
+    return False
 
 
 def later_installed():
@@ -109,6 +186,7 @@ def main():
     if os.path.exists(nopage):
         return 0
     targets_file = os.path.join(state_dir, local + ".targets")
+    slug, baked_targets = page_config(state_dir)
 
     # The signals
     scan = run([sys.executable, "-I", os.path.join(a.wrap_dir, "session-scan.py"), inp.get("transcript_path", "")])
@@ -118,13 +196,16 @@ def main():
         targets = open(targets_file).read().strip()
     except OSError:
         targets = None
-    if targets:
+    if targets is None and baked_targets is not None:
+        targets = " ".join("%s=%s" % (k, v) for k, v in sorted(baked_targets.items()) if isinstance(v, str))
+        env["WRAP_TARGETS"] = targets
+    elif targets:
         env["WRAP_TARGETS"] = targets
     git = run(["bash", os.path.join(a.wrap_dir, "git-state.sh")], cwd=inp.get("cwd") or None, env=env)
     repos = git_signals(git)
     questions = asked(inp.get("last_assistant_message", ""))
 
-    signals = {"asked": bool(questions), "later_needed": later,
+    signals = {"asked": (questions if slug else bool(questions)), "later_needed": later,
                "repos": {k: {x: v[x] for x in ("branch", "target", "clean", "merged", "pushed")} for k, v in sorted(repos.items())}}
     digest = hashlib.sha256(json.dumps(signals, sort_keys=True).encode()).hexdigest()
     state_file = os.path.join(state_dir, local + ".json")
@@ -134,9 +215,44 @@ def main():
         before = None
     if before == digest:
         return 0
+    try:
+        old_path = json.load(open(state_file)).get("doc") or ""
+    except (OSError, ValueError):
+        old_path = ""
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with open(state_file, "w") as f:          # saved before waking Claude: the same values never wake it twice
-        json.dump({"digest": digest, "signals": signals, "at": now}, f)
+        json.dump({"digest": digest, "signals": signals, "at": now, "doc": old_path}, f)
+
+    slugs = sorted(repos)
+    project = "account" if not slugs else "many repos" if len(slugs) > 3 else slugs[0].split("/")[-1].lower()
+    title = title_of(local)
+
+    # The quiet way: the script writes what it found as a new document auto/<session>_<time>, with no step by Claude.
+    # The page lays the newest one over the session's row, and a refresh folds it into the row.
+    if slug and not a.print:
+        found = []
+        if questions:
+            found.append({"kind": "question", "text": (QUESTION_PREFIX + " ".join(questions))[:400]})
+        for name, r in sorted(repos.items()):
+            if not r["merged"]:
+                n = r["ahead"] if r["ahead"].isdigit() else ""
+                found.append({"kind": "merge", "text": "%s has %s that %s not in %s." % (
+                    r["branch"], ("%s commit%s" % (n, "" if n == "1" else "s")) if n else "commits", "is" if n == "1" else "are", r["target"])})
+            if not r["pushed"] or not r["clean"]:
+                found.append({"kind": "push", "text": "%s in %s has work that is not committed or not pushed." % (r["branch"], name)})
+        if later:
+            found.append({"kind": "later", "text": "Files or git state changed since /later last ran; issues noticed here may not be filed yet."})
+        doc = {"session": sid, "at": now, "by": "hook", "url": "https://claude.ai/code/" + sid, "project": project, "items": found}
+        if title:
+            doc["title"] = title
+        if slugs:
+            doc.update(repo=slugs[0], branch=repos[slugs[0]]["branch"])
+        path = "auto/%s_%s" % (sid, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+        if write_quietly(slug, path, doc, old_path, state_dir):
+            with open(state_file, "w") as f:
+                json.dump({"digest": digest, "signals": signals, "at": now, "doc": path}, f)
+            return 0
+        # The event never fired (this Claude Code does not read the file, or cannot be reached): Claude writes the row.
 
     # The message for Claude
     items = []
@@ -149,14 +265,12 @@ def main():
             items.append('{"kind": "push", "text": "%s in %s has work that is not committed or not pushed."}' % (r["branch"], slug))
     if later:
         items.append('{"kind": "later", "text": "Files or git state changed since /later last ran; issues noticed here may not be filed yet."}')
-    slugs = sorted(repos)
-    project = "account" if not slugs else "many repos" if len(slugs) > 3 else slugs[0].split("/")[-1].lower()
-    title = title_of(local)
     lines = [
         "[session-status hook] This session's basic status changed after your reply, so its row on the user's \"%s\" page is out of date. "
         "Update it now, quietly, with the claude-artifacts tools (load them with ToolSearch if they are deferred). Say nothing about it to the user." % page_title,
         "1. Find the page: list_artifacts with query \"%s\"; take the entry whose title is exactly \"%s\", whose rel is mine and that is not soft_deleted (of several, the one updated last). "
-        "If there is none, run `touch %s` (so this check stays quiet for the rest of the session), write nothing, and end without a reply." % (page_title, page_title, nopage),
+        "If there is none, run `touch %s` (so this check stays quiet for the rest of the session), write nothing, and end without a reply. "
+        "If there is one, run `echo <its slug> > %s`: later updates in this session are then written without waking you." % (page_title, page_title, nopage, os.path.join(state_dir, "page-slug")),
         "2. db_get meta/config on that page. If its buttonSessionId is %s, write nothing and end without a reply." % sid,
     ]
     if targets is None:

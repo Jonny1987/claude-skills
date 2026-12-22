@@ -177,7 +177,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
     { id: "unwrapped", label: "not wrapped", tone: "unk", test: function (s) { return s.state === "unwrapped"; } }
   ];
 
-  var sessions = [];        // plain copies of the stored rows
+  var sessions = [];        // the rows shown: the stored rows with the hook's quiet writes laid over them
+  var stored = [];          // plain copies of the stored rows
+  var autos = [];           // the hook's quiet writes, collection "auto"
   var meta = null;          // the last-refresh record, meta/refresh
   var config = null;        // the settings, meta/config: { taskId, sessionId }. Written by /sessions setup.
   var configLoaded = false;
@@ -213,6 +215,46 @@ code { font-family: var(--font-mono); font-size: .92em; }
       project: str(d.project) || "account", state: state, items: items, note: str(d.note),
       branch: str(d.branch), lastActivity: str(d.lastActivity), checkedAt: str(d.checkedAt), by: str(d.by)
     };
+  }
+
+  // The Stop hook's quiet writes. The hook cannot change a row, so each time a session's basic status changes it
+  // adds a document auto/<session>_<time> instead. The newest one per session is laid over that session's row
+  // here, by the same rule the hook's writes always followed: it replaces the row's merge, push and later items
+  // and the hook's own question item, and keeps everything else. A row written after it (by /wrap or a refresh,
+  // which folds these documents in) wins. The Refresh button's own session never gets a row.
+  var HOOK_QUESTION = "Asked in Claude's last reply: ";
+  function overlay(rows, autos, buttonId) {
+    var newest = {};
+    autos.forEach(function (a) {
+      var sid = str(a.session), at = str(a.at);
+      if (!/^session_[A-Za-z0-9]+$/.test(sid) || isNaN(Date.parse(at)) || sid === buttonId) return;
+      if (!newest[sid] || Date.parse(at) >= Date.parse(str(newest[sid].at))) newest[sid] = a;
+    });
+    var seen = {};
+    var out = rows.map(function (r) {
+      seen[r.id] = true;
+      var a = newest[r.id];
+      if (!a || Date.parse(r.checkedAt) >= Date.parse(str(a.at))) return r;
+      return laid(r, a);
+    });
+    Object.keys(newest).forEach(function (sid) {
+      if (!seen[sid]) out.push(laid(normalise(sid, { state: "unwrapped" }), newest[sid]));
+    });
+    return out;
+  }
+  function laid(r, a) {
+    var kept = r.items.filter(function (i) {
+      return !(i.kind === "merge" || i.kind === "push" || i.kind === "later" ||
+               (i.kind === "question" && i.text.indexOf(HOOK_QUESTION) === 0));
+    });
+    var n = normalise(r.id, {
+      title: str(a.title) || (r.title !== r.id ? r.title : ""), url: str(a.url) || r.url,
+      project: str(a.project) || r.project, branch: str(a.branch) || r.branch, items: a.items,
+      note: r.note, lastActivity: a.at, checkedAt: a.at, by: "hook"
+    });
+    n.items = kept.concat(n.items);
+    n.state = n.items.length ? "open" : r.state === "wrapped" ? "wrapped" : "unwrapped";
+    return n;
   }
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -464,8 +506,15 @@ code { font-family: var(--font-mono); font-size: .92em; }
       if (!loaded) say("The saved list can't be reached yet. It will appear here as soon as the connection answers.");
     }, 10000);
 
+    db.collection("auto").onSnapshot(function (snap) {
+      autos = snap.docs.map(function (d) { return d.data() || {}; });
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
+      if (loaded) render();
+    }, function () {});
+
     db.collection("sessions").onSnapshot(function (snap) {
-      sessions = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
+      stored = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
       if (!snap.metadata || !snap.metadata.fromCache || sessions.length) { loaded = true; clearTimeout(slow); }
       render();
     }, function () {
@@ -489,6 +538,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
       };
       if (!snap.metadata || !snap.metadata.fromCache || snap.exists) configLoaded = true;
       showButton();
+      sessions = overlay(stored, autos, config ? config.sessionId : "");
       if (loaded) render();
     }, function () { configLoaded = true; showButton(); });
   }
