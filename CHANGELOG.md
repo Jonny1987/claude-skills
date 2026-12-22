@@ -26,6 +26,26 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### global-rules: the loader's two warnings were tried in real sessions
+
+The loader change earlier today was tested by running the script. What a session makes of its
+output was not. It was tried afterwards in Claude Code 2.1.354, in sessions on Haiku started from
+the terminal with the plugin loaded, each with a made-up rules file whose last rule holds a
+secret word. No file changed; this entry records the result.
+
+- **Tested:**
+  - The old loader, with rules of 11,780 characters: Claude could not give the secret word. It
+    saw the rules up to about their 2,000th character and the path of a file. This is the
+    failure the change guards against, and it is as the documentation describes it.
+  - The new loader, same rules: Claude gave the secret word, said it had read the saved file to
+    find it, and quoted the note that told it to.
+  - The new loader, with rules of 9,316 characters: Claude gave the secret word without reading
+    a file, and quoted the closing warning.
+  - The new loader, with rules of 4,917 characters: the secret word, and no note.
+- **Not yet tested:** the same in a cloud session, and on a model other than Haiku. Each case
+  was run once. In the over-long case Claude was asked for the secret word, which may have made
+  it more willing to read the file than it would be in an ordinary session.
+
 ### backlog-review, site-review, todo-agents: they start only when I type their name
 
 Claude sees the description of every installed skill in every session and may start a skill by
@@ -165,9 +185,10 @@ chat.
   came first. It was also run with a download that fails (the bundled copy and its note were
   printed) and with an error page in place of the rules (the bundled copy again), and against
   `main` (9,014 characters, no warning). The two documentation passages were read word for word.
-- **Not yet tested:** what a session really receives when a hook prints more than 10,000
-  characters, and whether Claude then reads the saved file as the note asks. Both would need a
-  new session started with an over-long rules file.
+- **Not yet tested when this was committed:** what a session really receives when a hook prints
+  more than 10,000 characters, and whether Claude then reads the saved file as the note asks. Both
+  were tried later the same day: see "global-rules: the loader's two warnings were tried in real
+  sessions" above.
 
 ### global-rules: the section on testing and finishing a card is gone, because todo holds it
 
