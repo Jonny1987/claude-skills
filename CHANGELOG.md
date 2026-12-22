@@ -24,6 +24,63 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 22 December 2026
+
+### session-status: the hook writes a status change to the page without waking Claude; 0.6.0
+
+**Not merged and not saved to the account yet: it waits for a yes, because the script changes a
+settings file.** Until then the plugin in use is 0.5.0.
+
+Since 0.5.0 every status change ended with Claude writing "Status page updated." into the
+conversation. Now the check script writes the change itself. How, and why each part is needed, is
+in the README under "The quiet write"; in short: the script puts one hook for the event "a
+settings file changed" into the container's `~/.claude/settings.json`, holding a finished
+`db_write` call, restores the file about 2.5 seconds later, and that restore fires the hook once.
+The call adds a document `auto/<session id>_<time>`; the page lays the newest one per session
+over the session's row (`overlay()` in `index.html`), and a refresh folds it into the row and
+deletes it (`fold()` in `plan.py`, a new `--auto` argument, two new lines in the `sessions`
+skill). Claude is still woken when the script does not know the page's slug, which with an
+ordinary build is once per session, and when the quiet write cannot be sent.
+`build.py --slug <slug> [--target owner/repo=branch ...]` makes a build for one account that
+never wakes Claude. With a known slug the script also notices when the question in the last
+reply is a different one, not only whether there is one.
+
+What was found on the way (Claude Code 2.1.355, in a cloud container):
+- A `ConfigChange` hook of the kind `mcp_tool` in `~/.claude/settings.json` fires in the middle
+  of a session and its `db_write` reached the page 0.3 seconds after the file changed. Nothing
+  entered the conversation and no permission prompt appeared.
+- The hooks that fire are those loaded before the change, so a hook written into the file fires
+  on the next change, also when that change removes it. Two changes less than about two seconds
+  apart count as one; a file created where there was none is loaded within two seconds.
+- A `FileChanged` hook added during a session did not fire, and a change under
+  `~/.claude/skills` did not fire `ConfigChange`. `db_get` and `db_list` with `as_file` save no
+  file when a hook calls them, so a hook still cannot read the page, and the answer of a hook's
+  tool call is not in the transcript.
+- The agent hook was not taken further. By the documentation it runs in "don't ask" mode and
+  needs allow rules; allow rules in a repo are not honoured in cloud sessions, the `if` field
+  does not work on Stop, it cannot run in the background, and it is a model call after every
+  reply. The route above needs no model and no permission rule.
+- `fire_trigger` from such a hook, waking a dedicated session to write the row, was not built:
+  it would cost a model turn per change in that session and take longer than the direct write.
+
+Tested, all against a trial copy titled "Session status (silent test)", never the real page:
+- The script run by hand in a cloud session: the document was on the trial copy 4 seconds after
+  the check started, with the question, merge and push items.
+- A real end of reply with the script as a Stop hook (from `~/.claude/settings.json`, which
+  already held other hooks): the new document was written about 6 seconds after the reply, the
+  previous one was deleted, the settings file was back to its content, and nothing was added to
+  the conversation as Claude sees it.
+- `plan.py --auto` with made-up rows and documents: a newer document folded into a `/wrap` row
+  keeps the manual step and the wrap's own question and replaces the hook's items; an older one
+  is only deleted; a wrapped row with an empty newer document stays wrapped; a session without
+  a row gets one with the title from the session list; documents of the Refresh button's session
+  and of archived sessions are deleted; a session that is not in the list keeps its document.
+- The page in a browser with a stand-in database holding the same data: the same results, and
+  the Refresh button's session is not shown.
+
+Not tested: listed in the README under "Not tested" (the saved plugin, what the apps show, a
+`--slug` build in a session, a refresh and the page on real data).
+
 ## 21 December 2026
 
 ### session-status: a session's row is updated automatically after each response

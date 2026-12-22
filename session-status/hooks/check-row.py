@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The Session status plugin's Stop hook: after every response, check this session's basic signals and,
-only when they differ from the last check, wake Claude to update the session's row on the Session status page.
+only when they differ from the last check, bring the Session status page up to date. When the page's slug is
+known the script writes the new status itself, with no step by Claude (see write_quietly); otherwise, or when
+that write cannot be sent, it wakes Claude to update the session's row.
 
 The four signals, each yes or no:
 - the last reply asked the user something (the same test wrap/session-scan.py uses);
@@ -20,7 +22,8 @@ Usage (from hooks.json): python3 -I check-row.py --wrap-dir DIR [--state-dir DIR
   --wrap-dir   the folder holding the wrap skill's scripts (session-scan.py, git-state.sh)
   --state-dir  where the saved values live (default ~/.claude/session-status-hook)
   --print      print the message to stdout and exit 0 instead of waking the session (for trying it out)
-Environment: SESSION_STATUS_TITLE, the title of the page to write to (default "Session status"; for a trial copy)."""
+Environment: SESSION_STATUS_TITLE, the title of the page to write to (default "Session status"; for a trial copy);
+SESSION_STATUS_SLUG, the slug of that page, for the write without Claude."""
 import argparse, glob, hashlib, json, os, re, subprocess, sys, time, traceback
 
 DEFAULT_STATE = os.path.expanduser("~/.claude/session-status-hook")

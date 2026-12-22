@@ -1,5 +1,5 @@
 {
   "name": "session-status",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A dashboard of your Claude Code cloud sessions and what is still open in each. /sessions setup creates the page, /sessions refreshes it, and /wrap closes out a session and records it there."
 }

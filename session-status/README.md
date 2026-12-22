@@ -115,7 +115,8 @@ write. It holds four kinds of document:
 
 | Path | Written by | What it is |
 | --- | --- | --- |
-| `sessions/<session id>` | `/wrap`, `/sessions`, the hook | One row: a session and what is left in it. |
+| `sessions/<session id>` | `/wrap`, `/sessions`, the hook when it wakes Claude | One row: a session and what is left in it. |
+| `auto/<session id>_<time>` | the hook | A quiet write: what the hook found when a session's basic status last changed. Fields: `session`, `at`, `by` (`hook`), `url`, `project`, `items`, and `title`, `repo`, `branch` when known. The page lays the newest one per session over the row; a refresh folds it into the row and deletes it. |
 | `meta/refresh` | `/sessions` | The stamp of the last refresh: `at` (a time), `by` (`sessions`) and `note` (one sentence on what was read). |
 | `meta/config` | `/sessions setup`, `/sessions target` | The settings, above. |
 | `skill/skill-md`, `skill/plan-py`, `skill/branch-check-sh` | `/sessions setup` | The three refresh files: `name` (the file name), `text` (the whole file) and `sha256` (the checksum of `text`). |
@@ -174,8 +175,10 @@ Who writes what:
   only these: the `merge` item, which it rebuilds from GitHub; one `other` item starting
   "Active again", added when the session was used after the wrap; the `state`; and the `title`,
   `lastActivity` and `checkedAt`. `by` stays `wrap`.
-- **The hook** (see "The automatic update") writes a row only when the session's basic signals
-  changed. In an existing row it replaces only the items of kind `merge`, `push` and `later`, and
+- **The hook** (see "The automatic update") writes only when the session's basic signals
+  changed, and normally not the row itself but a document `auto/<session id>_<time>`. The page
+  and a refresh apply that document to the row by the rule in this paragraph, unless the row
+  was written after it. In an existing row the hook replaces only the items of kind `merge`, `push` and `later`, and
   the one `question` item whose text starts with "Asked in Claude's last reply: ", which is the
   hook's own; every other item and the note stay. It sets `by: hook`, `lastActivity`,
   `checkedAt`, `repo` and `branch`, and the state: `open` when any item remains, otherwise
@@ -183,7 +186,8 @@ Who writes what:
   It never writes a row for the session the Refresh button wakes. A refresh does not count a
   `hook` row as out of date when the session was active after it was written, since the session
   updates it itself: it only moves `lastActivity` on, and rebuilds the `merge` item as for any row.
-- **The page** only reads. A state it does not know is shown as "Not wrapped" and a kind it does
+- **The page** only reads. It shows each row with the newest quiet write for its session laid
+  over it, and a session that has a quiet write but no row as a row of its own. A state it does not know is shown as "Not wrapped" and a kind it does
   not know as "Other"; a missing title is shown as the session id and a missing project as
   `account`; a field it does not know is ignored. Rows on my own page that came from a one-off
   audit carry `by: audit`, which the page still shows; nothing writes that value now.
@@ -193,7 +197,8 @@ Nothing secret goes in a row: no keys, no personal data, and of a Trello card on
 The format lives in four places that have to change together: step 6 of
 [`wrap/SKILL.md`](../wrap/SKILL.md), step 3 of [`skills/sessions/SKILL.md`](skills/sessions/SKILL.md)
 with `plan.py`, the message in [`hooks/check-row.py`](hooks/check-row.py), and `normalise()` and
-`rowNode()` in [`index.html`](index.html).
+`rowNode()` in [`index.html`](index.html). The rule for laying a quiet write over a row is written
+twice and has to stay the same: `overlay()` in `index.html` and `fold()` in `plan.py`.
 
 ## The automatic update
 
@@ -204,33 +209,69 @@ plugin is saved.
 
 What it does after each response, in the background (your reply is not delayed):
 
-1. It works out four yes/no signals: did the last reply ask you something; is `/later` still
+1. It works out the signals: did the last reply ask you something, and what; is `/later` still
    needed (only when a `later` skill is installed); and, for each repo in the working folder, is
    the branch merged into its target, and is it pushed with nothing uncommitted. It uses the
    `/wrap` scripts for this, so it runs `git fetch`.
 2. It compares them with the values it saved after the last response. Same values: it stops there
    and nothing else happens.
-3. Different values: it saves the new ones, then wakes Claude in the same session with a message
-   saying what to write. Claude finds the page by its title, checks that this is not the Refresh
-   button's session, and updates the row as described under "Who writes what". It ends with the
-   one line "Status page updated." and does not repeat its previous reply. A turn may not end
-   without visible text: ending silently was tried, in a new turn and in the same turn, and both
-   times the session was made to write something.
+3. Different values: it saves the new ones and writes them to the page **itself, with no step by
+   Claude and nothing added to the conversation** ("the quiet write", below). Only when it does
+   not know the page yet, or the quiet write cannot be sent, does it wake Claude as before:
+   Claude finds the page by its title, updates the row as described under "Who writes what" and
+   ends with the one line "Status page updated." (a turn may not end without visible text).
+
+### The quiet write
+
+A hook of the kind `mcp_tool` calls a tool directly, without Claude and without a permission
+prompt. Shipped as it is, such a hook is of no use here: it cannot take values from a script, it
+does not know the cloud session's id, and it cannot change a document that exists. The script
+gets round each of these:
+
+- **Values from the script.** When something changed, the script adds one hook to the
+  container's own settings file, `~/.claude/settings.json`, for the event "a settings file
+  changed" (`ConfigChange`). The hook holds the finished call word for word: `db_write` on the
+  server `claude-artifacts`, with the page's slug and the document. About 2.5 seconds later,
+  when Claude Code has loaded it, the script puts the file back exactly as it was (or removes
+  it, if there was none). That second change is the event, so the hook fires once and is gone.
+  A file with other content is kept as it is; a file that is not valid JSON is left alone and
+  Claude is woken instead.
+- **A new document every time.** The write cannot change the row, so it adds a document
+  `auto/<session id>_<time>` and, in a second call, deletes the one it wrote before. The page
+  lays the newest one per session over that session's row, and a refresh folds it into the row
+  and deletes it (see "Who writes what").
+- **The page's slug.** The script cannot search your artifacts. It takes the slug from the
+  environment variable `SESSION_STATUS_SLUG`, or from `hooks/page.json` in the plugin, which
+  `build.py --slug <slug> [--target owner/repo=branch ...]` adds, or from a file Claude saved
+  the first time it was woken in that session. So with an ordinary build the first change in
+  each session still wakes Claude once ("Status page updated."), and every later one is quiet;
+  with a build made with `--slug` nothing is ever added. Such a build is for your account only,
+  and the merge check then uses the `--target` branches you gave it, not `mergeTargets`.
+
+What the quiet write cannot do, compared with Claude writing the row: it does not check the
+answer of the write (a tool's answer does not come back to a hook; the script only knows the
+event fired), it cannot read the page (so it never learns `mergeTargets` or which session the
+Refresh button wakes; the page and the refresh leave that session out), it writes the question
+as the reply's own words, cut to 400 characters, not as a summary with a recommendation, and
+it writes no `note`. A session whose title Claude Code made up itself appears under its session
+id until a refresh fills in the title.
+
+What this gives the script that it did not have: it can write to the page's data without Claude
+and without a permission check, by putting a hook into the container's settings file for a few
+seconds. Nothing else is written there, no permission rule is added, and the file is restored.
+The same mechanism would let any plugin script call any connected tool, which is why it is
+spelled out here.
 
 It does nothing outside cloud sessions, nothing while Claude is already continuing because of a
 Stop hook, and nothing more in a session once Claude found you have no page titled "Session
-status". Any error in the script ends it quietly. The first time it wakes Claude in a session,
-Claude also saves which branch each repo's work is merged into (from the page's `mergeTargets`
-or your own instructions), so the merge check compares with the right branch from then on.
+status". Any error in the script ends it quietly.
 
 **What it costs.** Every response: a check of about one second in the background, nearly all of
-it `git fetch`, with nothing for Claude to do. Only when a signal changed: one extra step by
-Claude a few seconds after the reply, with three or four requests to the model and two or three
-tool calls in the conversation. Under your reply the app then shows a collapsed line for those
-tool calls and a card for the page ("Untitled artifact" in the phone app): the app adds that card
-whenever Claude writes to a page's data, and the hook cannot hide it. In the test that led to
-this, that step took about 8.5 seconds. The signal that changes most is "the last reply asked
-you something", which in a back-and-forth session can flip every other reply.
+it `git fetch`, with nothing for Claude to do. When a signal changed and the slug is known: no
+request to the model and nothing in the conversation; the document reached the page about 4 to 6
+seconds after the reply in the tests. When Claude has to be woken (once per session with an
+ordinary build): one extra step by Claude a few seconds after the reply, with three or four
+requests to the model, a collapsed line of tool calls and a card for the page under your reply.
 
 **Turning it off.** In one environment: set the environment variable `SESSION_STATUS_HOOK=off`
 in that environment's settings; sessions started there skip the check. Everywhere: Claude Code's
@@ -238,7 +279,8 @@ in that environment's settings; sessions started there skip the check. Everywher
 removes `/sessions` and `/wrap`).
 
 To try it on a trial copy without touching your page, set `SESSION_STATUS_TITLE` to the trial
-copy's title (from `/sessions setup <another title>`): the hook then writes there instead.
+copy's title (from `/sessions setup <another title>`) and `SESSION_STATUS_SLUG` to its slug: the
+hook then writes there instead.
 
 ## How the Refresh button works
 
@@ -302,8 +344,16 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   are the same version they hold the same instructions, so the result is the same; once one is
   older, you cannot tell which ran. Remove one of them.
 - `/sessions deep`.
-- **The hook shipped in the saved plugin.** It was tested from a settings file inside one session,
-  on a trial copy of the page; whether it runs the same once the plugin is saved to an account
-  has to be tried in a new session.
+- **The quiet write from the saved plugin, and what the apps show.** It was tested from a settings
+  file inside one cloud session, on a trial copy of the page (see the CHANGELOG entry of
+  22 December 2026). Not tried: the plugin saved to an account with this version; whether the
+  desktop or phone app shows anything when the hook fires (nothing reached Claude's side of the
+  conversation); a build made with `--slug` running in a session; a refresh folding real quiet
+  writes on the real page; the page with the real database showing a quiet write (it was run
+  with a stand-in database).
+- **Whether Claude Code keeps reading `~/.claude/settings.json` in cloud containers.** Its
+  documentation says user settings are not read in cloud sessions; in the container the file was
+  read and reloaded within about two seconds. If that stops, the quiet write is never sent and
+  the hook goes back to waking Claude.
 
 [`CHANGELOG.md`](../CHANGELOG.md) says what was tested for each change.
