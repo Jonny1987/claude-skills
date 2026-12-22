@@ -24,6 +24,51 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 22 December 2026
+
+### later, todo, todo-agents: the global rules say how a card is filed, and the skills no longer disagree
+
+How an issue becomes a Trello card was written down twice: in `global-rules/rules.md`, under
+"Issues outside the current task", and in `later/SKILL.md`. The two disagreed in four places.
+`later` put cards on "the obvious intake list" and set no labels; the rules ask for To Do or
+Backlog and a Claude or Manual label on every card. `later` gave six points for each issue in the
+chat; the rules ask for two or three sentences. And `later`, `todo` and `todo-agents` all made
+their Trello calls in the main chat, which the rules forbid. The rules won only because they
+carried sentences saying they overrule the skills, so Claude had to hold both texts and work out
+which applied, and every change to how cards are filed had to be made in two places.
+
+The rules stay where they are, because they also apply when an issue is flagged in the middle of
+a session, with no skill running. The skills changed instead:
+
+- `later/SKILL.md` no longer says how to explain an issue, find the board, pick the list, label
+  the card or write its description. A new section near the top, "The user's global rules say
+  how", lists what it takes from the rules, and says to ask once where the rules leave something
+  out. Its steps went from six to four: collect, explain and ask, create, report. The two points
+  about recommendations on a card stay in the skill, since the rules don't have them.
+- `todo/SKILL.md` and `todo-agents/SKILL.md` each gained a line saying that Trello calls are made
+  the way the global rules say. `todo-agents` no longer says "Only this session touches Trello",
+  which contradicted the rule that sends Trello calls to a helper agent; it now says the two
+  workers never touch Trello.
+- `wrap/SKILL.md` pointed at "steps 3 to 5 of the later skill" for creating cards. That is step 3
+  now.
+- `global-rules/rules.md` lost the three sentences that only existed to overrule `later`: "here
+  and in /later", "This is me asking for labels, in /later too", and "This overrides a skill that
+  asks for more in the chat, /later included". Nothing else in the rules changed.
+
+The cost is that `later` now leans on the rules, as `todo` already did for the board. Its
+`README.md` lists what the rules have to cover. The `README.md` files of `todo` and `todo-agents`
+say where the Trello calls come from.
+
+`later`, `todo` and `todo-agents` need installing again before sessions get the new text, and so
+does the `session-status` plugin, which carries `wrap`. The rules reach sessions once this is on
+`main`. Install the skills first: a session with the new rules and the old `later` would again
+read "no labels" in the skill, with nothing in the rules to overrule it.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 8,875 characters.
+  Each changed file was read through after the change. `session-status/build.py` still builds
+  the plugin with the changed `wrap`.
+- **Not yet tested:** a `/later`, `/todo`, `/todo-agents` or `/wrap` run with the new text.
+
 ## 21 December 2026
 
 ### global-rules: finished work is merged into development, without a pull request

@@ -86,7 +86,7 @@ or drop it. With the `later` skill there is a fourth choice, make it a card, and
 question the user doesn't want to decide now, so that it leaves this chat. Whatever is left for later stays an open
 item in steps 6 and 7.
 Carry out what was agreed, one item at a time, and verify each (a merge counts once `git-state.sh` shows 0 for that branch).
-Cards are created as steps 3 to 5 of the later skill say.
+Cards are created as step 3 of the later skill says.
 
 ## 6. Record the status (only with a dashboard)
 Skip this step, without saying so, when step 0 found no dashboard. With a dashboard, each session has one row: the

@@ -11,8 +11,9 @@ to pick up To Do tasks goes to `todo`.
 ## How it differs from `todo`
 
 - **The main session doesn't read code, edit files or review changes.** It reads the board,
-  writes the brief for each agent, talks to you and updates Trello. Only the main session touches
-  Trello.
+  writes the brief for each agent, talks to you and updates Trello. The two workers never touch
+  Trello. Who makes the Trello calls is taken from your global rules (mine send them to a helper
+  agent, so that cards stay off the screen); without such a rule the main session makes them.
 - **An implementer does the card.** It works on a new branch for the card, commits as it goes,
   keeps a notes file outside the repo, runs the tests that cover the change, and reports back in
   a few lines. If it needs an answer only you can give, it stops and the main session asks you.

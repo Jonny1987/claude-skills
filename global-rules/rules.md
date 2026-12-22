@@ -18,7 +18,7 @@ When you notice a bug, code smell, or other problem outside the current task:
   If I say no or don't answer, move on; /later can still sweep the conversation for it.
 - Board: the Trello board whose name is the same as or similar to this repo's name. Tell me which board you picked.
   If there is no single clear match, show me the candidates and ask.
-- List: suggest To Do or Backlog for every issue, here and in /later. It is only a suggestion: I decide,
+- List: suggest To Do or Backlog for every issue. It is only a suggestion: I decide,
   and I may change it before the cards are created.
   - To Do: needs doing now. Nothing is left to decide and the project is better for having it at its current stage.
   - Backlog: could wait or should wait. It might never be done, or the decision is better made later, for example
@@ -28,8 +28,8 @@ When you notice a bug, code smell, or other problem outside the current task:
     will use it goes in To Do. A completely new thing that users might not need goes in Backlog.
   - If you can't tell what stage the project is at or what it does today, ask once per session.
   - If the board lacks one of the two lists, say so and ask where the card goes. Don't create lists unless asked.
-- Label: suggest Claude or Manual for every issue as well, and attach that label to the card. This is me asking
-  for labels, in /later too. If the board lacks them, create them (Claude blue, Manual orange) and tell me.
+- Label: suggest Claude or Manual for every issue as well, and attach that label to the card.
+  If the board lacks them, create them (Claude blue, Manual orange) and tell me.
   - Claude: a session can finish it from the repo with the access it has.
   - Manual: it needs me, for example an account dashboard, credentials or payments, a product or design decision,
     or testing by hand. Split a mixed task into two cards if the parts separate; if not, use Manual and note Claude's part.
@@ -71,8 +71,7 @@ When I ask to get, pick up or work on tasks from the To Do list, use the /todo s
 - Use what you read to do the work, and tell me the outcome in a sentence: which cards you created or moved and where
   (names and links), or that a card for this already exists (name and link).
 - When you ask me which issues should become cards, explain each one in two or three plain sentences, as under
-  "Issues outside the current task". The full description goes on the card only. This overrides a skill that asks
-  for more in the chat, /later included.
+  "Issues outside the current task". The full description goes on the card only.
 - Show a card's text only when I ask to see that card.
 
 ## Which model does what

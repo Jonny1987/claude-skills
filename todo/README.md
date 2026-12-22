@@ -25,7 +25,9 @@ session, and works on the ones you pick, one at a time.
 
 ## What it needs
 
-- **The Trello connector**, so Claude can read and move cards.
+- **The Trello connector**, so Claude can read and move cards. If your global rules say who makes
+  the Trello calls and how much of a card may appear in the chat (mine send the calls to a helper
+  agent), the skill follows them; without such a rule the session makes the calls itself.
 - **A rule that says which board belongs to a repo.** The skill doesn't hold that rule itself. It
   expects to find it in your global instructions for Claude. Mine is in
   [`global-rules/rules.md`](../global-rules/rules.md): the board whose name is the same as or
