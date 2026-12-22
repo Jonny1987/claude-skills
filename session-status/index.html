@@ -103,6 +103,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .row[data-state="open"] { border-left-color: var(--need); }
 .row[data-state="working"] { border-left-color: var(--run); }
 .row[data-state="wrapped"] { border-left-color: var(--ok); }
+.row[data-state="archived"] { border-left-color: var(--line); }
 .row .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .row a.title { color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .row a.title:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
@@ -111,6 +112,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .pill[data-state="unwrapped"] { background: var(--unk-tint); color: var(--unk); }
 .pill[data-state="working"] { background: var(--run-tint); color: var(--run); }
 .pill[data-state="wrapped"] { background: var(--ok-tint); color: var(--ok); }
+.pill[data-state="archived"] { background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .meta { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .meta .mono { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
 .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -126,6 +128,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 details.done { border-top: 1px solid var(--line); padding-top: 14px; }
 details.done summary { cursor: pointer; font-weight: 600; }
 details.done .rows { margin-top: 10px; }
+details.done + details.done { margin-top: -6px; }
 .msg { background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; padding: 16px; color: var(--muted); margin: 0; }
 .msg b { color: var(--ink); }
 footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
@@ -144,6 +147,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     </div>
     <p class="stamp" id="stamp">Loading the list…</p>
     <p class="stamp" id="refresh-note" role="status" hidden></p>
+    <p class="stamp" id="light-note" role="status" hidden></p>
   </header>
 
   <section class="counts" id="counts" aria-label="Filter by what is left" hidden></section>
@@ -157,8 +161,13 @@ code { font-family: var(--font-mono); font-size: .92em; }
     <div class="rows" id="done-rows"></div>
   </details>
 
+  <details class="done" id="archived" hidden>
+    <summary id="archived-summary">Archived</summary>
+    <div class="rows" id="archived-rows"></div>
+  </details>
+
   <footer>
-    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-light" hidden>When you open this page and nothing was checked for 30 minutes, it asks that session (below) for a light check by itself: archived sessions move to "Archived", deleted ones are removed and new ones added, without checking branches. It takes a few minutes and uses a little of your usage. </span><span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
     <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
   </footer>
 </div>
@@ -166,8 +175,8 @@ code { font-family: var(--font-mono); font-size: .92em; }
 <script>
 (function () {
   "use strict";
-  var STATE_LABEL = { open: "Needs you", unwrapped: "Not wrapped", working: "Working", wrapped: "Safe to archive" };
-  var STATE_ORDER = { open: 0, working: 1, unwrapped: 2, wrapped: 3 };
+  var STATE_LABEL = { open: "Needs you", unwrapped: "Not wrapped", working: "Working", wrapped: "Safe to archive", archived: "Archived" };
+  var STATE_ORDER = { open: 0, working: 1, unwrapped: 2, wrapped: 3, archived: 4 };
   var KIND_LABEL = { question: "Question", merge: "Not merged", push: "Not pushed", later: "Issues to file", manual: "Manual step", other: "Other" };
   var COUNTS = [
     { id: "question", label: "with a question for you", tone: "need", test: function (s) { return hasKind(s, "question"); } },
@@ -181,7 +190,8 @@ code { font-family: var(--font-mono); font-size: .92em; }
   var stored = [];          // plain copies of the stored rows
   var autos = [];           // the hook's quiet writes, collection "auto"
   var meta = null;          // the last-refresh record, meta/refresh
-  var config = null;        // the settings, meta/config: { taskId, sessionId }. Written by /sessions setup.
+  var light = null;         // the last light check, meta/light: { at, requestedAt }
+  var config = null;        // the settings, meta/config: { taskId, lightTaskId, sessionId }. Written by /sessions setup.
   var configLoaded = false;
   var loaded = false;
   var filter = { count: null, project: null };
@@ -295,7 +305,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var m = el("div", { "class": "meta" });
     if (s.lastActivity) m.appendChild(el("span", null, "Last active " + day(s.lastActivity)));
     if (s.branch) m.appendChild(el("span", { "class": "mono" }, s.branch));
-    var by = s.by === "wrap" ? "Wrapped " : s.by === "hook" ? "Updated automatically " : s.by === "audit" ? "From the audit " : "Checked ";
+    var by = s.state === "archived" ? "Marked archived " : s.by === "wrap" ? "Wrapped " : s.by === "hook" ? "Updated automatically " : s.by === "audit" ? "From the audit " : "Checked ";
     if (s.checkedAt) m.appendChild(el("span", null, by + day(s.checkedAt)));
     row.appendChild(m);
 
@@ -320,8 +330,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
   }
 
   function render() {
-    var live = sessions.filter(function (s) { return s.state !== "wrapped"; });
+    var live = sessions.filter(function (s) { return s.state !== "wrapped" && s.state !== "archived"; });
     var done = sessions.filter(function (s) { return s.state === "wrapped"; });
+    var gone = sessions.filter(function (s) { return s.state === "archived"; });
 
     // Stamp
     var stamp = $("stamp");
@@ -331,6 +342,11 @@ code { font-family: var(--font-mono); font-size: .92em; }
       stamp.appendChild(document.createTextNode("All sessions last checked "));
       stamp.appendChild(el("b", null, clock(meta.at)));
       if (meta.note) stamp.appendChild(document.createTextNode(". " + meta.note));
+      if (light && Date.parse(light.at) > Date.parse(meta.at)) stamp.appendChild(document.createTextNode(" Archived, deleted and new sessions checked " + clock(light.at) + "."));
+    } else if (light && light.at) {
+      stamp.appendChild(document.createTextNode("Archived, deleted and new sessions checked "));
+      stamp.appendChild(el("b", null, clock(light.at)));
+      stamp.appendChild(document.createTextNode(". Press Refresh to also check branches."));
     } else stamp.textContent = sessions.length ? "Rows are written by /wrap, /sessions and the automatic update after each reply." : "";
 
     // Counts
@@ -393,7 +409,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     } else if (loaded && !shown.length && live.length) {
       msg.hidden = false; msg.textContent = "No session matches this filter. Tap the filter again to clear it.";
     } else if (loaded && !live.length) {
-      msg.hidden = false; msg.textContent = "Nothing is open. Every recorded session is safe to archive.";
+      msg.hidden = false; msg.textContent = done.length ? "Nothing is open. Every recorded session is safe to archive." : "Nothing is open.";
     }
 
     // Safe to archive
@@ -403,6 +419,13 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var box2 = $("done-rows");
     box2.textContent = "";
     done.sort(sortRows).forEach(function (s) { box2.appendChild(rowNode(s)); });
+
+    // Archived: kept until the session is deleted
+    $("archived").hidden = !gone.length;
+    $("archived-summary").textContent = "Archived (" + gone.length + ")";
+    var box3 = $("archived-rows");
+    box3.textContent = "";
+    gone.sort(sortRows).forEach(function (s) { box3.appendChild(rowNode(s)); });
   }
 
   function save() { try { localStorage.setItem("session-status-filter", JSON.stringify(filter)); } catch (e) {} }
@@ -437,12 +460,48 @@ code { font-family: var(--font-mono); font-size: .92em; }
     $("refresh-btn").hidden = !ready;
     var known = configLoaded || ready;
     $("how-button").hidden = !(known && config && config.taskId);
+    $("how-light").hidden = !(mcpApi && config && config.lightTaskId);
     $("how-nobutton").hidden = !(known && !(config && config.taskId));
     var link = $("button-session");
     if (config && config.sessionId) link.setAttribute("href", "https://claude.ai/code/" + config.sessionId);
     else link.removeAttribute("href");
     if (!ready) note("");
     refreshState();
+    lightCheck();
+  }
+
+  // ---- The light check: when the page is opened and nothing was checked for LIGHT_AFTER_MS, the page starts the
+  // scheduled task named in the settings (field lightTaskId) by itself. It wakes the same session as the Refresh
+  // button, which marks archived sessions, removes deleted ones, adds new ones and fills in real titles, without
+  // branch checks, and stamps meta/light. The page writes meta/light.requestedAt when it started one, so that a
+  // second device or tab opened meanwhile does not start another.
+  var LIGHT_AFTER_MS = 30 * 60 * 1000;
+  var dbApi = null;
+  var fresh = { config: false, refresh: false, light: false };   // each answered by the server, not only the cache
+  var lightTried = false;
+  var lightFired = 0;               // when this page started a light check
+
+  function lnote(text) { var n = $("light-note"); n.hidden = !text; n.textContent = text || ""; }
+  function ms(iso) { var t = Date.parse(iso); return isNaN(t) ? 0 : t; }
+  async function lightCheck() {
+    if (lightTried || !mcpApi || !dbApi || !config || !config.lightTaskId || !fresh.config || !fresh.refresh || !fresh.light) return;
+    var last = Math.max(ms(meta && meta.at), ms(light && light.at), ms(light && light.requestedAt), refreshStarted);
+    if (Date.now() - last < LIGHT_AFTER_MS) return;
+    lightTried = true;
+    lnote("Starting a check for archived, deleted and new sessions…");
+    try {
+      await mcpApi.callTool(CONNECTOR, "fire_trigger", { trigger_id: config.lightTaskId }, { cache: false });
+    } catch (err) {
+      var code = err && err.code ? String(err.code) : "unknown";
+      lnote("The automatic check could not start (" + code + "). Press Refresh to check everything, or run /sessions in any Claude Code session.");
+      return;
+    }
+    lightFired = Date.now();
+    lnote("Checking for archived, deleted and new sessions. Rows change here within a few minutes.");
+    var now = new Date(lightFired).toISOString().replace(/\.\d+Z$/, "Z");
+    try {
+      await dbApi.doc("meta/light").set({ at: light ? light.at : "", note: light ? light.note : "", requestedAt: now });
+    } catch (e) {}
   }
 
   function refreshState() {
@@ -501,6 +560,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     var db = null;
     try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
     if (!db) { say("The list could not be loaded here. Open this page from claude.ai while signed in."); return; }
+    dbApi = db;
 
     var slow = setTimeout(function () {
       if (!loaded) say("The saved list can't be reached yet. It will appear here as soon as the connection answers.");
@@ -525,18 +585,31 @@ code { font-family: var(--font-mono); font-size: .92em; }
     db.doc("meta/refresh").onSnapshot(function (snap) {
       var d = snap.exists ? snap.data() : null;
       meta = d ? { at: str(d.at), note: str(d.note) } : null;
+      if (!snap.metadata || !snap.metadata.fromCache) fresh.refresh = true;
       if (loaded) render();
       refreshState();
+      lightCheck();
+    }, function () {});
+
+    db.doc("meta/light").onSnapshot(function (snap) {
+      var d = snap.exists ? snap.data() : null;
+      light = d ? { at: str(d.at), note: str(d.note), requestedAt: str(d.requestedAt) } : null;
+      if (!snap.metadata || !snap.metadata.fromCache) fresh.light = true;
+      if (lightFired && light && ms(light.at) > lightFired) lnote("Checked at " + hhmm(ms(light.at)) + (light.note ? ": " + light.note : "."));
+      if (loaded) render();
+      lightCheck();
     }, function () {});
 
     db.doc("meta/config").onSnapshot(function (snap) {
       var d = snap.exists ? snap.data() : null;
-      var task = d ? str(d.refreshTaskId) : "", session = d ? str(d.buttonSessionId) : "";
+      var task = d ? str(d.refreshTaskId) : "", session = d ? str(d.buttonSessionId) : "", lightTask = d ? str(d.lightTaskId) : "";
       config = {
         taskId: /^trig_[A-Za-z0-9]+$/.test(task) ? task : "",
+        lightTaskId: /^trig_[A-Za-z0-9]+$/.test(lightTask) ? lightTask : "",
         sessionId: /^session_[A-Za-z0-9]+$/.test(session) ? session : ""
       };
       if (!snap.metadata || !snap.metadata.fromCache || snap.exists) configLoaded = true;
+      if (!snap.metadata || !snap.metadata.fromCache) fresh.config = true;
       showButton();
       sessions = overlay(stored, autos, config ? config.sessionId : "");
       if (loaded) render();

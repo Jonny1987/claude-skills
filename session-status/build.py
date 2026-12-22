@@ -13,7 +13,7 @@ import argparse, hashlib, json, os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WRAP = os.path.join(os.path.dirname(HERE), "wrap")
-OWN = [".claude-plugin/plugin.json", "README.md", "index.html", "refresh-task-prompt.md",
+OWN = [".claude-plugin/plugin.json", "README.md", "index.html", "refresh-task-prompt.md", "light-check-task-prompt.md",
        "skills/sessions/SKILL.md", "skills/sessions/setup.md", "skills/sessions/plan.py",
        "skills/sessions/branch-check.sh", "skills/sessions/setup-files.py",
        "hooks/hooks.json", "hooks/check-row.py"]

@@ -8,9 +8,10 @@ Usage: python3 -I setup-files.py [--title TITLE] [--skill-list FILE] [--out DIR]
 It writes into DIR:
   index.html             a copy of the page, to publish
   task-message.txt       the message for the Refresh task, taken from refresh-task-prompt.md
+  light-task-message.txt the message for the light check's task, taken from light-check-task-prompt.md
   skill-md.json, plan-py.json, branch-check-sh.json
                          the three refresh files as documents {name, text, sha256} for the page's "skill" collection
-and prints their paths, the page's checksum, the task's name and the db_write_files entries.
+and prints their paths, the page's checksum, the tasks' names and the db_write_files entries.
 It changes nothing outside DIR."""
 import argparse, hashlib, json, os, re, sys
 
@@ -66,15 +67,17 @@ def main():
     with open(page_file, "w", encoding="utf-8") as f:
         f.write(page)
 
-    m = re.search(r"^````text\n(.*?)\n````\s*$", read(find("refresh-task-prompt.md")), re.S | re.M)
-    if not m:
-        sys.exit("refresh-task-prompt.md holds no message between ````text and ````.")
-    message = m.group(1)
-    if title != DEFAULT_TITLE:
-        message = message.replace(DEFAULT_TITLE, title)
-    message_file = os.path.join(out, "task-message.txt")
-    with open(message_file, "w", encoding="utf-8") as f:
-        f.write(message)
+    files = {}
+    for source, target in (("refresh-task-prompt.md", "task-message.txt"), ("light-check-task-prompt.md", "light-task-message.txt")):
+        m = re.search(r"^````text\n(.*?)\n````\s*$", read(find(source)), re.S | re.M)
+        if not m:
+            sys.exit("%s holds no message between ````text and ````." % source)
+        message = m.group(1)
+        if title != DEFAULT_TITLE:
+            message = message.replace(DEFAULT_TITLE, title)
+        files[target] = (os.path.join(out, target), len(message))
+        with open(files[target][0], "w", encoding="utf-8") as f:
+            f.write(message)
 
     have, entries, same = stored(a.skill_list), [], []
     for doc_id, name in SKILL_FILES.items():
@@ -96,7 +99,9 @@ def main():
     print("page_file=%s" % page_file)
     print("page_sha256=%s" % sha(page))
     print("task_name=%s: Refresh button" % title)
-    print("task_message_file=%s (%d characters)" % (message_file, len(message)))
+    print("task_message_file=%s (%d characters)" % files["task-message.txt"])
+    print("light_task_name=%s: Light check" % title)
+    print("light_task_message_file=%s (%d characters)" % files["light-task-message.txt"])
     print("\nSKILL FILES to store in the page's \"skill\" collection. db_write_files entries:")
     print(json.dumps(entries) if entries else "(none)")
     print("already_stored_and_unchanged=%s" % (", ".join(same) if same else "none"))
