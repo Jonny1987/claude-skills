@@ -26,6 +26,18 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 22 December 2026
 
+### wrap: a finished card is recognised by the skill that worked it
+
+Step 4 of `wrap/SKILL.md`, as changed earlier today, moved a finished card without asking when
+`todo` or `todo-agents` "is among this session's skills". Since the change below, `todo-agents`
+starts only when its name is typed, and a skill like that is no longer in the list of skills
+Claude sees. A card finished by `/todo-agents` would have been asked about after all. The step
+now applies when the card was worked with `todo` or `todo-agents` in this session, or when `todo`
+is among the session's skills.
+
+- **Tested:** nothing was run. The step was read through after the change.
+- **Not yet tested:** a `/wrap` run after `/todo-agents`.
+
 ### global-rules: the loader's two warnings were tried in real sessions
 
 The loader change earlier today was tested by running the script. What a session makes of its

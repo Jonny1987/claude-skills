@@ -70,11 +70,11 @@ against the current code when that is cheap). Don't ask about them yet.
 
 ## 4. Cards in progress and manual steps
 - Trello cards this session moved to Doing and has not moved on since.
-  - The work is finished, and the `todo` skill (or `todo-agents`) is among this session's skills: that skill's last step
-    applies. It moves a finished card without asking, to Done when you tested the work yourself and it works, to Testing
+  - The work is finished, and the card was worked with the `todo` or `todo-agents` skill in this session, or `todo` is
+    among this session's skills: that skill's last step applies. It moves a finished card without asking, to Done when you tested the work yourself and it works, to Testing
     when you could not test it, or part of it. Note the card and where it goes. In step 5 it is listed as something you
     are doing, not as a question, and it is moved when the agreed items are carried out.
-  - The work is finished, and neither skill is there: the question is whether to move the card to Done.
+  - The work is finished, and neither is the case: the question is whether to move the card to Done.
   - The work is not finished: comment on the card with the branch, what is done and what remains (as step 7 of the todo
     skill says, when that skill is installed).
 - Steps this session left for the user to do by hand: rotate a key, set a variable in a dashboard, test on a phone,
