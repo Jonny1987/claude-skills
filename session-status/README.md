@@ -424,12 +424,8 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   plugin copy in the container it runs in. A session that was already open when the new plugin
   was saved may still hold the old copy, and setup then changes nothing: this happened on
   22 December 2026, and the page and files were updated by hand from another session.
-- **`/sessions setup` with version 0.9.0.** Its new steps (the check session, its task, the stored
-  steps) were done one by one by hand for the trial copy, not by running setup.
-- **The light check started from the real page.** Not tested: whether claude.ai lets the page call
-  `fire_trigger` when it is opened afresh, with no click, on a computer and on a phone; and the "Archived"
-  group on the real page. The light check itself was run by starting its task directly, on a trial
-  copy (see the CHANGELOG entry).
+- **The light check started from a phone.** On a computer the real page started it by itself on opening
+  (23 December 2026). It has not been tried in the phone app.
 - **Whether Claude Code keeps reading `~/.claude/settings.json` in cloud containers.** Its
   documentation says user settings are not read in cloud sessions; in the container the file was
   read and reloaded within about two seconds. If that stops, the quiet write is never sent and

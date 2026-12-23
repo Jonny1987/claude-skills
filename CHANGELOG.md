@@ -56,8 +56,17 @@ Every run set the rows right: two archived sessions marked with their items kept
 added, a real title set, no row for the check session. After its conversation was compacted (forced with filler text, at a
 56,000 limit), the session did the next check correctly.
 
-Not tested: `/sessions setup` with this version, the real page and the saved plugin, and a quiet write from the hook
-being folded in (`plan.py`, which does that, is unchanged since it was tested for 0.8.0).
+Then on the real page (76 rows, 23 December), after I saved the plugin, ran `/sessions setup` and opened the page:
+
+| Run | Time | Session (Sonnet): cache written / cache read / output | Helper (Haiku): the same | All tokens | List price |
+| --- | --- | --- | --- | --- | --- |
+| Started by the page itself, first in the new session, seven hours to catch up on (9 rows archived, 1 title, 4 updated from the hook) | 60 s | 15,773 / 14,916 / 186 | 85,009 / 320,467 / 9,144 | 0.45 million | $0.085 |
+| Right after it, nothing to change | 22 s | 2,035 / 64,827 / 216 | 30,314 / 92,479 / 2,314 | 0.19 million | $0.024 |
+
+The page started that first check on opening, with no button pressed, so claude.ai does allow it on a computer.
+
+Not tested: opening the page on a phone. Known gap: a quiet write from a session that was deleted before it got a row is
+never removed, and the page keeps showing it as a row.
 
 `/sessions setup` has to be run again after saving the plugin, and needs the branch `session-status-check` to exist.
 0.8.0 was never installed, so skip it.
