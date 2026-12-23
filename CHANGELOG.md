@@ -26,6 +26,42 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 23 December 2026
 
+### session-status 0.9.0: the light check loads only what it needs, about a fifth of the tokens
+
+Card: https://trello.com/c/DmsOzlZf. In 0.8.0 a check with nothing to change still took about a million tokens,
+nearly all of them the same text read again at each step: every connected tool and all rules, for a job that needs
+seven tools.
+
+- **A small helper.** The check runs in its own `light-check` agent, on Haiku, with a short prompt and seven tools,
+  in place of a general helper (about 62,000 tokens before it does anything).
+- **A small session.** The check session starts from a branch, `session-status-check`, whose `.claude/settings.json`
+  makes it an agent that can only start that helper. It starts at about 13,000 to 17,000 tokens in place of 93,000. The
+  branch's files are in `session-status/check-session/`.
+- **It stays small.** The same settings make Claude Code compact it at 67,000 tokens in place of 367,000, about
+  every 20 checks, so it does not need replacing now and then.
+- The task's message is one line, and the plugin's Stop hook is off in that session.
+- The wait of 30 minutes is unchanged.
+
+Measured on a new trial copy, "Session status (slim check test)", 47 to 48 rows, in the same way as 0.8.0:
+
+| Run, final files | Time | Session (Sonnet): cache written / cache read / output | Helper (Haiku): the same | All tokens | List price |
+| --- | --- | --- | --- | --- | --- |
+| Nothing to change | 25 s | 2,055 / 64,845 / 235 | 29,930 / 91,699 / 2,219 | 0.19 million | $0.024 |
+| With five changes, first turn of a new session | 39 s | 13,098 / 17,595 / 187 | 40,879 / 227,000 / 3,657 | 0.30 million | $0.065 |
+
+An earlier version of the same files took 0.34 million tokens and $0.033 with five changes in a session already
+running. As the session grows towards 67,000 tokens a check costs up to about 0.2 million tokens more (worked out).
+
+Every run set the rows right: two archived sessions marked with their items kept, a deleted one removed, a missing one
+added, a real title set, no row for the check session. After its conversation was compacted (forced with filler text, at a
+56,000 limit), the session did the next check correctly.
+
+Not tested: `/sessions setup` with this version, the real page and the saved plugin, and a quiet write from the hook
+being folded in (`plan.py`, which does that, is unchanged since it was tested for 0.8.0).
+
+`/sessions setup` has to be run again after saving the plugin, and needs the branch `session-status-check` to exist.
+0.8.0 was never installed, so skip it.
+
 ### session-status 0.8.0: the light check costs less than half, and all its writes arrive
 
 Card: https://trello.com/c/DmsOzlZf. The light check woke the Refresh button's session, which took about

@@ -33,7 +33,8 @@ never as done.
 | [`index.html`](index.html) | The page. It is a Claude artifact with its own small database. Nothing about one person's account is written in it. |
 | [`skills/sessions/`](skills/sessions/) | The `/sessions` skill: `SKILL.md`, its two scripts (`plan.py`, `branch-check.sh`), the light check's steps (`light-check.md`), and the setup step (`setup.md`, `setup-files.py`). |
 | [`refresh-task-prompt.md`](refresh-task-prompt.md) | The message the Refresh button's scheduled task sends. |
-| [`light-check-task-prompt.md`](light-check-task-prompt.md) | The message the light check's scheduled task sends. It only fetches the steps, which are in the page's data. |
+| [`light-check-task-prompt.md`](light-check-task-prompt.md) | The message the light check's scheduled task sends: one line with the page's slug. |
+| [`check-session/`](check-session/) | The files of the branch the light check's session starts from. They keep that session small. Not in the plugin. |
 | [`hooks/`](hooks/) | The automatic update: `hooks.json`, which runs `check-row.py` after every response. |
 | [`build.py`](build.py) | Builds the plugin file. |
 | [`../wrap/`](../wrap/) | The `/wrap` skill. It is not in this folder: the build takes it from `wrap/`, which is the only copy and is also a skill you can install on its own. |
@@ -72,7 +73,8 @@ Run in a session you started yourself, it:
    permission to call `fire_trigger` on the "Claude Code Remote" connector;
 3. stores four files (`SKILL.md`, `plan.py`, `branch-check.sh`, `light-check.md`) in the page's data,
    collection `skill`, each with a checksum;
-4. starts a second session, "Session status: light check", on Sonnet and used only for the light check;
+4. starts a second session, "Session status: light check", on Sonnet, from the branch `session-status-check` of
+   this repository (see [`check-session/`](check-session/)), used only for the light check;
 5. creates two scheduled tasks with no schedule: the Refresh button's, tied to the session you ran
    setup in and holding the message in [`refresh-task-prompt.md`](refresh-task-prompt.md), and the
    light check's, tied to the second session and holding the one in
@@ -328,7 +330,7 @@ When the page is opened and neither a refresh nor a light check ran in the last 
 light check was started in that time), the page calls `fire_trigger` for the task in `lightTaskId`
 by itself, with no click. It writes `meta/light.requestedAt` once the task has started, so a second
 tab or device opened meanwhile does not start another. The task wakes the check session, which takes
-two steps: it starts one helper agent on Haiku and repeats that helper's result. The helper reads the
+two steps: it starts its `light-check` helper on Haiku and repeats that helper's result. The helper reads the
 page's data and the session list in one step, follows [`light-check.md`](skills/sessions/light-check.md)
 (which it finds in the page's data), runs `plan.py --light`, and sends the writes the script prints:
 
@@ -351,12 +353,15 @@ Why it is built like this:
 - **Sonnet with a Haiku helper, not Haiku alone.** In a session whose own model is Haiku, the service
   held every write to the page until a person approved it (three of three on 23 December 2026), so
   nothing would happen while you are not looking. A Haiku helper started by a Sonnet session could write.
-- **Its conversation still grows**, by about 3,000 tokens a check, and every check reads all of it. After 50
-  checks one costs about $0.06 more, or about $0.60 more when it is the first in over an hour (worked out from
-  the list prices, not measured). Ask for "a fresh check session" when you run `/sessions setup` again;
-  the old one can then be archived.
-- **What a check costs** (list prices, trial copy with 48 rows, 23 December 2026): $0.07 to $0.09 with
-  nothing to change, $0.12 with six changes; the first in a new session $0.17. See the CHANGELOG.
+- **Only the tools it needs.** A normal session and a general helper load every connected tool and all rules
+  (about 93,000 and 62,000 tokens) and read them again at each step. The check session starts from a branch whose
+  `.claude/settings.json` makes it an agent with one job, and its helper has only seven tools, so they start at
+  about 17,000 and a few thousand tokens.
+- **It shortens its own conversation.** That grows by about 2,500 tokens a check. The same settings file makes Claude
+  Code compact it at about 67,000 tokens, roughly every 20 checks, instead of at 367,000.
+- **What a check costs** (trial copy with 48 rows, 23 December 2026): about 190,000 tokens and $0.02 at list prices with
+  nothing to change, and 300,000 and $0.07 with five changes in the first check of a new session.
+  See the CHANGELOG.
 
 In the artifact viewer's test stand-in, the call made on load without a click showed the usual
 "Give this artifact access?" prompt for Claude Code the first time, and went through after Allow.
@@ -419,7 +424,7 @@ rows. [`CHANGELOG.md`](../CHANGELOG.md) says what was checked afterwards.
   plugin copy in the container it runs in. A session that was already open when the new plugin
   was saved may still hold the old copy, and setup then changes nothing: this happened on
   22 December 2026, and the page and files were updated by hand from another session.
-- **`/sessions setup` with version 0.8.0.** Its new steps (the check session, its task, the stored
+- **`/sessions setup` with version 0.9.0.** Its new steps (the check session, its task, the stored
   steps) were done one by one by hand for the trial copy, not by running setup.
 - **The light check started from the real page.** Not tested: whether claude.ai lets the page call
   `fire_trigger` when it is opened afresh, with no click, on a computer and on a phone; and the "Archived"

@@ -65,9 +65,12 @@ the light check two (`light-check.md` and `plan.py`), so that both work in a ses
 ## 5. The check session and the scheduled tasks
 The page starts its light check by itself, so that check gets a session of its own, the check session. Its conversation
 stays short, which is what makes the check cheap. `db_get` `meta/config` on the page.
-- It names a `checkSessionId`, and `get_session` with that id says the session is not archived: keep using it.
-- Otherwise `create_session` with `title` `TITLE: light check`, `model` `sonnet`, and nothing else: no `prompt`, no
-  `source_url`. Note its id (`session_...`). Not Haiku: a session on Haiku has to wait for the user's approval at every
+- It names a `checkSessionId`, and `get_session` with that id says the session is not archived and that it was started
+  from the branch `session-status-check`: keep using it. (Version 0.8.0 made one without the branch: replace it.)
+- Otherwise `create_session` with `title` `TITLE: light check`, `model` `sonnet`, `source_url`
+  `https://github.com/Jonny1987/claude-skills`, `source_revision` `session-status-check`, and nothing else: no `prompt`.
+  That branch holds only the settings that keep the session small (a session without them costs about five times as much a
+  check, and does not know the task's message). If the branch or repo cannot be reached, stop and say so. Note its id (`session_...`). Not Haiku: a session on Haiku has to wait for the user's approval at every
   write. When the user asked for a fresh check session (its conversation has grown long), do this also when the old one
   still works, and name the old one in step 8.
   Then `get_session` with the new id. A new session takes over this session's permission mode. When it is not
