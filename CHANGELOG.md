@@ -98,6 +98,7 @@ page and the saved plugin, and what a check costs once its session has grown.
 
 You have to save the plugin and run `/sessions setup` again in the Refresh button's session: it makes the
 new session and task and points the page at them. The old light check task is then unused.
+
 ### session-status: a compiled Python file is no longer in the repository
 
 `session-status/hooks/__pycache__/check-row.cpython-313.pyc` had been committed by accident. Python
