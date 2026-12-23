@@ -35,21 +35,26 @@ import argparse, datetime, glob, json, os, re, shlex, subprocess, sys
 NOTE = "Claude's last reply is waiting on you: "
 HOOK_QUESTION = "Asked in Claude's last reply: "   # marks the one question item the Stop hook owns
 
-def fold(rows, autos, sessions, own):
+def fold(rows, autos, sessions, own, gone):
     """Fold the hook's quiet writes into the rows, by the rule the page uses to show them (overlay() in index.html):
     the newest one per session replaces the row's merge, push and later items and the hook's own question item,
     unless the row was written after it. A session with no row gets one. Returns (the sessions whose row changed,
-    the delete ops for every quiet write that is now in a row or belongs to no row)."""
-    newest, changed, deletes = {}, set(), []
+    the delete ops for every quiet write that is now in a row or belongs to no row, and the sessions that have a quiet
+    write but no row and were not listed). Those have to be looked up: the page shows such a write as a row, also
+    when its session was deleted before it got one, so once get_session does not find it (gone) the write goes."""
+    newest, changed, deletes, strays = {}, set(), [], set()
     for doc in autos.values():
         d = doc["data"]
         sid, at = str(d.get("session", "")), iso(d.get("at"))
         if not re.fullmatch(r"session_[A-Za-z0-9]+", sid) or at is None:
             continue
-        gone = sid in own or str((sessions.get(sid) or {}).get("session_status", "")).endswith("ARCHIVED")
-        if gone or sid in rows or sid in sessions:
+        over = sid in own or str((sessions.get(sid) or {}).get("session_status", "")).endswith("ARCHIVED")
+        known = sid in rows or sid in sessions
+        if not known and not over and sid not in gone:
+            strays.add(sid)
+        else:
             deletes.append({"op": "delete", "path": "auto/" + doc["id"], "ifVersion": doc.get("version")})
-        if not gone and (sid in rows or sid in sessions) and (sid not in newest or at >= iso(newest[sid].get("at"))):
+        if not over and known and (sid not in newest or at >= iso(newest[sid].get("at"))):
             newest[sid] = d
     for sid, a in newest.items():
         row = rows.get(sid)
@@ -73,7 +78,7 @@ def fold(rows, autos, sessions, own):
                  lastActivity=a["at"], checkedAt=a["at"], by="hook")
         rows[sid] = {"id": sid, "data": d, "version": row.get("version") if row else None}
         changed.add(sid)
-    return changed, deletes
+    return changed, deletes, sorted(strays)
 
 def iso(s):
     try:
@@ -217,7 +222,7 @@ def new_row(s, stamp):
         d["note"] = summary[:300]
     return d
 
-def light(a, rows, sessions, paging, own, gone, folded, auto_deletes, stamp_version, stamp, out):
+def light(a, rows, sessions, paging, own, gone, folded, auto_deletes, strays, stamp_version, stamp, out):
     """The light check: decide on every row from the session list alone and print the next calls to make."""
     # Full paths, so that the command works whatever folder the helper is in by then.
     again = ["python3", "-I", os.path.abspath(sys.argv[0])] + sys.argv[1:]
@@ -260,6 +265,8 @@ def light(a, rows, sessions, paging, own, gone, folded, auto_deletes, stamp_vers
             count["back"] += 1
         if changed:
             write(sid, row, d)
+    look_up += strays
+    count["removed"] += len({op["path"][5:].rsplit("_", 1)[0] for op in auto_deletes} & (gone - set(rows)))
     if len(look_up) > LOOK_UP_MAX and paging["more"] and paging["pages"] < MAX_PAGES:
         print("NEXT: call list_sessions with mine true, limit 100, after_id %s. Then run this:\n%s" % (paging["after"], again))
         return
@@ -351,11 +358,11 @@ def main():
     if not sessions:
         print("No list_sessions result found. Call list_sessions (mine true, limit 100) first, then run this again.")
         return
-    folded, auto_deletes = fold(rows, read_rows(a.auto) if a.auto else {}, sessions, own)
+    folded, auto_deletes, strays = fold(rows, read_rows(a.auto) if a.auto else {}, sessions, own, gone)
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     if a.light:
-        light(a, rows, sessions, paging, own, gone, folded, auto_deletes, stamps["light"], stamp, out)
+        light(a, rows, sessions, paging, own, gone, folded, auto_deletes, strays, stamps["light"], stamp, out)
         return
     oldest = min((s.get("updated_at", "") for s in sessions.values()), default="")
     print("mode=%s now=%s rows_on_page=%d sessions_known=%d list_pages_read=%d more_sessions_not_listed=%s oldest_listed=%s"
@@ -451,6 +458,8 @@ def main():
             write(sid, row, d)
         else:
             same += 1
+    if listing_done:
+        look_up += strays
     # Only the 50 most recent sessions get a row of their own: reading further back is for the rows' sake, not to add
     # every old session.
     recent = set(sorted(sessions, key=lambda k: str(sessions[k].get("updated_at", "")), reverse=True)[:50])
