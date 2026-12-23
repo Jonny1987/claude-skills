@@ -1,5 +1,5 @@
 {
   "name": "global-rules",
-  "version": "0.2.0",
-  "description": "Loads my global Claude rules into every session at start-up, in place of a global CLAUDE.md. The rules are downloaded from global-rules/rules.md in the Jonny1987/claude-skills repo."
+  "version": "0.3.0",
+  "description": "Loads my global Claude rules into every session at start-up, in place of a global CLAUDE.md. The rules are downloaded from global-rules/rules.md in the Jonny1987/claude-skills repo. Also sets an output style that keeps replies short and ends long ones with a three-line summary."
 }

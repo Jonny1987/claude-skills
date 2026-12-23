@@ -24,6 +24,42 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 23 December 2026
+
+### global-rules: replies are kept short, and long ones end with a three-line summary; 0.3.0
+
+I did not want to read through everything Claude did to find the result. Claude Code has a
+built-in Concise output style for this, but people who use it report that Claude drifts back to
+long replies after a few turns, and the documentation says a style is an instruction, not a
+guarantee. So the same request is now made in two places.
+
+- A new bullet in `global-rules/rules.md`, under "How to answer me": start with the result, leave
+  out lead-ins, the account of the steps taken and recaps, keep errors, failing tests, warnings
+  and decisions complete, and end any reply longer than about ten lines with "In short:" and at
+  most three lines (what changed or the answer, what was not tested, what is needed from me).
+  This reaches every session started after the push. The file is now 9,359 characters of the
+  10,000 a hook may print.
+- A new output style in the plugin, `global-rules/output-styles/short-with-summary.md`, named
+  "Short with summary", with the same request in more detail. Claude Code sends a style's text
+  with every request, so it should hold better in a long session than a rule printed once at the
+  start. `force-for-plugin: true` makes it the style wherever the plugin is enabled, which is
+  what makes it work in cloud sessions, where there is no personal settings file.
+  `keep-coding-instructions: true` keeps Claude Code's own instructions for software work. This
+  part reaches sessions only after the plugin is uploaded again.
+
+A reminder hook on every prompt, and a Stop hook that sends an over-long reply back, were left
+out. They are the next steps if replies still drift.
+
+Tested, in a cloud container with Claude Code 2.1.357:
+- `claude plugin validate ./global-rules` passes and lists the style as
+  `global-rules:Short with summary`. Its one warning, no author in `plugin.json`, was there before.
+- With the plugin loaded from the folder, `/output-style` lists the style, and the debug log says
+  "Using forced plugin output style: global-rules:Short with summary".
+
+Not tested: a real reply written under the style, because Claude Code is not signed in inside
+the container; the style after the plugin is uploaded to claude.ai; and whether replies stay
+short over a long session.
+
 ## 22 December 2026
 
 ### session-status: the hook writes a status change to the page without waking Claude; 0.6.0

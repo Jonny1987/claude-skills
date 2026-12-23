@@ -13,6 +13,24 @@ which cloud sessions (claude.ai/code) don't have.
   it, and Claude Code puts what it prints in front of Claude.
 - If the download fails, it prints the copy of `rules.md` that was bundled with the plugin when it
   was uploaded, followed by a note that this copy may be out of date.
+- [`output-styles/short-with-summary.md`](output-styles/short-with-summary.md) is an output style
+  that keeps replies short. See "The reply style" below.
+
+## The reply style
+
+The rules are printed once, when a session starts, and Claude follows them less closely as the
+session gets long. An output style is different: Claude Code sends its text with every request.
+So the rule about short replies is also in the plugin as an output style, "Short with summary":
+start with the result, leave out the account of the steps taken, and end any reply longer than
+about ten lines with `In short:` and at most three lines.
+
+- `force-for-plugin: true` in the file makes it the style of every session the plugin is enabled
+  in. It overrides the `outputStyle` setting. To stop using it, remove that line and upload the
+  plugin again.
+- `keep-coding-instructions: true` keeps Claude Code's own instructions for software work.
+- It is an instruction, not a guarantee. Claude can still write a long reply.
+- Unlike `rules.md`, the style is not downloaded at start. A change to it reaches sessions only
+  after the plugin is uploaded again.
 
 ## Changing a rule
 
@@ -29,7 +47,7 @@ under that.
 Zip the contents of this folder (so that `.claude-plugin/` is at the top of the zip) and upload it
 on claude.ai under Plugins, "Add", "Upload plugin". It then loads in every Claude Code session on
 that account, in the cloud and on your computer. This is only needed once, and again only if the
-loader itself changes.
+loader or the output style changes.
 
 ## Using it for your own rules
 
