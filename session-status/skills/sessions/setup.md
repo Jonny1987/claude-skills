@@ -10,7 +10,7 @@ TITLE below is `Session status`.
 
 Tools may be deferred: load them with ToolSearch before saying one is missing (`list_artifacts`, `publish_files`,
 `read_declaration`, `declare_capabilities`, `db_get`, `db_list`, `db_write`, `db_write_files` of claude-artifacts;
-`get_session`, `list_triggers`, `get_trigger`, `create_trigger`, `update_trigger` of claude-code-remote).
+`get_session`, `create_session`, `list_triggers`, `get_trigger`, `create_trigger`, `update_trigger` of claude-code-remote).
 Do the steps in order and stop at the first one that fails, saying which and why. Setup never deletes a page, a row
 or a scheduled task.
 
@@ -29,7 +29,7 @@ or a scheduled task.
 From the working directory, run `python3 -I "${CLAUDE_SKILL_DIR}/setup-files.py"`, adding `--title "TITLE"` when a
 title was given (find the script with `find ~/.claude/plugins ~/.claude/skills -path '*/sessions/setup-files.py' | head -1`
 if that path doesn't exist). It copies what setup sends into `./session-status-setup/` and prints `page_file`,
-`page_sha256`, `task_name`, `task_message_file` and the entries for the stored refresh files.
+`page_sha256`, `task_name`, `task_message_file`, `light_task_name` and the entries for the stored refresh files.
 
 ## 3. The page
 `list_artifacts` with query TITLE. The page is the entry whose `title` is exactly TITLE, whose `rel` is `mine` and that
@@ -54,45 +54,77 @@ to start a scheduled task.
 If `publish_files` is refused because the client cannot attach files, read `page_file` and send its content with
 `publish_version` in the same way.
 
-## 4. The stored refresh files
-The Refresh task does not use the installed plugin. It loads three files from the page's data, collection `skill`, so
-that a refresh still works in a session where the plugin has not loaded.
+## 4. The stored files
+The two tasks do not use the installed plugin. The refresh loads three files from the page's data, collection `skill`, and
+the light check two (`light-check.md` and `plan.py`), so that both work in a session where the plugin has not loaded.
 - New page: send the entries step 2 printed with `db_write_files`.
 - Existing page: `db_list` the collection `skill` with `as_file` true, run the step 2 command again with
   `--skill-list <the path db_list gave>` added, and send the entries it prints with `db_write_files`. It leaves out
   files that are already stored unchanged; when it prints `(none)`, there is nothing to send.
 
-## 5. The scheduled task
-Read `task_message_file` whole. That text, unchanged and complete, is the task's message. It has to be passed as
+## 5. The check session and the scheduled tasks
+The page starts its light check by itself, so that check gets a session of its own, the check session. Its conversation
+stays short, which is what makes the check cheap. `db_get` `meta/config` on the page.
+- It names a `checkSessionId`, and `get_session` with that id says the session is not archived and that it was started
+  from the branch `session-status-check`: keep using it. (Version 0.8.0 made one without the branch: replace it.)
+- Otherwise `create_session` with `title` `TITLE: light check`, `model` `sonnet`, `source_url`
+  `https://github.com/Jonny1987/claude-skills`, `source_revision` `session-status-check`, and nothing else: no `prompt`.
+  That branch holds only the settings that keep the session small (a session without them costs about five times as much a
+  check, and does not know the task's message). If the branch or repo cannot be reached, stop and say so. Note its id (`session_...`). Not Haiku: a session on Haiku has to wait for the user's approval at every
+  write. When the user asked for a fresh check session (its conversation has grown long), do this also when the old one
+  still works, and name the old one in step 8.
+  Then `get_session` with the new id. A new session takes over this session's permission mode. When it is not
+  `auto`, say in step 8 that the check session would wait for an approval at each step while nobody is watching, and that
+  the user should open it and switch it to Auto.
+
+Run the step 2 command again with `--slug <the page's slug>` added: it now also writes `light_task_message_file`.
+
+There are two tasks:
+
+| Task | Name | Message | Session it is tied to |
+| --- | --- | --- | --- |
+| the Refresh button's | `task_name` | `task_message_file` | this session |
+| the light check's | `light_task_name` | `light_task_message_file` | the check session |
+
+For each: read the message file whole. That text, unchanged and complete, is the task's message. It has to be passed as
 the tool's `prompt` argument, so copy it with care: it holds a small script whose lines and quotes must stay as they
 are. A line break after its last line does not matter.
-`list_triggers`, and look for a task whose `persistent_session_id` is this session's id and whose name starts with `task_name`.
-- Found: `update_trigger` with its id, `prompt` = the message, `enabled` true, and nothing else.
-- Not found: `create_trigger` with `name` = `task_name`, `prompt` = the message and `initiation` `human_request`, and
-  nothing else: no `cron_expression`, no `run_once_at`, no `persistent_session_id`, no `create_new_session_on_fire`.
-  Created like this, the task is tied to this session and runs only when something starts it.
+`list_triggers`, and look for a task whose `persistent_session_id` is the task's session and whose name starts with the
+task's name.
+- Found, for the Refresh button's: `update_trigger` with its id, `prompt` = the message, `enabled` true, and nothing else.
+- Found, for the light check's: compare its stored prompt with the message. The same: leave it, only setting `enabled`
+  true if it was off. Different (rare: its steps are stored in step 4, and the message only fetches them): only the
+  session a task is tied to may change its message, and the check session must not be asked to. Create a fresh check
+  session as above and a new task tied to it, and name the old session and task in step 8.
+- Not found: `create_trigger` with `name` = the task's name, `prompt` = the message and `initiation` `human_request`,
+  and for the light check also `persistent_session_id` = the check session's id. Nothing else: no `cron_expression`, no
+  `run_once_at`, no `create_new_session_on_fire`. Without `persistent_session_id` a task is tied to this session. A task
+  created like this runs only when something starts it.
 
-Then `get_trigger` with the task's id and check two things: its `persistent_session_id` is this session, and its stored
-prompt begins and ends like the message. Note the id (`trig_...`).
+Then `get_trigger` with the task's id and check two things: its `persistent_session_id` is the right session, and its
+stored prompt begins and ends like the message. Note both ids (`trig_...`).
+
+A dashboard set up with version 0.7.0 has a light check task tied to this session. It is no longer used: leave it, and
+name it in step 8.
 
 ## 6. The settings
 `db_get` `meta/config`. The time is `date -u +%FT%TZ`.
 - It does not exist: `db_write` it with op `set`:
-  `{"refreshTaskId": "<trig_...>", "buttonSessionId": "<session_...>", "mergeTargets": {}, "pageSha256": "<page_sha256>", "setupAt": "<time>"}`
+  `{"refreshTaskId": "<trig_...>", "lightTaskId": "<trig_...>", "buttonSessionId": "<session_...>", "checkSessionId": "<session_...>", "mergeTargets": {}, "pageSha256": "<page_sha256>", "setupAt": "<time>"}`
 - It exists: `db_write` it with op `merge`, with `ifVersion` set to the version `db_get` returned, and with the
-  four fields `refreshTaskId`, `buttonSessionId`, `pageSha256` and `setupAt`. Leave `mergeTargets` out, so the map
-  the user built stays. If the `refreshTaskId` or `buttonSessionId` it held differs from the new one, keep the old
-  values for the report in step 8.
+  six fields `refreshTaskId`, `lightTaskId`, `buttonSessionId`, `checkSessionId`, `pageSha256` and `setupAt`. Leave
+  `mergeTargets` out, so the map the user built stays. If a task id or session id it held differs from the new one, keep
+  the old values for the report in step 8.
 
 Setup writes no rows and does not touch `meta/refresh`.
 
 ## 7. Check, then clean up
-- `db_list` the collection `skill`: three documents, with the ids `skill-md`, `plan-py` and `branch-check-sh`, whose
-  `name` fields are `SKILL.md`, `plan.py` and `branch-check.sh`.
-- `db_get` `meta/config`: the task id and this session's id are there.
+- `db_list` the collection `skill`: four documents, with the ids `skill-md`, `plan-py`, `branch-check-sh` and
+  `light-check-md`, whose `name` fields are `SKILL.md`, `plan.py`, `branch-check.sh` and `light-check.md`.
+- `db_get` `meta/config`: both task ids and both session ids are there.
 - `read_declaration`: both capabilities are declared.
 - `rm -r ./session-status-setup`, from the working directory where step 2 made it.
-Do not start the task yourself.
+Do not start either task yourself.
 
 ## 8. Tell the user
 In plain sentences:
@@ -102,9 +134,12 @@ In plain sentences:
   such as "Session dashboard refresh button". Each refresh runs in this conversation, on this session's model.
 - To fill the page: open it and press Refresh. The first press asks whether the page may use Claude Code; allow it.
   A refresh takes a few minutes. Running /sessions in any session does the same.
+- Opening the page also starts a light check by itself when nothing was checked for 5 minutes: it marks archived
+  sessions, removes deleted ones and adds new ones, without branch checks. It runs in a session made for it, "TITLE:
+  light check" (give its link). **That session must not be archived either**: the page's own check stops if it is.
 - Every repo's work is taken to be merged into its default branch. `/sessions target owner/repo branch` records
   another branch for a repo.
-- On a second run: what changed (the page republished or already current, which stored files were replaced, the task's
-  message replaced or a new task created).
-- If step 6 found an older task or session in the settings: that task (its id) and that session are no longer used
-  by the button. Setup has not removed them; the user can delete the task and archive the session.
+- On a second run: what changed (the page republished or already current, which stored files were replaced, each
+  task's message replaced or a new task created).
+- If step 5 or 6 found an older task or session: that task (its id) and that session are no longer used. Setup has not
+  removed them; the user can delete the task and archive the session.
