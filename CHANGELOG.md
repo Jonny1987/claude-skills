@@ -35,8 +35,12 @@ light check and the refresh skipped it when its session was not in the list, so 
 Both now look that session up like any other missing one. Not found: the write is deleted and counted as removed. Still
 there: it gets its row. If the lookup fails in any other way, nothing is touched.
 
-Tested by running `plan.py`, light and full, on made-up data with all three cases. Not yet run on the real page: that
-needs the plugin saved and `/sessions setup` run again, which stores the new `plan.py` with the page.
+Tested by running `plan.py`, light and full, on made-up data with all three cases. Then on the real
+page: the next light check removed the "hi" row.
+
+Known gap: `/sessions setup` in a session that was already open changed nothing. The new plugin was in its container,
+but beside the old copy (`session-status` and `session-status~g2`), and setup ran from the old one and said everything
+was current. I had the page and its stored files updated from another session, with this version's `setup-files.py`.
 
 ### session-status 0.9.1: the page waits 5 minutes between light checks, not 30
 
