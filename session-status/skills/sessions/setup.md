@@ -134,7 +134,7 @@ In plain sentences:
   such as "Session dashboard refresh button". Each refresh runs in this conversation, on this session's model.
 - To fill the page: open it and press Refresh. The first press asks whether the page may use Claude Code; allow it.
   A refresh takes a few minutes. Running /sessions in any session does the same.
-- Opening the page also starts a light check by itself when nothing was checked for 30 minutes: it marks archived
+- Opening the page also starts a light check by itself when nothing was checked for 5 minutes: it marks archived
   sessions, removes deleted ones and adds new ones, without branch checks. It runs in a session made for it, "TITLE:
   light check" (give its link). **That session must not be archived either**: the page's own check stops if it is.
 - Every repo's work is taken to be merged into its default branch. `/sessions target owner/repo branch` records

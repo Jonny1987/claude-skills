@@ -26,6 +26,16 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 23 December 2026
 
+### session-status 0.9.1: the page waits 5 minutes between light checks, not 30
+
+The user's decision, after 0.9.0 brought a check with nothing to change down to about 193,000 tokens on the real
+page. With 30 minutes, a session archived or deleted a moment ago could stay on the page for half an hour, which
+looked as if the check did not work. Now opening the page starts a check when none ran in the last 5 minutes
+(`LIGHT_AFTER_MS` in `session-status/index.html`, and the sentence on the page and in the README, the `/sessions`
+instructions and the setup instructions). Nothing else changed. Checked: the plugin builds and passes the validator,
+and the page's script still parses. Not tested: the page on claude.ai with the new wait. The page file changed, so
+`/sessions setup` has to be run again after saving the plugin.
+
 ### session-status 0.9.0: the light check loads only what it needs, about a fifth of the tokens
 
 Card: https://trello.com/c/DmsOzlZf. In 0.8.0 a check with nothing to change still took about a million tokens,

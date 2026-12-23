@@ -13,7 +13,7 @@ This folder is a Claude Code plugin. It gives you two commands, one page and one
 - `/sessions`, or the page's Refresh button, keeps the list current from outside: it marks
   archived sessions, removes deleted ones, adds new ones as "Not wrapped", re-checks each branch,
   and marks sessions that were active again after their row was written.
-- Opening the page starts a lighter check by itself when nothing was checked for 30 minutes:
+- Opening the page starts a lighter check by itself when nothing was checked for 5 minutes:
   archived sessions move to their own "Archived" group, deleted ones are removed, new ones are
   added and stand-in titles get the real title, without checking branches. See "The light check"
   below.
@@ -326,7 +326,7 @@ Three things this depends on, all found by testing on my account:
 
 ## The light check
 
-When the page is opened and neither a refresh nor a light check ran in the last 30 minutes (and no
+When the page is opened and neither a refresh nor a light check ran in the last 5 minutes (and no
 light check was started in that time), the page calls `fire_trigger` for the task in `lightTaskId`
 by itself, with no click. It writes `meta/light.requestedAt` once the task has started, so a second
 tab or device opened meanwhile does not start another. The task wakes the check session, which takes

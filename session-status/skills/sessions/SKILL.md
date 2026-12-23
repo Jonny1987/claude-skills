@@ -135,7 +135,7 @@ Read the document again and tell the user the map as it now stands. If `meta/con
 has not been run and write nothing.
 
 ## Light check
-The page starts this by itself when it is opened and nothing was checked for 30 minutes. It covers only what a
+The page starts this by itself when it is opened and nothing was checked for 5 minutes. It covers only what a
 session cannot report about itself: sessions archived or deleted, sessions with no row, real titles in place of the
 stand-in the hook writes, and the hook's quiet writes. It asks GitHub nothing and runs no branch check. The page's own
 check follows the message in its scheduled task, not this section; both do the same. Do these steps and nothing else,

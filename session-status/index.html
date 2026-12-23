@@ -167,7 +167,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   </details>
 
   <footer>
-    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-light" hidden>When you open this page and nothing was checked for 30 minutes, it starts a light check by itself, in a session kept for that: archived sessions move to "Archived", deleted ones are removed and new ones added, without checking branches. It takes about a minute and uses a little of your usage. </span><span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-light" hidden>When you open this page and nothing was checked for 5 minutes, it starts a light check by itself, in a session kept for that: archived sessions move to "Archived", deleted ones are removed and new ones added, without checking branches. It takes about a minute and uses a little of your usage. </span><span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
     <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
   </footer>
 </div>
@@ -476,7 +476,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   // (field checkSessionId), which marks archived sessions, removes deleted ones, adds new ones and fills in real
   // titles, without branch checks, and stamps meta/light. The page writes meta/light.requestedAt when it started one, so that a
   // second device or tab opened meanwhile does not start another.
-  var LIGHT_AFTER_MS = 30 * 60 * 1000;
+  var LIGHT_AFTER_MS = 5 * 60 * 1000;
   var dbApi = null;
   var fresh = { config: false, refresh: false, light: false };   // each answered by the server, not only the cache
   var lightTried = false;
