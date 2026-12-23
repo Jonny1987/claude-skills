@@ -1,1 +1,7 @@
-{"agent": "light-check-starter"}
+{
+  "agent": "check-session",
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "100000",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "70"
+  }
+}
