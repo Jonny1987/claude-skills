@@ -167,7 +167,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   </details>
 
   <footer>
-    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-light" hidden>When you open this page and nothing was checked for 30 minutes, it asks that session (below) for a light check by itself: archived sessions move to "Archived", deleted ones are removed and new ones added, without checking branches. It takes a few minutes and uses a little of your usage. </span><span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
+    <p><b>How this page stays current.</b> Running <code>/wrap</code> in a session records what that session still has open. After each reply, a session also updates its own row when its basic status changed: a question left for you, a branch merged or pushed, issues to file. <span id="how-light" hidden>When you open this page and nothing was checked for 30 minutes, it starts a light check by itself, in a session kept for that: archived sessions move to "Archived", deleted ones are removed and new ones added, without checking branches. It takes about a minute and uses a little of your usage. </span><span id="how-button" hidden>The Refresh button wakes one Claude session, <a id="button-session" target="_blank" rel="noopener">the one where this page was set up</a>, which checks the rest: new sessions, archived ones and branches. It takes a few minutes and uses some of your usage each time. The button stops working if that session is archived. Running <code>/sessions</code> in any session does the same.</span><span id="how-nobutton" hidden>Running <code>/sessions</code> in any session checks the rest: new sessions, archived ones and branches. The Refresh button is not set up yet: start a new Claude Code session and run <code>/sessions setup</code> in it.</span></p>
     <p>A session marked "Not wrapped" has not been checked from the inside, so it may hold questions this page does not know about.</p>
   </footer>
 </div>
@@ -191,7 +191,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
   var autos = [];           // the hook's quiet writes, collection "auto"
   var meta = null;          // the last-refresh record, meta/refresh
   var light = null;         // the last light check, meta/light: { at, requestedAt }
-  var config = null;        // the settings, meta/config: { taskId, lightTaskId, sessionId }. Written by /sessions setup.
+  var config = null;        // the settings, meta/config: { taskId, lightTaskId, sessionId, checkId }. Written by /sessions setup.
   var configLoaded = false;
   var loaded = false;
   var filter = { count: null, project: null };
@@ -231,13 +231,14 @@ code { font-family: var(--font-mono); font-size: .92em; }
   // adds a document auto/<session>_<time> instead. The newest one per session is laid over that session's row
   // here, by the same rule the hook's writes always followed: it replaces the row's merge, push and later items
   // and the hook's own question item, and keeps everything else. A row written after it (by /wrap or a refresh,
-  // which folds these documents in) wins. The Refresh button's own session never gets a row.
+  // which folds these documents in) wins. The dashboard's own sessions (the ones the Refresh button and the light
+  // check wake) never get a row.
   var HOOK_QUESTION = "Asked in Claude's last reply: ";
-  function overlay(rows, autos, buttonId) {
+  function overlay(rows, autos, own) {
     var newest = {};
     autos.forEach(function (a) {
       var sid = str(a.session), at = str(a.at);
-      if (!/^session_[A-Za-z0-9]+$/.test(sid) || isNaN(Date.parse(at)) || sid === buttonId) return;
+      if (!/^session_[A-Za-z0-9]+$/.test(sid) || isNaN(Date.parse(at)) || own.indexOf(sid) >= 0) return;
       if (!newest[sid] || Date.parse(at) >= Date.parse(str(newest[sid].at))) newest[sid] = a;
     });
     var seen = {};
@@ -471,9 +472,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
   }
 
   // ---- The light check: when the page is opened and nothing was checked for LIGHT_AFTER_MS, the page starts the
-  // scheduled task named in the settings (field lightTaskId) by itself. It wakes the same session as the Refresh
-  // button, which marks archived sessions, removes deleted ones, adds new ones and fills in real titles, without
-  // branch checks, and stamps meta/light. The page writes meta/light.requestedAt when it started one, so that a
+  // scheduled task named in the settings (field lightTaskId) by itself. It wakes the check session
+  // (field checkSessionId), which marks archived sessions, removes deleted ones, adds new ones and fills in real
+  // titles, without branch checks, and stamps meta/light. The page writes meta/light.requestedAt when it started one, so that a
   // second device or tab opened meanwhile does not start another.
   var LIGHT_AFTER_MS = 30 * 60 * 1000;
   var dbApi = null;
@@ -568,13 +569,13 @@ code { font-family: var(--font-mono); font-size: .92em; }
 
     db.collection("auto").onSnapshot(function (snap) {
       autos = snap.docs.map(function (d) { return d.data() || {}; });
-      sessions = overlay(stored, autos, config ? config.sessionId : "");
+      sessions = overlay(stored, autos, config ? [config.sessionId, config.checkId] : []);
       if (loaded) render();
     }, function () {});
 
     db.collection("sessions").onSnapshot(function (snap) {
       stored = snap.docs.map(function (d) { return normalise(d.id, d.data()); });
-      sessions = overlay(stored, autos, config ? config.sessionId : "");
+      sessions = overlay(stored, autos, config ? [config.sessionId, config.checkId] : []);
       if (!snap.metadata || !snap.metadata.fromCache || sessions.length) { loaded = true; clearTimeout(slow); }
       render();
     }, function () {
@@ -602,16 +603,17 @@ code { font-family: var(--font-mono); font-size: .92em; }
 
     db.doc("meta/config").onSnapshot(function (snap) {
       var d = snap.exists ? snap.data() : null;
-      var task = d ? str(d.refreshTaskId) : "", session = d ? str(d.buttonSessionId) : "", lightTask = d ? str(d.lightTaskId) : "";
+      var task = d ? str(d.refreshTaskId) : "", session = d ? str(d.buttonSessionId) : "", lightTask = d ? str(d.lightTaskId) : "", check = d ? str(d.checkSessionId) : "";
       config = {
         taskId: /^trig_[A-Za-z0-9]+$/.test(task) ? task : "",
         lightTaskId: /^trig_[A-Za-z0-9]+$/.test(lightTask) ? lightTask : "",
-        sessionId: /^session_[A-Za-z0-9]+$/.test(session) ? session : ""
+        sessionId: /^session_[A-Za-z0-9]+$/.test(session) ? session : "",
+        checkId: /^session_[A-Za-z0-9]+$/.test(check) ? check : ""
       };
       if (!snap.metadata || !snap.metadata.fromCache || snap.exists) configLoaded = true;
       if (!snap.metadata || !snap.metadata.fromCache) fresh.config = true;
       showButton();
-      sessions = overlay(stored, autos, config ? config.sessionId : "");
+      sessions = overlay(stored, autos, config ? [config.sessionId, config.checkId] : []);
       if (loaded) render();
     }, function () { configLoaded = true; showButton(); });
   }

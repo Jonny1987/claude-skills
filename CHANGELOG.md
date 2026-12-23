@@ -26,6 +26,79 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 23 December 2026
 
+### session-status 0.8.0: the light check costs less than half, and all its writes arrive
+
+Card: https://trello.com/c/DmsOzlZf. The light check woke the Refresh button's session, which took about
+six steps of its own, each re-reading that session's whole conversation, and then a Haiku helper read a
+long procedure. That was too much usage for what it does, and in the way of checking more often.
+
+- **A session of its own.** `/sessions setup` now makes a second session, "Session status: light check",
+  on Sonnet and with no repository, and ties the light check's task to it (setting `checkSessionId`).
+  Its conversation holds nothing but light checks. It never gets a row.
+- **Two steps instead of six.** The task's message holds the page's slug and a short brief for one Haiku
+  helper. The session starts the helper and repeats its result; it finds no page and loads no files.
+- **Fewer steps for the helper.** It loads the page's data and the session list in one step. `plan.py
+  --light` then prints only the next calls, ready to send, the `meta/light` stamp included. When at most
+  15 rows are missing from the 100 newest sessions they are looked up one by one; before, the helper read
+  on through the whole list, about 20,000 tokens a page.
+- **The steps are stored with the page** (`skills/sessions/light-check.md`, document
+  `skill/light-check-md`), not in the message. A task's message can be changed only from the session the
+  task is tied to, and setup runs in another one, so the message is meant never to change.
+- The wait of 30 minutes (`LIGHT_AFTER_MS`) is unchanged.
+
+Found and fixed on the way:
+- The old helper sometimes changed folder before running `plan.py`, and `db_write_files` then refused the
+  row files. In my measured run with changes the old check removed the deleted row and wrote its stamp, but
+  wrote none of the other six rows. The new steps say not to change folder, and the commands `plan.py`
+  prints hold full paths.
+- `plan.py` read session lists from the transcript up to 30 minutes old. With checks closer together that
+  would have hidden a session deleted since the last one. It now uses only lists received after the rows
+  were read, or up to two minutes before.
+
+Ruled out: **a check session on Haiku**, with no helper. It worked out the right changes in about 25
+seconds, but every write to the page was held until a person approved it (three of three, in three
+sessions). A Haiku helper started by a Sonnet session could write. A fresh session per run was already
+ruled out in 0.7.0: it has no `list_sessions`.
+
+Measured on a trial copy, "Session status (cheaper check test)", 45 to 48 rows, before and after in the same way:
+I started each check's task directly, as the page does, and read the usage the session itself records for
+that turn, helper included. Costs are list prices from the same record. All but one run were within an hour of
+the session's last turn.
+
+| Run | Time | Session (Sonnet): cache written / cache read / output | Helper (Haiku): the same | All tokens | List price |
+| --- | --- | --- | --- | --- | --- |
+| Before, nothing to change | 49 s | 5,622 / 593,486 / 1,742 | 78,770 / 945,178 / 3,754 | 1.63 million | $0.183 |
+| After, nothing to change | 36 s | 2,932 / 371,097 / 655 | 48,897 / 580,612 / 3,166 | 1.01 million | $0.085 |
+| After, one new session to add | 38 s | 3,107 / 382,967 / 594 | 29,816 / 781,201 / 3,629 | 1.20 million | $0.071 |
+| Before, with changes (only partly written) | 89 s | 6,477 / 644,306 / 2,050 | 145,449 / 2,128,770 / 11,486 | 2.94 million | $0.277 |
+| After, with changes | 41 s | 3,089 / 395,274 / 605 | 65,808 / 801,957 / 4,670 | 1.27 million | $0.118 |
+| After, with changes, first turn of a new session | 51 s | 21,824 / 145,929 / 566 | 57,951 / 1,003,525 / 5,898 | 1.24 million | $0.169 |
+
+These trial sessions were new, with about 95,000 tokens each. My real Refresh session held 223,000, so there
+the old check costs more: its one light check so far, a large first one with 40 rows rewritten, cost $0.42.
+After an hour without use a session's whole conversation has to be written to the cache again, apart from about
+60,000 shared tokens; that is where a short conversation saves most. It still grows by about 3,000 tokens a check.
+
+In both runs with changes the new check marked the two archived sessions' rows (one on the first list page,
+one on the second) and kept their items, removed the row of a session that does not exist, kept the row of an
+old session that still exists, added the missing one, set a real title, and folded and deleted a quiet write.
+It wrote no row for the check session. The page was run in a browser with a stand-in database: it started the
+light check's task on load, and showed no row for the two sessions of its own. `plan.py` without `--light` was
+run on saved lists.
+
+Two questions from the card:
+- **Does claude.ai let the page start the check without a click?** Probably. On the real page the task ran at
+  08:55:53 UTC, two seconds after setup saved its ID, and the setup session made no such call, so an open
+  copy of the page must have. A check on a fresh opening is still to be seen.
+- **Can an `mcp_tool` hook start a task?** Tried once, the way the quiet write does it: the hook's event
+  fired, but the task did not start, and no error was visible. Nothing was built for it.
+
+Not tested: `/sessions setup` with this version (its steps were done by hand for the trial copy), the real
+page and the saved plugin, and what a check costs once its session has grown.
+
+You have to save the plugin and run `/sessions setup` again in the Refresh button's session: it makes the
+new session and task and points the page at them. The old light check task is then unused.
+
 ### global-rules: replies are kept short, and long ones end with a three-line summary; 0.3.0
 
 I did not want to read through everything Claude did to find the result. Claude Code has a

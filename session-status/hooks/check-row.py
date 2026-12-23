@@ -303,7 +303,7 @@ def main():
         "1. Find the page: list_artifacts with query \"%s\"; take the entry whose title is exactly \"%s\", whose rel is mine and that is not soft_deleted (of several, the one updated last). "
         "If there is none, run `touch %s` (so this check stays quiet for the rest of the session), write nothing, and end without a reply. "
         "If there is one, run `echo <its slug> > %s`: later updates in this session are then written without waking you." % (page_title, page_title, nopage, os.path.join(state_dir, "page-slug")),
-        "2. db_get meta/config on that page. If its buttonSessionId is %s, write nothing and end without a reply." % sid,
+        "2. db_get meta/config on that page. If its buttonSessionId or checkSessionId is %s, write nothing and end without a reply." % sid,
     ]
     if targets is None:
         lines.append(

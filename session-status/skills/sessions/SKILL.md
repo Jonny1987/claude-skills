@@ -91,7 +91,8 @@ minutes after its row's `checkedAt`.
 - Rows with `by` `wrap` or `hook` were written by the session itself: apply what the plan printed for them and nothing more.
   The hook's `question` item starts with "Asked in Claude's last reply: "; leave it as it is.
 - The session this skill runs in gets a row only if it has none; write it as `working`.
-- The session the Refresh button wakes is the one whose id the plan printed as `button_session`. It never gets a row,
+- The session the Refresh button wakes is the one whose id the plan printed as `button_session`. It never gets a row
+  (nor does the light check's session, `check_session`),
   also when this skill runs inside it: the plan leaves it out of the new sessions and deletes a row it has. It is
   told apart by that id only, never by its title.
 - Send one database call at a time, each with at most 50 writes. Nothing secret goes in a row.
@@ -123,10 +124,11 @@ gave; when you were given only the slug, leave the link out). Don't paste the ro
 The dashboard's settings are one document in the page's data, `meta/config`:
 - `refreshTaskId`: the scheduled task the page's Refresh button starts.
 - `buttonSessionId`: the session that task wakes.
+- `lightTaskId` and `checkSessionId`: the scheduled task the page starts for its light check, and the session it wakes.
 - `mergeTargets`: a map from a repo (`owner/name` in lower case, or just the name) to the branch its work is merged
   into. A repo that is not in the map uses its default branch.
 
-Setup writes the first two. For `target owner/repo branch`: find the page (step 0), `db_get` `meta/config`, and
+Setup writes all but the last. For `target owner/repo branch`: find the page (step 0), `db_get` `meta/config`, and
 `db_write` it with op `merge`, its `ifVersion`, and data `{"mergeTargets": {"owner/repo": "branch"}}`, the repo in
 lower case. For `target owner/repo default`, the data is `{"mergeTargets": {"owner/repo": {"__delete__": true}}}`.
 Read the document again and tell the user the map as it now stands. If `meta/config` does not exist, say that setup
@@ -135,20 +137,15 @@ has not been run and write nothing.
 ## Light check
 The page starts this by itself when it is opened and nothing was checked for 30 minutes. It covers only what a
 session cannot report about itself: sessions archived or deleted, sessions with no row, real titles in place of the
-stand-in the hook writes, and the hook's quiet writes. It asks GitHub nothing and runs no branch check. Do these steps
-and nothing else.
-1. Step 1 above, the same three `db_list` calls and `list_sessions` with `limit` 100.
-2. Run the plan as in step 2 above with `--light` added, and follow its `READ MORE` and `LOOK UP` the same way: read
-   on through the list while it asks, then `get_session` for each id under `LOOK UP` (rows whose session was not
-   listed, and new sessions, whose row it makes from that answer), then run it again with `--gone` and the ids that
-   were "not found". It asks for each new session once; after the last run, `LOOK UP` lists only ids whose call failed.
-3. Send what the last run printed: the row deletes with `db_write`, the rewritten rows with `db_write_files`, then the
-   quiet-write deletes with `db_write`, under the same rules as step 3 above (one call at a time, at most 50 writes).
-   Write nothing else into a row.
-4. `db_write` `meta/light` with op `set`, and with `ifVersion` set to the `light_stamp_version` the plan printed (leave
-   it out when it printed none): `at` = the time now in UTC, `by` = `light`, and `note` = one short sentence, such as
-   "2 rows marked archived, 1 removed, 3 added." The page writes `requestedAt` into the same document when it starts
-   the check, so if the write is refused because the version changed, `db_get` `meta/light` and send it again with
-   that version.
-5. Remove `./session-status-refresh`. Report in at most three lines: rows marked archived, removed, added and given
-   their real title, and anything that failed.
+stand-in the hook writes, and the hook's quiet writes. It asks GitHub nothing and runs no branch check. The page's own
+check follows the message in its scheduled task, not this section; both do the same. Do these steps and nothing else,
+in as few steps as you can.
+1. Step 1 above, all the calls together in one step: the same three `db_list` calls, and `list_sessions` with `mine`
+   true and `limit` 100.
+2. From the working directory, without `cd` (files written elsewhere cannot be sent), run
+   `python3 -I "${CLAUDE_SKILL_DIR}/plan.py" --light --rows ROWS_FILE --meta META_FILE --auto AUTO_FILE` (without
+   `--auto` when that collection is empty).
+3. Do what it prints after `NEXT`: more sessions to read or look up and the command to run after that, or the finished
+   write calls, which hold the `meta/light` stamp. Send those as printed, one after the other, and write nothing else.
+   If one is refused because a version changed, start again at step 1, once.
+4. Report the `RESULT` line, and anything that failed.
