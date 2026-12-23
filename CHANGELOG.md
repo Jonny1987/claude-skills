@@ -26,6 +26,17 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 23 December 2026
 
+### session-status: a compiled Python file is no longer in the repository
+
+`session-status/hooks/__pycache__/check-row.cpython-313.pyc` had been committed by accident. Python
+writes such a file when it runs `check-row.py`, one per Python version, so more would have
+followed. It is removed, and a new `.gitignore` at the top of the repository leaves out
+`__pycache__/` folders and `*.pyc` files everywhere. The plugin file was never affected:
+`build.py` packs a fixed list of files, and this one was not on it.
+
+- **Tested:** with a freshly compiled `__pycache__` folder beside `check-row.py`, `git status`
+  shows nothing new.
+
 ### global-rules: replies are kept short, and long ones end with a three-line summary; 0.3.0
 
 I did not want to read through everything Claude did to find the result. Claude Code has a
