@@ -367,6 +367,255 @@ stand-in database only). Plugin 0.6.1.
 Not tested: listed in the README under "Not tested" (the saved plugin, what the apps show, a
 `--slug` build in a session, a refresh and the page on real data).
 
+### wrap: a finished card is recognised by the skill that worked it
+
+Step 4 of `wrap/SKILL.md`, as changed earlier today, moved a finished card without asking when
+`todo` or `todo-agents` "is among this session's skills". Since the change below, `todo-agents`
+starts only when its name is typed, and a skill like that is no longer in the list of skills
+Claude sees. A card finished by `/todo-agents` would have been asked about after all. The step
+now applies when the card was worked with `todo` or `todo-agents` in this session, or when `todo`
+is among the session's skills.
+
+- **Tested:** nothing was run. The step was read through after the change.
+- **Not yet tested:** a `/wrap` run after `/todo-agents`.
+
+### global-rules: the loader's two warnings were tried in real sessions
+
+The loader change earlier today was tested by running the script. What a session makes of its
+output was not. It was tried afterwards in Claude Code 2.1.354, in sessions on Haiku started from
+the terminal with the plugin loaded, each with a made-up rules file whose last rule holds a
+secret word. No file changed; this entry records the result.
+
+- **Tested:**
+  - The old loader, with rules of 11,780 characters: Claude could not give the secret word. It
+    saw the rules up to about their 2,000th character and the path of a file. This is the
+    failure the change guards against, and it is as the documentation describes it.
+  - The new loader, same rules: Claude gave the secret word, said it had read the saved file to
+    find it, and quoted the note that told it to.
+  - The new loader, with rules of 9,316 characters: Claude gave the secret word without reading
+    a file, and quoted the closing warning.
+  - The new loader, with rules of 4,917 characters: the secret word, and no note.
+- **Not yet tested:** the same in a cloud session, and on a model other than Haiku. Each case
+  was run once. In the over-long case Claude was asked for the secret word, which may have made
+  it more willing to read the file than it would be in an ordinary session.
+
+### backlog-review, site-review, todo-agents: they start only when I type their name
+
+Claude sees the description of every installed skill in every session and may start a skill by
+itself when a request seems to match. For three skills that is the wrong way round.
+`backlog-review` publishes forms and rewrites, moves and archives cards. `todo-agents` starts
+worker agents, and its description already said "use only for /todo-agents". `site-review` runs
+many agents over several rounds, and its description, 1,104 characters carried by every session,
+listed "polish the app" and "make this better" among the sentences that should start it.
+
+Each of the three now has `disable-model-invocation: true` at the top of its `SKILL.md`. Claude
+can no longer start them and no longer sees their descriptions; they run when I type
+`/backlog-review`, `/site-review` or `/todo-agents`. The description of `todo-agents` and the
+three `README.md` files say so, and no longer offer a plain sentence as a way to start a review.
+
+`later`, `todo` and `wrap` do not get the line, on purpose. `wrap` files issues only when it
+finds a skill named `later` among the session's skills, and a skill with the line is not among
+them, so `/wrap` would skip that step without a word. My rules tell Claude to use `todo` when I
+ask for tasks in plain words. `wrap` starts when I say I am done with a session.
+
+The line has a cost for cloud sessions. claude.ai allows six settings at the top of an uploaded
+skill (name, description, license, compatibility, metadata, allowed-tools) and refuses the upload
+when there is any other. A skill inside a plugin may use every setting. So there is a new script
+at the top of the repository:
+
+    python3 build-plugin.py todo-agents
+
+It writes `dist/todo-agents.plugin`: the skill's folder under `skills/todo-agents/`, without its
+`README.md`, and a `.claude-plugin/plugin.json` written from the name and description in
+`SKILL.md`. It works for every skill folder and for `global-rules`, and refuses `session-status`,
+which has its own build script. `dist/` is ignored. The main `README.md` has a new section,
+"Skills that start only when you type their name", and each of the three skills' `README.md`
+gives the build command in place of the upload.
+
+- **Tested:** all seven plugin files were built (`backlog-review`, `site-review`, `todo-agents`,
+  `later`, `todo`, `wrap`, `global-rules`), and `claude plugin validate` passed each one. Building
+  twice gave the same file. The setting itself was tried in Claude Code 2.1.354 on a made-up
+  plugin with two skills, one with the line and one without, in sessions on Haiku. Asked which
+  skills it had, Claude listed the one without the line and not the one with it. Asked in plain
+  words for what the skill with the line does, it had no skill for it; the one without the line
+  ran. Typed as `/plugin:skill` and typed by its short name alone, the skill with the line ran
+  both times.
+- **Not yet tested:** saving any of these plugin files to my account; whether saving a plugin
+  named like a skill I uploaded earlier replaces that upload or sits beside it; and typing the
+  three commands in a cloud session or the phone app, where only the terminal was tried.
+
+### site-review: the two parts that are needed once moved out of the main file
+
+`site-review/SKILL.md` was 592 lines and 44,092 characters. Claude Code's documentation suggests
+keeping a skill's main file under 500 lines, and says that when a long conversation is summarised
+a skill in use is given back only up to its first 5,000 tokens, about 20,000 characters. In this
+file that point fell on line 265, partway through "Set up". Everything after it is what a review
+needs while it is running: "Keeping to the scope", "Each round", "Security rounds", "After the
+last round" and "Rules that hold throughout". A review of several rounds is the kind of
+conversation that gets summarised, and it would have got back the opening questions, which it no
+longer needed, and not the steps of a round.
+
+- "Look, then ask" (the survey and the four questions) moved, word for word, to
+  `references/look-then-ask.md`, and "Set up" (the branch, the set-up agent, the plan of rounds)
+  to `references/set-up.md`. Each is read once. `SKILL.md` keeps a short section for each that
+  says what the part does and sends Claude to the file. The "Set up" section also names `START`,
+  `AFTER_SETUP` and `NOTES/progress.md`, which the later sections use.
+- Two pointers in the moved text now say "in `SKILL.md`" where they said "below", since the
+  section they point at is in another file.
+- "You organise; agents do the work" gained a paragraph: if the conversation is summarised
+  partway through a review, read the whole of `SKILL.md` again, then `NOTES/progress.md`, before
+  the next step. It sits near the top, inside the part that is given back.
+
+`SKILL.md` is 338 lines and 23,629 characters now. That is still a little over 20,000, so the
+end of the file (the last lines of the closing summary, "Rules that hold throughout" and "Without
+a What's changed page") could still go missing; the new paragraph is what covers that.
+`README.md` lists the two new files. The skill needs installing again.
+
+- **Tested:** every line of the old file is in the three new ones, apart from the two pointers
+  above. This was checked with a line-by-line comparison, not by reading. The new `SKILL.md` was
+  read through from the top.
+- **Not yet tested:** a review run from the new files, and what a summarised conversation
+  really gets back. The 20,000 characters are my estimate, not a measurement.
+
+### backlog-review: each stage is a file of its own, and the standing rules come first
+
+`backlog-review/SKILL.md` was one file of 22,700 characters, read whole on every run, though a
+run does only one of the three stages. Its last section, "Rules that hold throughout", holds the
+rules that matter most: publish, rewrite, move or archive nothing without my say-so, and copy no
+detail of a security weakness outside Trello. Claude Code's documentation says that when a long
+conversation is summarised to make room, a skill in use is given back only up to its first 5,000
+tokens. At about four characters a token that is 20,000 characters, which falls inside Stage 3,
+so the part most likely to go missing was that last section. A Stage 1 run reads every Backlog
+card, which is the kind of run that gets summarised.
+
+- "Rules that hold throughout" moved to the top of `SKILL.md`, straight after the introduction.
+- The three stages moved, word for word, into `stage-1.md`, `stage-2.md` and `stage-3.md` beside
+  it. "Which stage to run" now ends by saying to read the file for the stage being run and no
+  other, and to read it again if the conversation is summarised partway through.
+- One sentence changed. Stage 2 ended with "Report and ask whether to publish, as in Stage 1",
+  and a Stage 2 run no longer reads Stage 1. It now says: give the edit link, ask whether to
+  publish, publish only when told to, then give the form's public link.
+
+`SKILL.md` is 10,257 characters. A Stage 1 run reads 19,586 in all, a Stage 2 run 12,723 and a
+Stage 3 run 11,975, where each read 22,700 before. `README.md` says to keep the four files
+together. The skill needs installing again.
+
+- **Tested:** every line of the old file is in the four new ones, apart from the three stage
+  headings, which became the titles of their files, and the Stage 2 sentence above. This was
+  checked with a line-by-line comparison, not by reading.
+- **Not yet tested:** a review run from the new files, and whether a summarised conversation
+  really gets the first 5,000 tokens of the skill back. The 20,000 characters are my estimate
+  from that number, not a measurement.
+
+### global-rules: the loader warns before the rules reach the 10,000 character limit
+
+`global-rules/README.md` said that what a hook prints "is cut off at 10,000 characters". Claude
+Code's documentation says something worse: text over the limit is saved to a file, and Claude is
+given only the first 2,000 characters and the file's path, without being asked to read the file.
+The rules were 9,014 characters yesterday. One more section would have left every session with
+the rules up to line 20 and nothing to say the rest was missing.
+
+`hooks/load-rules.sh` now counts what it is about to print:
+
+- from 9,200 characters it adds a line at the end asking Claude to tell me once how close the
+  rules are to the limit, as long as that line itself still fits;
+- over 10,000 it prints a note first, inside the 2,000 characters Claude still gets, asking
+  Claude to read the whole saved file before anything else and to tell me the rules have to be
+  shortened.
+
+The README has a new section, "The size limit", with the corrected description and both
+warnings. The plugin's version was set to 0.3.0 here and became 0.4.0 when this was merged into
+`main`, where 0.3.0 had meanwhile been used for the reply style.
+
+The loader changed, so the plugin has to be saved to my account again. That also replaces the
+copy of `rules.md` bundled in it, which is used when the download fails: the one in my account
+is from 19 December and lacks the rules on merging and on keeping Trello calls out of the main
+chat.
+
+- **Tested:** the loader was run against made-up rules files of 8,038, 9,199, 9,200, 9,790,
+  9,850, 10,000, 10,001 and 12,000 characters. Below 9,200 it printed the file and nothing else.
+  At 9,200 and 9,790 it added the closing warning and stayed under 10,000. At 9,850 and 10,000,
+  where the warning would no longer fit, it printed the file alone. At 10,001 and 12,000 the note
+  came first. It was also run with a download that fails (the bundled copy and its note were
+  printed) and with an error page in place of the rules (the bundled copy again), and against
+  `main` (9,014 characters, no warning). The two documentation passages were read word for word.
+- **Not yet tested when this was committed:** what a session really receives when a hook prints
+  more than 10,000 characters, and whether Claude then reads the saved file as the note asks. Both
+  were tried later the same day: see "global-rules: the loader's two warnings were tried in real
+  sessions" above.
+
+### global-rules: the section on testing and finishing a card is gone, because todo holds it
+
+"Testing and finishing a Trello card" was 12 lines of `global-rules/rules.md` that every session
+carried, whether or not it touched Trello. It was added on 21 December to overrule the step in
+`todo` and `todo-agents` that asked before moving a card to Done. Both skills were changed the
+same day to say what the rule says: try the work as a person using it would, then move the card
+without asking, to Done or to Testing. Card work only ever starts through `/todo` (the rule
+"Picking up work from Trello" says so), so the skill always covers it and the rule had become a
+second copy. It is removed. The rules are 82 lines and 8,038 characters now, from 95 and 9,014
+two commits ago.
+
+One other place still asked: step 4 of `wrap/SKILL.md` said that for a finished card "the
+question is whether to move it to Done". Until now the rule overruled that. Step 4 now says that
+a finished card is moved as the last step of `todo` says, without asking, when `todo` or
+`todo-agents` is among the session's skills, and that it is asked about only when neither is.
+The rule at the top of the skill, "Change nothing without a clear yes", names this as its one
+exception. `wrap/README.md` says the same.
+
+Before this reaches `main`, `todo-agents` has to be installed again. The copy in my account is
+from 18 December: it still asks before moving a card to Done, and it looks for the board rule in
+`~/.claude/CLAUDE.md`, which a cloud session does not have. With the rule gone, nothing would
+overrule it. The `session-status` plugin needs saving again too, for the changed `wrap`.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 8,038 characters.
+  The last step of `todo/SKILL.md` and of `todo-agents/SKILL.md` was compared with the removed
+  section by reading: each of its five points is in both.
+- **Not yet tested:** a `/todo` or `/wrap` run without the rule.
+
+### later, todo, todo-agents: the global rules say how a card is filed, and the skills no longer disagree
+
+How an issue becomes a Trello card was written down twice: in `global-rules/rules.md`, under
+"Issues outside the current task", and in `later/SKILL.md`. The two disagreed in four places.
+`later` put cards on "the obvious intake list" and set no labels; the rules ask for To Do or
+Backlog and a Claude or Manual label on every card. `later` gave six points for each issue in the
+chat; the rules ask for two or three sentences. And `later`, `todo` and `todo-agents` all made
+their Trello calls in the main chat, which the rules forbid. The rules won only because they
+carried sentences saying they overrule the skills, so Claude had to hold both texts and work out
+which applied, and every change to how cards are filed had to be made in two places.
+
+The rules stay where they are, because they also apply when an issue is flagged in the middle of
+a session, with no skill running. The skills changed instead:
+
+- `later/SKILL.md` no longer says how to explain an issue, find the board, pick the list, label
+  the card or write its description. A new section near the top, "The user's global rules say
+  how", lists what it takes from the rules, and says to ask once where the rules leave something
+  out. Its steps went from six to four: collect, explain and ask, create, report. The two points
+  about recommendations on a card stay in the skill, since the rules don't have them.
+- `todo/SKILL.md` and `todo-agents/SKILL.md` each gained a line saying that Trello calls are made
+  the way the global rules say. `todo-agents` no longer says "Only this session touches Trello",
+  which contradicted the rule that sends Trello calls to a helper agent; it now says the two
+  workers never touch Trello.
+- `wrap/SKILL.md` pointed at "steps 3 to 5 of the later skill" for creating cards. That is step 3
+  now.
+- `global-rules/rules.md` lost the three sentences that only existed to overrule `later`: "here
+  and in /later", "This is me asking for labels, in /later too", and "This overrides a skill that
+  asks for more in the chat, /later included". Nothing else in the rules changed.
+
+The cost is that `later` now leans on the rules, as `todo` already did for the board. Its
+`README.md` lists what the rules have to cover. The `README.md` files of `todo` and `todo-agents`
+say where the Trello calls come from.
+
+`later`, `todo` and `todo-agents` need installing again before sessions get the new text, and so
+does the `session-status` plugin, which carries `wrap`. The rules reach sessions once this is on
+`main`. Install the skills first: a session with the new rules and the old `later` would again
+read "no labels" in the skill, with nothing in the rules to overrule it.
+
+- **Tested:** `rules.md` still starts with the line the loader looks for and is 8,875 characters.
+  Each changed file was read through after the change. `session-status/build.py` still builds
+  the plugin with the changed `wrap`.
+- **Not yet tested:** a `/later`, `/todo`, `/todo-agents` or `/wrap` run with the new text.
+
+
 ## 21 December 2026
 
 ### session-status: a session's row is updated automatically after each response

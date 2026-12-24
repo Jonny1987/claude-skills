@@ -1,6 +1,7 @@
 ---
 name: site-review
 description: Reviews a website or web app and improves it in rounds - in each, a fresh agent tests the site in one particular way (as a real user, with a keyboard or screen reader, trying to break it, measuring its speed, reading it as a search engine, or reviewing its security) and reports what it found, and another agent fixes what was chosen, with before-and-after evidence of each fix. Use whenever the user asks Claude to review, audit, critique, test or improve their site or app AND make the changes itself - "review the site and fix what you find", "improve the UX", "make it accessible", "speed it up", "sort out the SEO", "check it for security problems", "polish the app", "make this better" - whether or not they say "iterations" or "rounds". Works in any project, on a branch of its own named site-review/DATE that starts from whichever branch the user had selected. It first looks over the site and asks the user a few questions, among them what kinds of improvement they want, how many people should try the site, and whether to record the results on a "What's changed" page that it adds to the repo.
+disable-model-invocation: true
 ---
 
 # Reviewing and improving a site in rounds
@@ -47,297 +48,43 @@ record check's result, the list of flows in `NOTES/flows.md` (one line a flow), 
 `NOTES/progress.md`, and the one command that puts the test data back before each tester of the
 final pass.
 
+**If this conversation is summarised partway through a review**, you are given back only the
+beginning of this file, not all of it. Before the next step, read this whole file again
+(`SKILL.md` in `SKILL`), then `NOTES/progress.md`, which says where the review stands. Read
+`references/look-then-ask.md` or `references/set-up.md` again only if the review had not yet got
+past them.
+
 If you have no way to start agents, tell the user the review will have to be shorter for it,
 suggest three people, and play each role yourself in turn, starting with the survey, still
 writing the notes files so that you can pick the thread up from them.
 
 ## Look, then ask
 
-You can't offer a choice of what to review until something has looked at the site, so a quick
-survey of its code comes before any question. Tell the user in a line that you are taking a few
-minutes to look at the site first.
+You can't offer a choice of what to review until something has looked at the site, so a survey
+agent reads its code first. Then you put four questions to the user in one go: what kinds of
+improvement they want, which parts of the site, how many people should try it, and whether to
+record the results on a What's changed page.
 
-1. **Make the notes folder**, outside the repo: a folder of its own in your scratch space (or
-   `mktemp -d`). Everything below called `NOTES/…` goes in it.
-
-2. **Start the survey agent** with the survey brief. It only reads the repo: it doesn't run the
-   site, needs no test copy, changes no file, and should take minutes. It writes
-   `NOTES/flows.md`, the list of every **flow** on the site: one thing a person comes to do, with
-   who does it, what they do, and what "done" looks like, which is what has happened when it
-   worked ("the customer's booking is confirmed, and the guide sees them on the tour's list"),
-   not the exact words on screen. It sends back what the site is for; the site's **areas**,
-   about five to twelve, in plain words ("browsing tours", "booking", "your bookings",
-   "account"), each with what it lets people do, how many flows it has, and whether it looks core
-   or secondary and why; which areas it recommends as the core, usually two to four, without
-   which the site would have no point; anything that looks hidden or unfinished; and the public
-   pages. Read `NOTES/flows.md`: you need it to ask about the scope and to plan the rounds.
-
-Then ask four things, in one go (with the question tool if you have one, otherwise in chat).
-Skip a question the request already answers ("speed it up" answers the first, "the sign-up
-flow" the second, "do five rounds" the third).
-
-1. **What kinds of improvement?** They can choose several. Offer all eight, each with its few
-   words of explanation:
-
-   | Kind                 | In a few words                                                                                                               |
-   | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-   | Ease of use          | Getting things done: finding, signing up, confusing steps                                                                    |
-   | Wording and content  | Unclear labels, error messages, empty screens, typos, tone                                                                   |
-   | Look and consistency | Spacing, type, colours, layout on different screen sizes                                                                     |
-   | Accessibility        | Keyboard-only use, screen readers, contrast, zoom                                                                            |
-   | Things that break    | Odd input, double taps, the Back button, slow connections, other browsers                                                    |
-   | Speed                | How fast pages load, heavy pictures and code                                                                                 |
-   | Search and sharing   | What search engines read, how links look when shared                                                                         |
-   | Security and privacy | Who can see or do what, sign-in, exposed keys. Each fix gets a second review; what is too risky to change is reported to you |
-
-   If your question tool allows only a few choices per question, split them into two questions
-   that each allow several answers: the first four ("what people see and do") and the last four
-   ("behind the page"), and say the second may be left empty. If they don't choose, or say "you
-   decide", use ease of use, wording and content, and things that break.
-
-   The kinds fall into three groups by what drives the findings, and the groups decide how the
-   rounds are counted (question 3):
-   - **Using the site:** ease of use, and wording and content. Who the person is and what they
-     want drives what they find. Every person who tries the site checks all of these that were
-     chosen, in the same round: a real visitor doesn't meet a confusing step and an unclear label
-     as separate things.
-   - **A technique:** accessibility, things that break, and look and consistency. A deliberate
-     method drives the findings (keyboard and screen reader, misuse on purpose, screenshots at
-     several widths), one an ordinary visit wouldn't use, so each gets a round of its own. Its
-     tester still plays a person.
-   - **Measuring:** speed, search and sharing, and security and privacy. Pages or code are
-     examined, with no person to play, and each gets a round of its own.
-
-2. **Which parts of the site?** Offer:
-   - **The core areas** (recommended), naming the ones the survey recommended ("browsing tours
-     and booking").
-   - **Everything**: say how many areas and flows that is, and that it takes proportionally
-     longer.
-   - **Let me choose**, followed by the areas to tick. If your question tool allows only four
-     choices per question, split the areas the way the kinds are split above, into questions of
-     up to four that each allow several answers, or give them as a numbered list in chat to
-     answer with numbers. Put the core areas first and mark each "(recommended)", so the owner
-     starts from the survey's choice and adds to it or takes from it. A question tool can't tick
-     boxes in advance, so say that ticking nothing means the core areas.
-
-   The core areas are the default. If they don't choose, say "you decide", or tick nothing in
-   the list, the scope is the core areas the survey recommended; say so in your next message,
-   naming them, so that it is never a surprise what was left out.
-
-   In the message that asks, show the areas with their flows, one line each, so the owner can add or
-   strike lines by replying. For a large site, show the flows of the core areas and only how many
-   the others have. Show flows that look hidden or unfinished marked as such: they are left out,
-   even with "Everything", unless the owner says to include them. Say plainly: "Features you leave
-   out are not checked in any way, including for security, even if their code is live, apart from a
-   search of the whole repo for exposed keys and out-of-date packages." (Leave out the part after
-   "live" when security isn't among the kinds.) Give sizes in flows, rounds and final-pass testers
-   (one for about every eight flows in the scope; see "After the last round"), never in time or
-   cost, which you can't know: "Everything: 9 areas, 64 flows, about 8 testers at the end. The core
-   areas: 3 areas, 21 flows, 3 testers at the end."
-
-   **If the request named a part of the site** (the sign-up flow, the checkout), that is the scope:
-   skip this question, and say in the same message which areas and flows it covers and that the
-   rest won't be checked.
-
-3. **How many people should try the site?** Offer 3 (a quick pass), 5, and 10 (thorough). Say
-   in a few words what that means: each is a different person with an aim of their own, who uses
-   the site and reports whatever got in their way, followed by the fixes for what they ran into.
-   More people take proportionally longer. Then give the total: the people, plus one round for
-   each technique or measuring kind chosen ("5 people, plus one round each for accessibility and
-   speed: 7 rounds"). When the request already named the kinds, give it in the same message;
-   otherwise say how it is counted there, and give the total in your next message, once the
-   kinds are known. The owner may ask for more rounds of a technique
-   kind; each further one applies it to different flows, with a different person and device. If
-   the scope has many more flows than the people can pass through, say that they will reach only
-   some of them and the final pass walks every one.
-   - If no "using the site" kind was chosen, skip this question: each chosen kind gets one round,
-     and a technique kind more if the owner asks. When the kinds aren't known yet, ask it all the
-     same, and say it doesn't apply if neither ease of use nor wording and content is chosen.
-   - A request that says "do five rounds" or "five rounds of ease of use" answers it: read it as
-     five people when a "using the site" kind is among the kinds, and say what the total comes
-     to. When none is, read it as that many rounds in all, the ones beyond one for each chosen
-     kind going to the technique kinds.
-   - If they don't choose, or say "you decide", use 5 people.
-
-4. **Record the results on a What's changed page?**
-   - **Yes.** Every fix is written up in plain language with before-and-after evidence (a pair of
-     screenshots, or a table of measurements for fixes that can't be seen) and shown on a What's
-     changed page linked from the main page of the development site (never the live one). Say
-     plainly what this adds to the repo: the page itself, a `docs/changes/` folder of records and
-     screenshots, a `change-record` skill under `.claude/skills/`, and a rule in the project's
-     instructions so that later changes get recorded too.
-   - **No.** The before-and-after evidence is shown with each round's summary in the chat, and
-     nothing is added to the repo except the fixes themselves.
-
-   **Don't ask this one when the repo already has `.claude/skills/change-record/`** (look; don't
-   read it). The page is already set up there and the project's own rules say every change is
-   recorded: record.
-
-**Say where the work will go, in the same message:** on a branch of its own called
-`site-review/YYYY-MM-DD`, started from the branch they have selected.
-
-**If this session came with a branch of its own** (a cloud session does: it makes one, from the
-branch the user picked, with a name such as `claude/…`), the review's branch is that branch
-renamed, and the session's own rules usually say to push only to the branch it made. Renaming
-changes where the work is pushed, so that is the user's to agree to. Ask it as one more question:
-"Put the review on `site-review/YYYY-MM-DD`? This session's branch `NAME` would be renamed to
-it." Skip the question when the branch is already called `site-review/…`, or when the user's
-request or the project's instructions already say the session's branch may be renamed. If they
-say no, keep the session's branch as it is.
-
-If there is nobody to ask, review the core areas the survey recommended with ten people using the
-site (ease of use, and wording and content) plus one round of things that break, eleven rounds in
-all, record on a What's changed page only when
-the repo already has one, and leave a session's own branch under the name it has.
-
-**Mark the scope in `NOTES/flows.md`**: every flow is marked "in scope" or "left out", and no line
-is ever deleted, so that what was left out can still be named at the end. A line the owner struck is
-marked "left out" even when its area is in; a line they added goes in its area, marked "in scope"; a
-flow the survey marked hidden or unfinished is "left out" unless they included it. An area is in the
-scope when any of its flows are. Note the scope in `NOTES/progress.md` too.
+**Read `references/look-then-ask.md` in `SKILL` now and follow it.** It has the survey step, the
+wording and the default for each question, what to do when the session came with a branch of its
+own or there is nobody to ask, and how the scope is marked in `NOTES/flows.md`.
 
 ## Set up
 
-1. **Put the review on a branch of its own, `site-review/YYYY-MM-DD`** (today's date; add `-2`
-   if that name is taken, here or on the remote). It starts from where the user is now, because
-   that is what they chose to have reviewed. Don't switch to `main`, `development` or any other
-   branch first.
-   - Run `git status --short`. If there are uncommitted changes, stop and ask the user whether
-     to commit them first, set them aside, or stop: the review's "before" comes from the last
-     commit, so it wouldn't include them.
-   - **If the branch that is checked out is already called `site-review/…`** (the user may have
-     named it themselves before asking), use it as it is and skip the two cases below.
-   - **A session that came with a branch of its own** (a cloud session): that branch was made
-     from the branch the user picked, so it is already the right starting point and only its
-     name is wrong. If the user agreed, rename it, and cut its tie to the old name on the remote
-     so that nothing is pushed there by habit:
+When the questions are answered: put the review on a branch of its own, have the set-up agent get
+the site and its before-and-after evidence working, and plan the rounds.
 
-     ```sh
-     git branch -m site-review/YYYY-MM-DD
-     git branch --unset-upstream
-     ```
+**Read `references/set-up.md` in `SKILL` and follow it** before the first round. It sets three
+things that the rest of this file uses:
 
-     Do it with git, as above. Commands the user types, such as `/branch` and `/rename`, aren't
-     something you can run, and are documented as acting on the conversation, not on the git
-     branch. From now on the review's branch is the one this session works on
-     and pushes to, in place of the old name, under the session's same rules about when to
-     push. Push it by name (`git push -u origin site-review/YYYY-MM-DD`), and put that in the
-     fixers' briefs. Note the old name: if it is already on the remote it stays there with
-     nothing on it, and the user may want to delete it.
+- `START`: the commit the review starts at, which the whole review is compared with.
+- `AFTER_SETUP`: the commit the branch is at once the set-up agent's work is done.
+- `NOTES/progress.md`: your own running account, which you keep up to date from then on. It holds
+  the branch and `START`, the answers to the four questions, the plan, where each flow in the
+  scope stands, and for each finished round what was fixed, what was not changed and why, and the
+  next tester's opening task.
 
-     To name the branch it was made from, look for another branch that sits on the same commit
-     (`git for-each-ref --points-at HEAD --format='%(refname:short)' refs/remotes refs/heads`,
-     run before renaming; `development` and `origin/development` are one branch). If there is
-     exactly one besides the session's own, that is it; otherwise call it "the branch you
-     selected".
-
-     If work from earlier in this session is already committed on the session's branch, don't
-     rename it: ask whether to carry on there or to start `site-review/YYYY-MM-DD` from it.
-
-   - **Any other session:** note the name of the branch that is checked out
-     (`git branch --show-current`): that is the branch the review is made from, and where a
-     pull request would go. Then `git switch -c site-review/YYYY-MM-DD`.
-   - Note the review's branch and the commit it starts at (`git rev-parse HEAD`). That commit,
-     `START`, is what the whole review is compared with, whatever branch it came from.
-   - Follow the session's own rules about when to push. Without any, don't push and don't open a
-     pull request unless the user asks.
-
-2. **Start the set-up agent** with the set-up brief. It finds out how the project runs, gets the
-   before-and-after evidence working (adding the What's changed page to the repo if the user
-   said yes and it isn't there), and writes `NOTES/site.md` and `NOTES/for-testers.md` for the
-   agents that follow. Once the site runs, it checks the flows marked "in scope" against the
-   real site: it corrects those that aren't as described, adds any the survey missed in the
-   areas in the scope (never putting back a line marked "left out"), marks those that can't be
-   walked on a local copy and why, and makes the test people and data needed to walk every flow
-   in the scope, including a second account for flows that need two people. It saves that test
-   data as a baseline, with one command that puts it back. It also opens each page of the areas
-   left out once and notes which load, for a check at the end. The flow list stays out of
-   `NOTES/for-testers.md`. It sends back the kinds of people who use the site and what each wants
-   from it, the kinds of account, what it changed in the flow list, the flows in the scope that
-   can't be walked on a local copy and what would make them walkable, the command that puts the
-   test data back, and anything it couldn't get working.
-
-   **Have the switch checked.** If the set-up agent added the What's changed page, or changed how
-   it is switched on, start a reviewer with the "reviewer of the switch" brief before anything
-   else. Records and screenshots are not for the public, and the agent that built the switch is
-   the wrong one to judge it. The reviewer looks for any way the team's pages could reach a copy
-   of the site that wasn't given the setting, or the live site, and checks that a development site
-   made later would show them by the setting alone. Problems it finds go to a new agent with the
-   brief that follows the reviewer's, and the reviewer is then started once more. Whatever is
-   still open after that, tell the user now, with what it means for them (usually: make the
-   setting on no hosted site until it is put right), and say it again in the closing summary. Pass
-   on what the reviewer couldn't try as well.
-
-   When that is done, note the commit the branch is now at as `AFTER_SETUP`
-   (`git rev-parse HEAD`); the code reviewer looks at what changed after it.
-
-   If something it couldn't get working makes a chosen kind impossible (no way to run the old and
-   new site side by side; no production build for speed), tell the user now, with what is needed,
-   and agree what to do before spending rounds on it. Tell them now, too, which flows in the
-   scope can't be walked on a local copy and what would make them walkable (a key that works on a
-   local copy, a tool that catches the site's emails), so that they can provide it before rounds
-   are spent; otherwise those flows are reported at the end as not walked. Pass on anything it
-   decided that the user should know, such as where the What's changed page is visible. If it
-   says the user must make a setting on their development site for the page to show there
-   (`SITE_REVIEW_PAGES=on`, where that site's settings live outside the repo), tell them now, in
-   its words: what to set, on which site, in which of the host's settings, when it takes effect
-   and how to tell it worked. The page is off unless told to show, so until they do, it shows
-   nowhere but a local copy. If it made the setting itself in the repo, tell them there is
-   nothing to set and when the page will show. If it says the page can only be seen on a local
-   copy for now (there is no development site, or nothing reads the switch when the site is
-   published), tell them that just as plainly, with what it would take to see it online, so that
-   they don't make a setting on their host that does nothing or, on the live site, shows the page
-   to every visitor. With no development site, say that one made later needs only the setting, and
-   pass on its warning about what such a site may share with the live one (the database, stored
-   files, keys). Say, too, whether the live site would refuse the setting or whether only their
-   care keeps it off.
-
-3. **Plan the rounds** and write the plan to `NOTES/progress.md`: for each round, its kind (or, for
-   a person using the site, the "using the site" kinds chosen); who the tester is, on what device,
-   trying to do what; and which flows in the scope that aim should pass through (or, for a round
-   that measures or audits, which pages or features in the scope it examines).
-   - **A different person every round.** Every round with a person in it (each person using the
-     site, and the technique rounds: accessibility, things that break, look and consistency) gets
-     a persona of its own, drawn from the kinds of people who really use this site: who they are in
-     life, why they have come today, and what they want to get done, an aim drawn only from
-     flows in the scope. "A retired teacher who wants to book a walking tour for her club of
-     twelve", not "a new user". Give each a different role and a different aim, so that between
-     them they want different things from the site and take different paths through it. No two
-     rounds share a persona. If the set-up agent couldn't say who uses the site, ask the user
-     rather than guess. Rounds that measure or audit (speed, search and sharing, security) have
-     no persona; "Keeping to the scope" below says what each examines.
-   - **One round for each person, and one for each other kind.** Each person's round covers every
-     "using the site" kind chosen: the tester stays one person with one aim, reports whatever got
-     in their way, and marks each finding with its kind. When wording and content is among them,
-     the tester also deliberately reaches the screens people see when something goes wrong or
-     there is nothing yet, as that kind's section says. Each chosen technique kind and each
-     chosen measuring kind has one round of its own, and a technique kind more if the owner asked
-     for them, each further one on different flows with a different person and device. Never
-     split the "using the site" kinds between people: a different person is how the review finds
-     what another missed, and that only works when each person looks for the same things.
-   - **Order them so later work doesn't undo earlier evidence:** security first, so that every
-     later tester uses the site with those fixes in place and anyone locked out by mistake is
-     noticed; then things that break, whose fixes change how the site behaves under the people
-     who follow; then the people using the site, whose fixes change the most of what people see
-     and do; then look and consistency and accessibility, which check the screens those fixes
-     left; speed and search and sharing last, measured on the site as it will ship.
-   - **Between them, the rounds pass through as many flows in the scope as they can**, core flows
-     first, and the personas cover each kind of person the site is for, people new to it and people
-     coming back, each kind of account, a phone (most rounds) and a computer. A persona's aim is
-     something that person would really want ("find a waterproof jacket in his size and have it
-     delivered by Friday"), chosen so that it takes them through one or more flows; it is not a list
-     of flows or a feature to inspect. The tester is never told which flows its aim passes through,
-     or that there is a list: rounds are for finding what nobody thought to look for, and the final
-     pass is where the list is walked.
-   - Adjust the later rounds as you learn where the trouble is.
-
-   Keep `NOTES/progress.md` up to date as you go: the branch and `START`, the answers to the
-   four questions (the scope as the areas in it and what was left out), the plan, each flow in
-   the scope with where it stands (not walked yet; worked; failed, with the finding; fixed in
-   round N, part P of the record; can't be walked on a local copy, with why), and for each
-   finished round the number of its part in the record, what was fixed, what was not changed
-   and why, and the next tester's opening task. If this conversation is ever cut short or
-   summarised, that file is how you carry on.
+Both files are needed once. From here on, this file is what you work from.
 
 ## Keeping to the scope
 

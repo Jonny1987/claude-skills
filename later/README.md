@@ -11,35 +11,45 @@ cards. Nothing is created in Trello until you have chosen.
    issues Claude raised that you never said yes or no to. It leaves out what was fixed in the
    session, what already became a card, and what you said you don't want. Where it is cheap,
    it checks the issue against the current code again and drops it if it no longer holds.
-2. **Explains them and asks.** You get a numbered list and answer with, for example, "1 and 3",
-   "all" or "none". You can ask about an issue first. A question, or no answer, is not a yes.
-3. **Finds the board.** It looks for the Trello board named like the repo. If one board clearly
-   matches, it tells you which before creating anything. If several could match, or none, it
-   shows the candidates and asks. It never creates a board unless asked.
-4. **Creates the cards.** One card per chosen issue, written so it makes sense to someone who
-   never saw the conversation: where the problem is, what is wrong, why it matters, the suggested
-   change, and the repo and branch. Before each card it searches the board for an open card about
-   the same issue, and skips it if there is one.
-5. **Reports.** The cards created, with links and where they went, and anything skipped as a
+2. **Explains them and asks.** You get a numbered list, each issue with the list and the label
+   Claude suggests for it and why, and answer with, for example, "1 and 3", "all" or "none". You
+   can ask about an issue first, or change a list or label. A question, or no answer, is not a
+   yes.
+3. **Creates the cards.** It finds the Trello board that belongs to the repo and tells you which
+   before creating anything, checks the board for an open card about the same issue and skips
+   the issue if there is one, then creates one card per chosen issue. It never creates a board
+   or a list unless asked.
+4. **Reports.** The cards created, with links and where they went, and anything skipped as a
    duplicate.
 
 If you give arguments with the command, they are a filter or one specific issue, and the full
 sweep is skipped.
 
-## With my global rules
+## What it takes from your global rules
 
-The skill works on its own. My rules in [`global-rules/rules.md`](../global-rules/rules.md) change
-three things when both are loaded, and where the two disagree the rules win:
+The skill finds the issues and runs the round of questions. It does not say how an issue is
+explained or how it becomes a card: it takes that from your global instructions for Claude, which
+are the same rules Claude follows when it flags an issue in the middle of a session. That way a
+card comes out the same whether it was filed on the spot or by `/later`, and there is one place
+to change how it is done.
 
-- Claude suggests a list (To Do or Backlog) and a label (Claude or Manual) for every issue, and
-  attaches the label to the card.
-- In the chat each issue is explained in two or three plain sentences. The full description goes
-  on the card only.
-- In the chat a card is shown as its name and link, nothing more.
+Mine are in [`global-rules/rules.md`](../global-rules/rules.md), under "Issues outside the current
+task" and "Trello cards stay out of the chat". They say:
+
+- how an issue is explained in the chat (two or three plain sentences; the full description goes
+  on the card only);
+- which board belongs to a repo (the one named like it);
+- which list (To Do or Backlog) and which label (Claude or Manual) to suggest, and why;
+- what a card's title and description must hold;
+- to check for an existing card first;
+- that Trello calls go to a helper agent and a card appears in the chat as its name and link.
+
+Where your rules leave one of these out, Claude asks you once and uses the answer for the rest of
+the session.
 
 ## What it needs
 
-The Trello connector, and a Trello board whose name is the same as or similar to the repo's.
+The Trello connector, a Trello board for the repo, and global rules that cover the points above.
 
 ## Installing
 

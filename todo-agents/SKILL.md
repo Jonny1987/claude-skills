@@ -1,6 +1,7 @@
 ---
 name: todo-agents
-description: Trial version of /todo in which worker subagents implement and review Trello To Do cards while the main session only coordinates. Use only for /todo-agents or when the user asks for the agent version of todo; plain /todo requests go to the todo skill.
+description: Trial version of /todo in which worker subagents implement and review Trello To Do cards while the main session only coordinates. Runs only when the user types /todo-agents; plain requests to pick up To Do tasks go to the todo skill.
+disable-model-invocation: true
 ---
 # /todo-agents: work To Do cards through worker agents
 Arguments, if given, are a filter or one specific card.
@@ -10,6 +11,9 @@ It does not read code, edit files or review diffs itself: that work happens in w
 context stays small. There are two workers, an implementer and a reviewer, and they are never the same agent.
 Start workers as general-purpose subagents (Explore and Plan agents may not return an ID to resume them by),
 one at a time, and wait for each result before going on.
+
+Trello calls: the user's global rules say who makes them and how much of a card may appear in the chat. Every read,
+move and comment in the steps below is made that way. If the rules say nothing about it, this session makes the calls.
 
 1. Board: find it by the board rule in the user's global rules, which are in your context from the start of the session.
    Read the open cards on its To Do list only.
@@ -36,7 +40,7 @@ one at a time, and wait for each result before going on.
    Never change session or worker in the middle of a card: a handoff loses half-made decisions.
 6. When you start a card, move it to the board's Doing list (In Progress or similar) so no other session takes it.
    If the board has no such list, comment on the card that a Claude session has started it.
-   Only this session touches Trello. Workers don't.
+   The implementer and the reviewer never touch Trello.
 7. Choose the implementer for the card.
    - Keep the current implementer if there is one, the card is small, and
      `bash "${CLAUDE_SKILL_DIR}/context-check.sh" [threshold] <agent-id>` prints reuse=yes. Continue it with SendMessage to its agent ID.

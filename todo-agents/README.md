@@ -5,14 +5,16 @@ repo's Trello To Do list as `todo` does, but the session you talk to only coordi
 each card is done by two worker agents, an implementer and a reviewer, so the main session stays
 small and can get through more cards.
 
-It only runs when you ask for it by name, or ask for the agent version of todo. A plain request
-to pick up To Do tasks goes to `todo`.
+It runs only when you type `/todo-agents`. Claude cannot start it by itself, because it starts
+worker agents, which use more of your plan than `todo` does. A plain request to pick up To Do
+tasks goes to `todo`.
 
 ## How it differs from `todo`
 
 - **The main session doesn't read code, edit files or review changes.** It reads the board,
-  writes the brief for each agent, talks to you and updates Trello. Only the main session touches
-  Trello.
+  writes the brief for each agent, talks to you and updates Trello. The two workers never touch
+  Trello. Who makes the Trello calls is taken from your global rules (mine send them to a helper
+  agent, so that cards stay off the screen); without such a rule the main session makes them.
 - **An implementer does the card.** It works on a new branch for the card, commits as it goes,
   keeps a notes file outside the repo, runs the tests that cover the change, and reports back in
   a few lines. If it needs an answer only you can give, it stops and the main session asks you.
@@ -52,5 +54,6 @@ card gets a new agent. The limit is the same as in `todo`: 200,000 tokens (or th
 ## Installing
 
 The whole `todo-agents` folder is the skill: keep `SKILL.md` and `context-check.sh` together. The
-repository's main [`README.md`](../README.md) says where to put it. It doesn't need `todo`
-installed.
+repository's main [`README.md`](../README.md) says where to put it. For cloud sessions it has to
+be saved to your account as a plugin (`python3 build-plugin.py todo-agents`), not uploaded as a
+plain skill: the main `README.md` says why. It doesn't need `todo` installed.

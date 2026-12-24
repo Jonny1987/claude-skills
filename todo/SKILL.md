@@ -4,6 +4,8 @@ description: Get the tasks on the repo's Trello To Do list that suit this sessio
 ---
 # /todo: pick up work from the Trello To Do list
 Arguments, if given, are a filter or one specific card.
+Trello calls: the user's global rules say who makes them and how much of a card may appear in the chat. Every read,
+move and comment in the steps below is made that way. If the rules say nothing about it, make the calls yourself.
 1. Board: find it by the board rule in the user's global rules, which are in your context from the start of the session.
    Read the open cards on its To Do list only.
    Backlog cards are still undecided: never offer them. Leave out cards labelled Manual and say how many there are.

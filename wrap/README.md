@@ -15,7 +15,9 @@ left in it.
    also lists files that exist only in the session's container, and tasks still running.
 3. **Collects issues that were noticed but not filed.** Only when the [`later`](../later/) skill
    is installed. See "With the `later` skill" below.
-4. **Lists manual steps** the session left for you, and Trello cards it moved to Doing.
+4. **Lists manual steps** the session left for you, and Trello cards it moved to Doing. A card
+   whose work is finished is moved to Done or Testing without asking, as the `todo` skill's last
+   step says, when that skill is installed; without it, you are asked.
 5. **Asks once.** One numbered list. For each item you choose: answer it or do it now, leave it
    for later, or drop it. Nothing is merged, pushed or filed without a clear yes.
 6. **Records the result** on your Session status page, if you have one. See "With the dashboard".
