@@ -14,7 +14,7 @@ It runs in the background (a command hook with asyncRewake), so replies are not 
 it exits 0 and says nothing. When something changed it saves the new values first, so the same values never
 wake Claude twice, then prints a message for Claude to stderr and exits 2, which wakes the session.
 
-It does nothing when: SESSION_STATUS_HOOK is "off"; this is not a cloud session; Claude is already continuing
+It does nothing when: SESSION_STATUS_HOOK is "off"; this is not a cloud session; this is a chat (see is_chat); Claude is already continuing
 because of a Stop hook (stop_hook_active); or Claude found no page earlier in this session (the no-page marker).
 Any error ends quietly with exit 0; the last one is kept in the state folder as last-error.txt.
 
@@ -30,6 +30,14 @@ DEFAULT_STATE = os.path.expanduser("~/.claude/session-status-hook")
 SETTINGS = os.path.expanduser("~/.claude/settings.json")   # the container's own settings file, see write_quietly()
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUESTION_PREFIX = "Asked in Claude's last reply: "   # marks the one question item this hook owns
+
+
+def is_chat():
+    """Whether this is a claude.ai chat and not a Claude Code session. Chats run Claude Code in a cloud container too,
+    but write_quietly() does not work there, so every change would wake Claude and add text to the chat. Claude Code
+    sessions start as "remote", "remote_mobile" or "remote_desktop"; chats as "sdk-ts"."""
+    start = os.environ.get("CLAUDE_CODE_ENTRYPOINT", "")
+    return bool(start) and not start.startswith("remote")
 
 
 def run(cmd, cwd=None, env=None, timeout=60):
@@ -204,7 +212,7 @@ def main():
     if inp.get("stop_hook_active"):
         return 0
     remote = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "")
-    if not remote:
+    if not remote or is_chat():
         return 0
     sid = "session_" + remote.split("_", 1)[-1]
     local = re.sub(r"[^\w-]", "_", str(inp.get("session_id") or "unknown"))

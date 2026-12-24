@@ -283,6 +283,11 @@ seconds. Nothing else is written there, no permission rule is added, and the fil
 The same mechanism would let any plugin script call any connected tool, which is why it is
 spelled out here.
 
+It does nothing in claude.ai chats. They run in a cloud container too, but the quiet write does not
+work there, so each change woke Claude and left a card for the page and "Status page updated." in the
+chat. A chat therefore gets no row by itself; `/wrap` still writes one. The script tells a chat by
+`CLAUDE_CODE_ENTRYPOINT`, which begins with `remote` in a Claude Code session and is `sdk-ts` in a chat.
+
 It does nothing outside cloud sessions, nothing while Claude is already continuing because of a
 Stop hook, and nothing more in a session once Claude found you have no page titled "Session
 status". Any error in the script ends it quietly.

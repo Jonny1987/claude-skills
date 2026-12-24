@@ -26,6 +26,18 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 23 December 2026
 
+### session-status 0.9.3: nothing is added to claude.ai chats any more
+
+In a chat, a card for the page and "Status page updated." appeared after replies, while a Claude Code session shows them
+once at most. The hook runs in both, but its quiet write never arrives in a chat: in two chats the hook gave up after
+about 18 seconds and woke Claude, also when the page was already known. Why the write fails there is not known.
+
+I chose to skip chats: the hook now stops at once in one. A new chat no longer gets a row by itself; `/wrap` still
+writes one, and chats already on the page stay. It tells the two apart by `CLAUDE_CODE_ENTRYPOINT`: the Claude Code
+sessions looked at report `remote`, `remote_mobile` or `remote_desktop`, the chats `sdk-ts`.
+
+Tested by running the hook with each of those values and with none. Not tested in a real chat.
+
 ### session-status 0.9.2: a row left by a session deleted early goes away
 
 My page kept showing a row called "hi" for a session that no longer existed. I had deleted the session before it got a
