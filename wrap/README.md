@@ -22,7 +22,9 @@ left in it.
    for later, or drop it. Nothing is merged, pushed or filed without a clear yes.
 6. **Records the result** on your Session status page, if you have one. See "With the dashboard".
 7. **Says where the session stands:** `Wrapped: nothing left here. Safe to archive.` or
-   `Not wrapped: N things left.` with the list. It never archives the session itself.
+   `Not wrapped: N things left.` with the list. When nothing is left and the app has an Archive
+   button to offer (the Claude Code cloud app does), it shows that button under the reply. It
+   never archives the session itself: the button is yours to press.
 
 Give one of `questions`, `git`, `later`, `manual` or `status` with the command to run that step alone.
 

@@ -24,6 +24,32 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 24 December 2026
+
+### wrap: when nothing is left, it offers the app's Archive button
+
+`/wrap` ended a finished session with the line "Wrapped: nothing left here. Safe to archive.",
+and I then had to find the archive control myself. The Claude Code cloud app can show a box under
+a reply with a question and buttons, and one of the buttons it offers is its own archive action.
+Step 7 of `wrap/SKILL.md` now says to use it: when the result is `Wrapped` and Claude has the
+tool that fills that box, it asks "Archive this session?" there, with Archive as the only button.
+It still never archives a session itself.
+
+The question goes in the box only, and the reply still ends with the `Wrapped:` line. That is on
+purpose. The session-status hook treats a question mark in a reply as a question left open, and
+would put a session that has just been wrapped back under "Needs you". This happened to the
+session that made this change, after a reply that ended by asking whether to archive it.
+
+Without the tool, and when the result is `Not wrapped`, nothing is offered. `wrap/README.md` says
+the same. The `session-status` plugin, which carries `wrap`, has to be saved again; its version
+stays 0.9.3, as for the earlier change that touched only `wrap`.
+
+- **Tested:** the hook's own test for a question, `asked()` in `session-status/hooks/check-row.py`,
+  was run on two closing replies. One ending with the `Wrapped:` line gave no question. The same
+  reply with "Archive this session?" added gave one.
+- **Not yet tested:** a `/wrap` run that shows the button; whether Claude keeps the question out
+  of the reply when the tool's own instructions ask for it there; apps other than the cloud app.
+
 ## 23 December 2026
 
 ### session-status 0.9.3: nothing is added to claude.ai chats any more

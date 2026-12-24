@@ -124,5 +124,15 @@ End with exactly one of these, as the last lines of the reply:
 - `Wrapped: nothing left here. Safe to archive.`
 - `Not wrapped: N things left.` followed by the list, one line each.
 
-Don't archive the session yourself. If work goes on in this session after a wrap, run /wrap again before leaving: what
-it recorded is then out of date.
+When the result is `Wrapped`, also offer the app's Archive button, where the app has one. Some Claude Code apps give you
+a tool that fills a box under your reply with a question and buttons (in the cloud app it is called WrapUp, and one of
+its buttons is the app's own archive action). If you have such a tool, call it with the question "Archive this session?"
+and the archive action as its only button. Three things hold:
+- The question goes in the box only. Write no question in the reply itself, even if the tool asks you to repeat it
+  there: the reply still ends with the `Wrapped:` line. The session-status hook reads a question mark in a reply as a
+  question left open, and would mark the session as needing the user again.
+- Offer it once. If the user doesn't press it, don't ask again.
+- Without such a tool, or when the result is `Not wrapped`, offer nothing: the closing line is enough.
+
+Don't archive the session yourself: the button is the user's to press. If work goes on in this session after a wrap,
+run /wrap again before leaving: what it recorded is then out of date.
