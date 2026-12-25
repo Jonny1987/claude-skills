@@ -32,12 +32,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 QUESTION_PREFIX = "Asked in Claude's last reply: "   # marks the one question item this hook owns
 
 
-def is_chat():
+def is_chat(inp):
     """Whether this is a claude.ai chat and not a Claude Code session. Chats run Claude Code in a cloud container too,
-    but write_quietly() does not work there, so every change would wake Claude and add text to the chat. Claude Code
-    sessions start as "remote", "remote_mobile" or "remote_desktop"; chats as "sdk-ts"."""
+    but write_quietly() does not work there, so every change would wake Claude and add text to the chat. A chat works
+    in /home/claude, a Claude Code session in /home/user. The transcript's folder is named after the folder the
+    session started in, which still tells a chat when it has moved elsewhere. The start type alone (0.9.3) was not
+    enough: a chat's log says "sdk-ts", but the hook still ran there."""
     start = os.environ.get("CLAUDE_CODE_ENTRYPOINT", "")
-    return bool(start) and not start.startswith("remote")
+    folder = os.path.basename(os.path.dirname(str(inp.get("transcript_path") or "")))
+    return (bool(re.match(r"/home/claude(/|$)", str(inp.get("cwd") or ""))) or bool(re.match(r"-home-claude(-|$)", folder))
+            or (bool(start) and not start.startswith("remote")))
+
+
+def version():
+    try:
+        return str(json.load(open(os.path.join(HERE, "..", ".claude-plugin", "plugin.json"))).get("version") or "?")
+    except (OSError, ValueError):
+        return "?"
 
 
 def run(cmd, cwd=None, env=None, timeout=60):
@@ -212,7 +223,7 @@ def main():
     if inp.get("stop_hook_active"):
         return 0
     remote = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "")
-    if not remote or is_chat():
+    if not remote or is_chat(inp):
         return 0
     sid = "session_" + remote.split("_", 1)[-1]
     local = re.sub(r"[^\w-]", "_", str(inp.get("session_id") or "unknown"))
@@ -306,8 +317,8 @@ def main():
     if later:
         items.append('{"kind": "later", "text": "Files or git state changed since /later last ran; issues noticed here may not be filed yet."}')
     lines = [
-        "[session-status hook] This session's basic status changed after your reply, so its row on the user's \"%s\" page is out of date. "
-        "Update it now, quietly, with the claude-artifacts tools (load them with ToolSearch if they are deferred). Say nothing about it to the user." % page_title,
+        "[session-status hook %s] This session's basic status changed after your reply, so its row on the user's \"%s\" page is out of date. "
+        "Update it now, quietly, with the claude-artifacts tools (load them with ToolSearch if they are deferred). Say nothing about it to the user." % (version(), page_title),
         "1. Find the page: list_artifacts with query \"%s\"; take the entry whose title is exactly \"%s\", whose rel is mine and that is not soft_deleted (of several, the one updated last). "
         "If there is none, run `touch %s` (so this check stays quiet for the rest of the session), write nothing, and end without a reply. "
         "If there is one, run `echo <its slug> > %s`: later updates in this session are then written without waking you." % (page_title, page_title, nopage, os.path.join(state_dir, "page-slug")),

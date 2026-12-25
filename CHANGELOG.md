@@ -24,6 +24,20 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 25 December 2026
+
+### session-status 0.9.4: chats are recognised by their folder
+
+0.9.3 did not work: two chats still got "Status page updated." on 25 December 2026, at least one of them started after
+0.9.3 was saved. It looked for the start type `sdk-ts`, which a chat's log shows, but that evidently does not reach the
+hook, or not under that name. I had only tried it with made-up values.
+
+The hook now goes by the folder. In all four chats whose log holds the hook's own message, it ran in `/home/claude`;
+every Claude Code session looked at ran under `/home/user`. Its message to Claude now also names the plugin version,
+so that a chat still running an old copy can be recognised.
+
+Tested by running the hook with the folders from those logs. Not yet tested in a real chat.
+
 ## 24 December 2026
 
 ### wrap: when nothing is left, it offers the app's Archive button
