@@ -49,6 +49,13 @@ When I ask to get, pick up or work on tasks from the To Do list, use the /todo s
 - If the repo has no development branch and its own instructions don't say where finished work goes, ask.
 - Tell me in a sentence which branch you merged into which, and what merging sets off (a database update, a rebuild).
 
+## Archiving a session
+Don't offer to archive a session, the app's Archive button included, on your own judgement.
+- If a wrap skill is among this session's skills, offer it only after that skill ran after the last change and ended
+  with "Wrapped: nothing left here."; when a session looks finished, suggest running it.
+- Without that skill, first check for yourself that no question of yours is unanswered, no work is uncommitted,
+  unpushed or unmerged, and no noticed issue or manual step is unrecorded, and name what you find instead of offering.
+
 ## Trello cards stay out of the chat
 - Whenever you read Trello or create, change or move a card, with a skill (/later, /todo, any other) or without one,
   don't show the card in the chat: not its description, checklist or comments, and not a draft of a card you are

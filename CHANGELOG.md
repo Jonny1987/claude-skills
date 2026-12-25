@@ -26,6 +26,31 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 25 December 2026
 
+### global-rules: archiving is offered only after a clean wrap
+
+On 25 December 2026, in the session "Trello card prioritization", Claude asked "Shall I archive
+this session?" straight after `/later` had reported its cards, with Archive as the only button.
+I ran `/wrap` a minute later and it found four things that existed only in that chat. The prompt
+did not come from `/later` or `/wrap`: the app gives Claude a tool for the box under a reply,
+and that tool's own instructions tell it to ask about archiving once it judges a session
+finished. Nothing in my rules limited that.
+
+`global-rules/rules.md` has a new section, "Archiving a session". Claude does not offer to
+archive on its own judgement. With a wrap skill in the session, it offers only after that skill
+ran after the last change and ended with "Wrapped: nothing left here.", and suggests running it
+when a session looks finished. Without the skill it checks for itself first (unanswered
+questions, work not committed, pushed or merged, issues and manual steps not recorded) and names
+what it finds. The second half is there because the rules load in every session, and `/wrap`
+comes with a different plugin that a session may not have.
+
+The rules are now 8,936 characters; the loader warns from 9,200. The plugin's version stays
+0.4.0: sessions download `rules.md` when they start.
+
+- **Tested:** the loader, pointed at the new file, prints it whole (8,936 characters) with no
+  warning note.
+- **Not yet tested:** whether Claude then holds back the app's archive prompt, with or without
+  the wrap skill. That shows only in later sessions.
+
 ### session-status 0.9.4: chats are recognised by their folder
 
 0.9.3 did not work: two chats still got "Status page updated." on 25 December 2026, at least one of them started after
