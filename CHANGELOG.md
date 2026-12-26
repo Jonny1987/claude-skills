@@ -26,6 +26,20 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### global-rules: a card worked on outside /todo also goes to Doing
+
+The sentence added in the entry below only covered the end of the work. Step 6 of the `todo`
+skill also moves a card to the board's Doing list when work on it starts, so that no other
+session takes it, and outside the skill nothing said so. The sentence under "Picking up work
+from Trello" now covers both: to Doing when Claude starts on a card, and to Done or Testing
+when it is finished. `todo/SKILL.md` and `todo-agents/SKILL.md` already had the step and are
+unchanged.
+
+The rules are now 9,157 characters, 43 short of where the loader starts warning.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that works on a card without `/todo` and moves it.
+
 ### global-rules: a card finished outside /todo is moved too
 
 On 22 December 2026 the section "Testing and finishing a Trello card" was taken out of
