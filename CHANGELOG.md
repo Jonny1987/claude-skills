@@ -26,6 +26,20 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### session-status 0.9.5, wrap: asking whether to archive no longer counts as an open question
+
+A finished session whose last reply ended "do you want to archive it?" was moved to "Needs you"
+on the Session status page. Claude Code's own end-of-turn box asks that in any finished session.
+The hook (`asked()` in `session-status/hooks/check-row.py`) and `wrap/session-scan.py` now leave
+out a paragraph whose only question is whether to archive the session. Archiving something else
+("the old orders table"), or a second question in the same paragraph, still counts. The
+session-status plugin has to be built and saved again, and `wrap` too where it is installed alone.
+
+- **Tested:** nine replies through both scripts, and the whole hook run three times: a plain
+  reply, then the archive question (no update sent, so a wrapped row stays wrapped), then a real
+  question (update sent).
+- **Not yet tested:** the saved plugin in a real session.
+
 ### global-rules: the rules are shorter, to make room for new ones
 
 `global-rules/rules.md` was 23 characters short of the size at which every session starts with a
