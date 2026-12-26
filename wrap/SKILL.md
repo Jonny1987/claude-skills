@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: Close out a session before leaving it. Finds unanswered questions, work that is not merged or pushed, issues not yet filed and manual steps, settles each with the user in one round, and records the session's status on the user's Session status page if they have one. Use for /wrap, or when the user says they are done with this session or are about to start a new one.
+description: Close out a session before leaving it. Finds unanswered questions, work that is not merged or pushed, issues not yet filed and manual steps, settles each with the user in one round, and, only when the session-status plugin is installed, records the session's status on the user's Session status page. Use for /wrap, or when the user says they are done with this session or are about to start a new one.
 ---
 # /wrap: close out this session
 
@@ -19,9 +19,15 @@ Rules for the whole skill:
 - Two parts are optional and are skipped without comment when they are missing: the dashboard (step 0) and the
   `later` skill with Trello (step 3).
 
-## 0. Find the dashboard, if the user has one
+## 0. Find the dashboard, only with the session-status plugin
 The Session status page is a dashboard of the user's sessions. It comes with the session-status plugin, and this skill
-works without it. Call `list_artifacts` (claude-artifacts; load it with ToolSearch if it is deferred) with query
+works without it. First look for a skill named `sessions` among this session's skills (it may be listed as
+`session-status:sessions`): that skill comes with the plugin.
+- Not there: the user does not use the dashboard. Do not look for the page, even if you know there is one. Skip step 6
+  and do not mention the page, the dashboard or this step in anything you say to the user.
+- There: find the page as follows.
+
+Call `list_artifacts` (claude-artifacts; load it with ToolSearch if it is deferred) with query
 `Session status`. The page is the entry whose `title` is exactly `Session status`, whose `rel` is `mine` and that is
 not `soft_deleted`; of several, the one updated last.
 - Found: remember its slug, and `db_get` the document `meta/config` on it. That document holds the dashboard's
@@ -43,7 +49,9 @@ the chat, and the answer you recommend.
 
 ## 2. Work that is not where it should be
 First settle, for each repo this session worked in, the branch its work is merged into. Use the first that applies:
-1. what the user's own instructions say (their global rules, `~/.claude/CLAUDE.md`, the repo's `CLAUDE.md`);
+1. what the user's own instructions say (their global rules, `~/.claude/CLAUDE.md`, the repo's `CLAUDE.md`). If they
+   say only "the development branch", that is the repo's branch named `development`, `develop` or `dev`; if it has
+   none, go on to the next;
 2. if step 0 found a dashboard: the entry for this repo in `mergeTargets` of its `meta/config`, under `owner/name`
    or under the short name, in lower case;
 3. the repo's default branch. The script finds it itself.

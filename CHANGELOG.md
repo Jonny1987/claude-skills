@@ -26,6 +26,23 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### wrap: leaves the dashboard alone unless its plugin is installed; session-status 0.9.6
+
+I don't find the Session status dashboard useful, but want to keep `/wrap`. Until now `/wrap`
+wrote a session's row whenever a page titled "Session status" existed, even installed on its own.
+Now it looks for the page only when the `sessions` skill, which comes with the `session-status`
+plugin, is among the session's skills. So which of the two is installed is the switch: the plugin
+for `/wrap` with the dashboard, `wrap` alone for `/wrap` without it. The plugin's hook, which
+updated the page after every reply, goes with the plugin.
+
+Without the dashboard, `/wrap` no longer reads its list of merge branches. So that work is still
+checked against the right branch, "the development branch" in my own rules now means the branch
+named `development`, `develop` or `dev`.
+
+- **Tested:** `wrap` builds as its own plugin with `build-plugin.py`, holding the skill and its two
+  scripts and no hook, and both scripts run from the built file. The dashboard plugin still builds.
+- **Not yet tested:** a run of `/wrap` from the saved plugin.
+
 ### todo-all: a new skill that also offers later and backlog cards
 
 `/todo-all` works as `/todo` does, but reads the To Do, To Do Later and Backlog lists and shows

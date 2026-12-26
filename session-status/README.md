@@ -302,7 +302,8 @@ requests to the model, a collapsed line of tool calls and a card for the page un
 **Turning it off.** In one environment: set the environment variable `SESSION_STATUS_HOOK=off`
 in that environment's settings; sessions started there skip the check. Everywhere: Claude Code's
 `disableAllHooks` setting turns off all hooks, or remove the plugin from your account (which also
-removes `/sessions` and `/wrap`).
+removes `/sessions` and `/wrap`). To keep `/wrap`, install [`wrap`](../wrap/) on its own afterwards:
+without this plugin it never touches the page.
 
 To try it on a trial copy without touching your page, set `SESSION_STATUS_TITLE` to the trial
 copy's title (from `/sessions setup <another title>`) and `SESSION_STATUS_SLUG` to its slug: the
