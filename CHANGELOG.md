@@ -26,6 +26,16 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### global-rules: the rules are shorter, to make room for new ones
+
+`global-rules/rules.md` was 23 characters short of the size at which every session starts with a
+warning. It went from 9,177 to 8,592 characters. No rule was meant to change. Shortened: the
+reasons to give with a suggestion, the To Do and Backlog descriptions, the Label line, the
+section "Trello cards stay out of the chat", and a few phrases elsewhere.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** whether sessions follow the shorter wording as well as the longer one.
+
 ### todo, todo-agents: a card that is partly finished shows it
 
 Some of my cards hold several tasks, and sometimes only some of them can be done now. Both
