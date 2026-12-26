@@ -26,6 +26,76 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### todo-all: a new skill that also offers later and backlog cards
+
+`/todo-all` works as `/todo` does, but reads the To Do, To Do Later and Backlog lists and shows
+the cards grouped by list. It holds only the differences and reads `todo/SKILL.md` for the steps,
+so it needs `todo` installed. A list the board doesn't have is skipped. Step 1 of `todo/SKILL.md`
+now lets a skill that sends Claude there name more lists.
+
+- **Tested:** it builds with `build-plugin.py`, and the command it uses to find `todo` finds the
+  copy saved to my account in a cloud session.
+- **Not yet tested:** a run of `/todo-all`.
+
+### todo, todo-agents, site-review: questions first, then no more questions
+
+- **todo and todo-agents prepare the picked cards.** Before the first card starts, Claude asks its
+  open questions about all of them in one message, each with a recommended answer, and completes
+  every description that is missing or too thin. My own words stay; additions go below them.
+- **After that they don't ask.** Claude does what it would recommend and notes it on the card. It
+  stops only when a wrong choice could do harm that reverting a commit doesn't undo, such as
+  losing stored data. `site-review` has the same rule between its opening questions and its
+  closing summary.
+- **todo uses workers for several cards**, as the global rules now say. Cards are therefore no
+  longer held back in a long session: an unrelated one goes to a worker.
+
+`wrap/SKILL.md` refers to a step of `todo` by number, which changed from 7 to 9. The plugins have
+to be saved again.
+
+- **Tested:** all three build with `build-plugin.py`.
+- **Not yet tested:** a run of any of them with the new steps.
+
+### global-rules: a card for every task, and who does the work
+
+- **A card for every task.** A task I give Claude that changes files or anything outside the chat
+  now gets a Trello card in Doing before the work starts, even when I say to do it now. Questions,
+  follow-ups to the task in hand and work that came from a card get none.
+- **Several tasks in a row go to workers.** The rules said the main session does all the
+  implementation. With several cards that session fills up and may have to stop in the middle of
+  one. A single task is still done in the session itself, which is cheapest and keeps what was
+  said in the chat. With several, the session only coordinates and each task goes whole to an
+  Opus subagent of its own. Using workers for everything was considered and not chosen: every
+  small task would pay for a briefing and for reading the code again.
+
+The rules are 9,016 characters; the loader warns from 9,200.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that follows either rule.
+
+### session-status 0.9.5, wrap: asking whether to archive no longer counts as an open question
+
+A finished session whose last reply ended "do you want to archive it?" was moved to "Needs you"
+on the Session status page. Claude Code's own end-of-turn box asks that in any finished session.
+The hook (`asked()` in `session-status/hooks/check-row.py`) and `wrap/session-scan.py` now leave
+out a paragraph whose only question is whether to archive the session. Archiving something else
+("the old orders table"), or a second question in the same paragraph, still counts. The
+session-status plugin has to be built and saved again, and `wrap` too where it is installed alone.
+
+- **Tested:** nine replies through both scripts, and the whole hook run three times: a plain
+  reply, then the archive question (no update sent, so a wrapped row stays wrapped), then a real
+  question (update sent).
+- **Not yet tested:** the saved plugin in a real session.
+
+### global-rules: the rules are shorter, to make room for new ones
+
+`global-rules/rules.md` was 23 characters short of the size at which every session starts with a
+warning. It went from 9,177 to 8,592 characters. No rule was meant to change. Shortened: the
+reasons to give with a suggestion, the To Do and Backlog descriptions, the Label line, the
+section "Trello cards stay out of the chat", and a few phrases elsewhere.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** whether sessions follow the shorter wording as well as the longer one.
+
 ### todo, todo-agents: a card that is partly finished shows it
 
 Some of my cards hold several tasks, and sometimes only some of them can be done now. Both

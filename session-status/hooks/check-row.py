@@ -58,9 +58,19 @@ def run(cmd, cwd=None, env=None, timeout=60):
         return ""
 
 
+def asks_to_archive(part):
+    """A paragraph whose only question is whether to archive the session ("do you want to archive it?"). Claude Code's
+    own end-of-turn box asks that in any finished session, so it is not a question left open. Kept the same in
+    wrap/session-scan.py."""
+    return part.count("?") == 1 and bool(re.search(
+        r"\barchiv(?:e|ing)\s+(?:it|this|(?:this|the)\s+session)(?:\s+now)?[\s*_\"')]*\?", part, re.I))
+
+
 def asked(reply):
-    """The same test wrap/session-scan.py uses: a paragraph or list line of the reply that holds a question mark."""
-    parts = [p for p in re.split(r"\n\s*\n|\n(?=[-*\d])", reply or "") if "?" in p]
+    """The same test wrap/session-scan.py uses: a paragraph or list line of the reply that holds a question mark,
+    unless all it asks is whether to archive the session."""
+    parts = [p for p in re.split(r"\n\s*\n|\n(?=[-*\d])", reply or "")
+             if "?" in p and not asks_to_archive(p)]
     return [" ".join(p.split())[:320] for p in parts[-2:]]
 
 
