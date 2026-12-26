@@ -1,6 +1,6 @@
 # My global rules (loaded at session start by my global-rules account plugin)
 Follow these in every session, the same as a global CLAUDE.md.
-To change a rule, edit `global-rules/rules.md` in the Jonny1987/claude-skills repo and push it to main. Sessions download this file when they start, so the plugin needs no new upload.
+To change a rule, edit `global-rules/rules.md` in Jonny1987/claude-skills on main; sessions download it when they start.
 
 ## Issues outside the current task
 When you notice a bug, code smell, or other problem outside the current task:
@@ -39,6 +39,9 @@ When you notice a bug, code smell, or other problem outside the current task:
 
 ## Picking up work from Trello
 When I ask to get, pick up or work on tasks from the To Do list, use the /todo skill. Never start work on a card on your own.
+Outside /todo, keep a card you work on current without asking: move it to Doing when you start; if only part gets done,
+record on it (description or comment, whichever fits) what is done and what remains; when it is finished, move it to
+Done if you tested it yourself and it works, otherwise to Testing.
 
 ## Merging finished work
 - Don't open a pull request for finished work unless I ask for one. When a branch's work is finished, tested as far

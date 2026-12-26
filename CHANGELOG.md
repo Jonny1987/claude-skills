@@ -24,6 +24,75 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 26 December 2026
+
+### todo, todo-agents: a card that is partly finished shows it
+
+Some of my cards hold several tasks, and sometimes only some of them can be done now. Both
+skills said to comment on a card with what is done and what remains, and both ended with "Don't
+edit, archive or otherwise move cards", so the description could never be brought up to date. A
+card whose description lists five tasks kept listing all five as open, with the truth further
+down in a comment.
+
+Step 7 of `todo/SKILL.md` and step 10 of `todo-agents/SKILL.md` now say that a partly finished
+card has to show it: where the description lists the tasks, Claude marks the finished ones there
+and changes nothing else in it; otherwise the comment carries it. The closing line of each skill
+now allows that one edit and still forbids every other edit, archiving and other moves.
+`todo/README.md` says the same. Both plugins have to be saved again.
+
+- **Tested:** both plugin files build with `build-plugin.py` and pass `claude plugin validate`.
+- **Not yet tested:** a `/todo` or `/todo-agents` run that finishes part of a card. Where such a
+  card should go when the session stops (it stays in Doing today) is not decided.
+
+### global-rules: a partly finished card is recorded on the card
+
+The sentence under "Picking up work from Trello" now also covers a card worked on outside
+`/todo` of which only part gets done: Claude records on the card, in its description or a
+comment, whichever fits, what is done and what remains.
+
+To make room I shortened two things without changing what they say. The third line of the file
+no longer says that the plugin needs no new upload (the plugin's README says it). The end of the
+sentence reads "otherwise to Testing" where it read "to Testing if you could not test all of
+it". The rules are 9,177 characters, 23 short of where the loader starts warning, so any further
+rule needs something else shortened first.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that finishes part of a card without `/todo`.
+
+### global-rules: a card worked on outside /todo also goes to Doing
+
+The sentence added in the entry below only covered the end of the work. Step 6 of the `todo`
+skill also moves a card to the board's Doing list when work on it starts, so that no other
+session takes it, and outside the skill nothing said so. The sentence under "Picking up work
+from Trello" now covers both: to Doing when Claude starts on a card, and to Done or Testing
+when it is finished. `todo/SKILL.md` and `todo-agents/SKILL.md` already had the step and are
+unchanged.
+
+The rules are now 9,157 characters, 43 short of where the loader starts warning.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that works on a card without `/todo` and moves it.
+
+### global-rules: a card finished outside /todo is moved too
+
+On 22 December 2026 the section "Testing and finishing a Trello card" was taken out of
+`global-rules/rules.md`, because the last step of the `todo` skill says the same. That left a
+gap: the step only applies while `/todo` or `/todo-agents` is running. If I ask in plain words
+for the fix a card describes, and the session does it without the skill, nothing told it to
+move the card, and the card stayed on the To Do list. `/wrap` only catches cards the session
+itself moved to Doing.
+
+"Picking up work from Trello" in the rules now says it in one sentence: when a card's work is
+finished outside `/todo`, test it and move the card without asking, to Done when Claude tested
+it and it works, to Testing when it could not test all of it. The lists are named in the
+sentence, so it also holds in a session that does not have the `todo` skill.
+
+The rules are now 9,152 characters; the loader warns from 9,200, so the next addition needs
+something shortened first. The plugin's version stays 0.4.0.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that finishes a card's work without `/todo` and moves the card.
+
 ## 25 December 2026
 
 ### global-rules: archiving is offered only after a clean wrap

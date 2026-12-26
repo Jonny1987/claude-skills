@@ -21,7 +21,10 @@ session, and works on the ones you pick, one at a time.
    isn't finished, what is done, what remains and what the next session needs to know. When a
    card is finished, Claude tries the work itself and then moves the card without asking: to Done
    when it tried it and it works, to Testing when it couldn't try it, or part of it, with a comment
-   on what is left to test by hand. It doesn't edit, archive or otherwise move cards.
+   on what is left to test by hand. When only part of a card is finished, the card shows it:
+   Claude marks the finished tasks in the description where the description lists them, and
+   otherwise says it in the comment. Apart from that it doesn't edit cards, and it doesn't
+   archive or otherwise move them.
 
 ## What it needs
 
