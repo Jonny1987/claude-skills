@@ -69,6 +69,9 @@ move and comment in the steps below is made that way. If the rules say nothing a
    the same two agents, even past the limit. After two rounds with findings still open, stop and tell the user.
 10. When work on a card stops, comment on it with the branch or pull request and the substance of the notes file.
     If it isn't finished, add what is done, what remains and anything learnt that the next session needs.
+    A card may hold several tasks of which only some can be done now. When part of a card is finished, the card has to
+    show it: where its description lists the tasks, mark the finished ones there and change nothing else in it;
+    otherwise the comment carries it. Use whichever a person opening the card would see first.
 11. A card's work is finished when the implementer's tests pass and the review has no open findings (for a trivial card,
     the tests alone). Then move the card without asking:
     - to the board's Done list when the implementer's report says it ran the change and looked at the result, as a person
@@ -76,4 +79,5 @@ move and comment in the steps below is made that way. If the rules say nothing a
     - to its Testing list when the change, or part of it, could not be tried that way (it needs a real phone, a real email,
       the deployed site or an account dashboard, say). Comment on the card with what was tested and what is left to test by hand.
     If the board lacks the list the card should go to, say so and ask where it goes.
-    Tell the user in a sentence where each card went and why. Don't edit, archive or otherwise move cards.
+    Tell the user in a sentence where each card went and why. Apart from the marking in step 10, don't edit cards, and
+    don't archive or otherwise move them.

@@ -30,10 +30,14 @@ move and comment in the steps below is made that way. If the rules say nothing a
    If the board has no such list, comment on the card that a Claude session has started it.
 7. When you stop work on a card, comment on it with the branch or pull request. If it isn't finished, add what is done,
    what remains and anything learnt that the next session needs.
+   A card may hold several tasks of which only some can be done now. When part of a card is finished, the card has to
+   show it: where its description lists the tasks, mark the finished ones there and change nothing else in it;
+   otherwise the comment carries it. Use whichever a person opening the card would see first.
 8. When a card's work is done, test it yourself: run it and look at the result, as a person using it would, against what
    the card says done looks like. Then move the card without asking:
    - to the board's Done list when you tested it yourself and it works;
    - to its Testing list when you could not test it, or part of it, yourself (it needs a real phone, a real email,
      the deployed site or an account dashboard, say). Comment on the card with what you tested and what is left to test by hand.
    If the board lacks the list the card should go to, say so and ask where it goes.
-   Tell the user in a sentence where each card went and why. Don't edit, archive or otherwise move cards.
+   Tell the user in a sentence where each card went and why. Apart from the marking in step 7, don't edit cards, and
+   don't archive or otherwise move them.
