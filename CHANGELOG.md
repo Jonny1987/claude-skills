@@ -26,6 +26,39 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### todo, todo-agents: a card that is partly finished shows it
+
+Some of my cards hold several tasks, and sometimes only some of them can be done now. Both
+skills said to comment on a card with what is done and what remains, and both ended with "Don't
+edit, archive or otherwise move cards", so the description could never be brought up to date. A
+card whose description lists five tasks kept listing all five as open, with the truth further
+down in a comment.
+
+Step 7 of `todo/SKILL.md` and step 10 of `todo-agents/SKILL.md` now say that a partly finished
+card has to show it: where the description lists the tasks, Claude marks the finished ones there
+and changes nothing else in it; otherwise the comment carries it. The closing line of each skill
+now allows that one edit and still forbids every other edit, archiving and other moves.
+`todo/README.md` says the same. Both plugins have to be saved again.
+
+- **Tested:** both plugin files build with `build-plugin.py` and pass `claude plugin validate`.
+- **Not yet tested:** a `/todo` or `/todo-agents` run that finishes part of a card. Where such a
+  card should go when the session stops (it stays in Doing today) is not decided.
+
+### global-rules: a partly finished card is recorded on the card
+
+The sentence under "Picking up work from Trello" now also covers a card worked on outside
+`/todo` of which only part gets done: Claude records on the card, in its description or a
+comment, whichever fits, what is done and what remains.
+
+To make room I shortened two things without changing what they say. The third line of the file
+no longer says that the plugin needs no new upload (the plugin's README says it). The end of the
+sentence reads "otherwise to Testing" where it read "to Testing if you could not test all of
+it". The rules are 9,177 characters, 23 short of where the loader starts warning, so any further
+rule needs something else shortened first.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that finishes part of a card without `/todo`.
+
 ### global-rules: a card worked on outside /todo also goes to Doing
 
 The sentence added in the entry below only covered the end of the work. Step 6 of the `todo`
