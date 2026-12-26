@@ -26,6 +26,17 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### todo-all: a new skill that also offers later and backlog cards
+
+`/todo-all` works as `/todo` does, but reads the To Do, To Do Later and Backlog lists and shows
+the cards grouped by list. It holds only the differences and reads `todo/SKILL.md` for the steps,
+so it needs `todo` installed. A list the board doesn't have is skipped. Step 1 of `todo/SKILL.md`
+now lets a skill that sends Claude there name more lists.
+
+- **Tested:** it builds with `build-plugin.py`, and the command it uses to find `todo` finds the
+  copy saved to my account in a cloud session.
+- **Not yet tested:** a run of `/todo-all`.
+
 ### todo, todo-agents, site-review: questions first, then no more questions
 
 - **todo and todo-agents prepare the picked cards.** Before the first card starts, Claude asks its
