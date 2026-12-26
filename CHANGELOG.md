@@ -26,6 +26,23 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### global-rules: a card for every task, and who does the work
+
+- **A card for every task.** A task I give Claude that changes files or anything outside the chat
+  now gets a Trello card in Doing before the work starts, even when I say to do it now. Questions,
+  follow-ups to the task in hand and work that came from a card get none.
+- **Several tasks in a row go to workers.** The rules said the main session does all the
+  implementation. With several cards that session fills up and may have to stop in the middle of
+  one. A single task is still done in the session itself, which is cheapest and keeps what was
+  said in the chat. With several, the session only coordinates and each task goes whole to an
+  Opus subagent of its own. Using workers for everything was considered and not chosen: every
+  small task would pay for a briefing and for reading the code again.
+
+The rules are 9,016 characters; the loader warns from 9,200.
+
+- **Tested:** the loader, pointed at the new file, prints it whole with no warning note.
+- **Not yet tested:** a session that follows either rule.
+
 ### session-status 0.9.5, wrap: asking whether to archive no longer counts as an open question
 
 A finished session whose last reply ended "do you want to archive it?" was moved to "Needs you"

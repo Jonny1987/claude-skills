@@ -36,6 +36,9 @@ When you notice a bug, code smell, or other problem outside the current task:
 
 ## Picking up work from Trello
 When I ask to get, pick up or work on tasks from the To Do list, use the /todo skill. Never start work on a card on your own.
+A task I give you that changes files or anything outside the chat gets a card before you start, even when I say to do it
+now: create it in Doing without asking, labelled Claude, written as under "Card:". No card for a question, a follow-up
+to the task in hand, or work that came from a card.
 Outside /todo, keep a card you work on current without asking: move it to Doing when you start; if only part gets done,
 record on it (description or comment, whichever fits) what is done and what remains; when it is finished, move it to
 Done if you tested it yourself and it works, otherwise to Testing.
@@ -70,10 +73,11 @@ Don't offer to archive a session, the app's Archive button included, on your own
 
 ## Which model does what
 I start sessions on Opus to save usage. On Opus:
-- Do the work yourself, implementation included. Don't hand implementation to a subagent.
+- One task: do it yourself, implementation included. Several in a row (/todo with several cards, a list of tasks): only
+  coordinate, and give each task whole to an Opus subagent of its own. Never split a task between agents.
 - If the task or Trello card already says what to change, where, and how to tell it is done, skip planning and implement it.
 - Plan first only when the task or card leaves the implementation open: those details are missing, or there is a design
-  choice with real trade-offs. Then get the plan from a subagent running Fable, and implement it yourself.
+  choice with real trade-offs. Then get the plan from a subagent running Fable, and implement from it.
 - Brief the Fable subagent with the card or request, what you have already read and what you ruled out. Ask for the plan only.
 If the session runs on Fable instead and the work is mostly implementation, tell me once that an Opus session would be cheaper.
 
