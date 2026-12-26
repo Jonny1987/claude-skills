@@ -10,20 +10,24 @@ session, and works on the ones you pick, one at a time.
    Cards labelled Manual are left out, and Claude says how many there are.
 2. **Checks how full the session is.** A long session is a poor place to start unrelated work, so
    the skill measures the session first (see "The context check" below).
-3. **Chooses what to offer.** In a fresh session every remaining card is offered. In a session
-   that has been compacted, or is past the limit, only cards that relate to what the session has
-   already worked on are offered. The others are listed as held back, as better started in a
-   fresh session.
-4. **Waits for your pick.** You get a numbered list with each card's title, link and rough size.
-   Nothing is started until you choose, and the check is run again before each new card.
-5. **Keeps the board up to date.** A card moves to the board's Doing list when work on it starts.
+3. **Offers every remaining card, and waits for your pick.** You get a numbered list with each
+   card's title, link and rough size. Nothing is started until you choose.
+4. **Prepares the cards you picked.** Claude asks all its questions about them in one message,
+   each with the answer it recommends, and then completes the description of every card that has
+   none or too little. Your own words stay: additions go below them, under "Added by Claude".
+   After that it doesn't ask again. It does what it would recommend and notes it on the card,
+   unless a wrong choice could do harm that reverting a commit doesn't undo, such as losing data.
+5. **Decides who does the work.** A single card is done in the session you are in. When you pick
+   several, or the session is full and the card has nothing to do with it, each card goes whole
+   to a worker agent of its own, and the session only coordinates.
+6. **Keeps the board up to date.** A card moves to the board's Doing list when work on it starts.
    When work stops, Claude comments on the card with the branch or pull request, and, if the card
    isn't finished, what is done, what remains and what the next session needs to know. When a
    card is finished, Claude tries the work itself and then moves the card without asking: to Done
    when it tried it and it works, to Testing when it couldn't try it, or part of it, with a comment
    on what is left to test by hand. When only part of a card is finished, the card shows it:
    Claude marks the finished tasks in the description where the description lists them, and
-   otherwise says it in the comment. Apart from that it doesn't edit cards, and it doesn't
+   otherwise says it in the comment. Apart from that and step 4 it doesn't edit cards, and it doesn't
    archive or otherwise move them.
 
 ## What it needs
@@ -49,7 +53,7 @@ lines, for example:
     context_tokens=42429 limit=200000 auto_compact_threshold=400000
     mode=all
 
-`mode=all` means the session is fresh and any card can be offered. `mode=related-only` means the
+`mode=all` means the session is fresh and can do any card itself. `mode=related-only` means the
 session has been compacted or holds more tokens than the limit. The limit is 200,000 tokens, or
 half the session's auto-compact threshold if that is lower. Set `TODO_CONTEXT_LIMIT` to use
 another number in place of the 200,000. If the script can't find or read the transcript it prints

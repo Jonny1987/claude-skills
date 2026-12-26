@@ -75,7 +75,7 @@ against the current code when that is cheap). Don't ask about them yet.
     when you could not test it, or part of it. Note the card and where it goes. In step 5 it is listed as something you
     are doing, not as a question, and it is moved when the agreed items are carried out.
   - The work is finished, and neither is the case: the question is whether to move the card to Done.
-  - The work is not finished: comment on the card with the branch, what is done and what remains (as step 7 of the todo
+  - The work is not finished: comment on the card with the branch, what is done and what remains (as step 9 of the todo
     skill says, when that skill is installed).
 - Steps this session left for the user to do by hand: rotate a key, set a variable in a dashboard, test on a phone,
   run something on their own computer. Each one is done now, becomes a Manual card (with the `later` skill), or stays

@@ -26,6 +26,24 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### todo, todo-agents, site-review: questions first, then no more questions
+
+- **todo and todo-agents prepare the picked cards.** Before the first card starts, Claude asks its
+  open questions about all of them in one message, each with a recommended answer, and completes
+  every description that is missing or too thin. My own words stay; additions go below them.
+- **After that they don't ask.** Claude does what it would recommend and notes it on the card. It
+  stops only when a wrong choice could do harm that reverting a commit doesn't undo, such as
+  losing stored data. `site-review` has the same rule between its opening questions and its
+  closing summary.
+- **todo uses workers for several cards**, as the global rules now say. Cards are therefore no
+  longer held back in a long session: an unrelated one goes to a worker.
+
+`wrap/SKILL.md` refers to a step of `todo` by number, which changed from 7 to 9. The plugins have
+to be saved again.
+
+- **Tested:** all three build with `build-plugin.py`.
+- **Not yet tested:** a run of any of them with the new steps.
+
 ### global-rules: a card for every task, and who does the work
 
 - **A card for every task.** A task I give Claude that changes files or anything outside the chat

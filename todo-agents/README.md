@@ -17,7 +17,9 @@ tasks goes to `todo`.
   agent, so that cards stay off the screen); without such a rule the main session makes them.
 - **An implementer does the card.** It works on a new branch for the card, commits as it goes,
   keeps a notes file outside the repo, runs the tests that cover the change, and reports back in
-  a few lines. If it needs an answer only you can give, it stops and the main session asks you.
+  a few lines. Questions are asked before the work starts, in one message, as in `todo`;
+  during the work it decides by itself, unless a wrong choice could do harm that reverting a
+  commit doesn't undo.
 - **A separate reviewer reads the change cold against the card** and reports findings with file,
   line and severity. Findings go back to the same implementer, and the same reviewer checks the
   fixes. After two rounds with findings still open, Claude stops and tells you. A trivial card (a

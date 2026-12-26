@@ -310,6 +310,10 @@ scenes", and what you left out is listed with its reason like any other round's.
   tools (the skills, the agents' instructions, the record format, the What's changed and Site
   guide pages' own code) get no record there and no mention in the guide; the record check leaves
   them out.
+- After the opening questions, ask nothing until the closing summary: do what you would recommend, and
+  say in the round's summary what you decided. The exceptions are a user who asked to approve each
+  round, and a choice that reverting a commit can't undo (stored data, a live service, a message to a
+  real person): leave that one undone, carry on with the rest, and put it to the user in the summary.
 - You choose what gets fixed and say why the rest wasn't. The user is not asked to pick
   findings, and no finding disappears: each one is either fixed, with its evidence, or listed as
   not changed, with its reason.
