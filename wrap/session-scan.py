@@ -49,7 +49,11 @@ def main():
         print("session_id=unknown (not a cloud session)")
     path = find_transcript()
     if not path or not os.path.exists(path):
-        print("transcript=not found: judge unanswered questions from your context only")
+        # In a thread of a claude.ai project Claude runs outside this container, so there is no log here to read.
+        if os.environ.get("CLAUDE_CODE_PROJECTS_SESSION") or os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "remote_projects":
+            print("transcript=not in this container (project thread): read the thread itself, as step 1 of the wrap skill says")
+        else:
+            print("transcript=not found: judge unanswered questions from your context, and say that earlier ones may be missing")
         return
     turns, cur = [], None          # each turn: the human message and Claude's last text before the next one
     last_change = last_later = last_wrap = ""

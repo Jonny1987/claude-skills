@@ -9,7 +9,9 @@ left in it.
 
 1. **Finds the questions you never answered.** A script reads the session's own transcript,
    including the part before any compaction, and lists every reply of Claude's that asked
-   something, with what you wrote next. Claude keeps the ones that never got a clear answer.
+   something, with what you wrote next. Claude keeps the ones that never got a clear answer. In a
+   thread of a claude.ai project that transcript is not in the container, so Claude reads the
+   thread's own messages instead.
 2. **Checks where the work is.** A second script prints, for each repo, uncommitted files, commits
    not pushed, and branches with commits that are not in the branch they are merged into. Claude
    also lists files that exist only in the session's container, and tasks still running.

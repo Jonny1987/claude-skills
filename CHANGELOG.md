@@ -26,6 +26,22 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 26 December 2026
 
+### wrap: finds unanswered questions in a project thread too
+
+In a thread of a claude.ai project, `wrap/session-scan.py` printed "transcript=not found", and
+`/wrap` went by what Claude still remembered. In a long thread it could miss an early question.
+The script was not looking in the wrong place: in such a thread Claude runs outside the container,
+and no log of the conversation is written there. Step 1 of `/wrap` now reads the thread's own
+messages with the project's `read_thread` tool, which returns the whole thread. The script says
+which of the two cases it is in. Anywhere else without a log, `/wrap` says that early questions
+may be missing.
+
+- **Tested:** in a project thread, the container held no log, the script printed the new line, and
+  `read_thread` returned every message from the first on, a question and a decision card among
+  them. Given a log file, the script still lists its questions as before.
+- **Not yet tested:** a run of `/wrap` in a project thread, and a thread long enough to need more
+  than one page or to have been compacted.
+
 ### wrap: leaves the dashboard alone unless its plugin is installed; session-status 0.9.6
 
 I don't find the Session status dashboard useful, but want to keep `/wrap`. Until now `/wrap`
