@@ -39,6 +39,8 @@ When you notice a bug, code smell, or other problem outside the current task:
 
 ## Picking up work from Trello
 When I ask to get, pick up or work on tasks from the To Do list, use the /todo skill. Never start work on a card on your own.
+When a card's work is finished outside /todo, test it and move the card without asking, as that skill's last step says:
+to Done when you tested it yourself and it works, to Testing when you could not test all of it.
 
 ## Merging finished work
 - Don't open a pull request for finished work unless I ask for one. When a branch's work is finished, tested as far
