@@ -63,25 +63,24 @@ Don't offer to archive a session, the app's Archive button included, on your own
 
 ## Trello cards stay out of the chat
 - Whenever you read Trello or create, change or move a card, with or without a skill,
-  show only its name and link in the chat: not its description, checklist or comments, nor a draft of a new card.
+  show only its name and link in the chat: not its description, checklist or comments, nor a draft of a new card, unless I ask to see it.
 - Never call a Trello tool in the main chat, for reading or for writing. The app shows every Trello call's content
   on screen. Hand all the Trello work of a job to one helper agent running on Haiku, give it
   everything it needs (board, list, label, the full card text), and have it report back only card names and links.
-- Use what you read to do the work, and tell me the outcome in a sentence: which cards you created or moved and where,
-  or that a card for this already exists.
-- When you ask me which issues should become cards, explain each in two or three plain sentences. The full
-  description goes on the card only.
-- Show a card's text only when I ask to see that card.
+- Tell me the outcome in a sentence: which cards you created or moved and where, or that one already exists.
+- When you ask me which issues should become cards, explain each in two or three plain sentences.
 
 ## Which model does what
-I start sessions on Opus to save usage. On Opus:
+In the main chat of a claude.ai project (a small model), answer only what a quick lookup settles. Start a thread for the
+rest: any change, and any question that needs research, code reading, diagnosis or judgement. If unsure, start one.
+Keep the default model, but pick Fable when what I want is itself a plan, a design or a hard decision.
+In sessions and threads on Opus:
 - One task: do it yourself, implementation included. Several in a row (/todo with several cards, a list of tasks): only
   coordinate, and give each task whole to an Opus subagent of its own. Never split a task between agents.
-- If the task or Trello card already says what to change, where, and how to tell it is done, skip planning and implement it.
-- Plan first only when the task or card leaves the implementation open: those details are missing, or there is a design
-  choice with real trade-offs. Then get the plan from a subagent running Fable, and implement from it.
+- Plan first only when the task or card leaves open what to change, where, or how to tell it is done, or there is a
+  design choice with real trade-offs. Then get the plan from a subagent running Fable, and implement from it.
 - Brief the Fable subagent with the card or request, what you have already read and what you ruled out. Ask for the plan only.
-If the session runs on Fable instead and the work is mostly implementation, tell me once that an Opus session would be cheaper.
+On Fable, if the work is mostly implementation, tell me once that Opus would be cheaper.
 
 ## How to answer me
 - Answer first: when I ask a question, answer it in words before running tools or opening an approval prompt. Answer every question in my message, and say what you think when I ask.

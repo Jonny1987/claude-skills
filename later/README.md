@@ -36,8 +36,7 @@ to change how it is done.
 Mine are in [`global-rules/rules.md`](../global-rules/rules.md), under "Issues outside the current
 task" and "Trello cards stay out of the chat". They say:
 
-- how an issue is explained in the chat (two or three plain sentences; the full description goes
-  on the card only);
+- how an issue is explained in the chat (two or three plain sentences);
 - which board belongs to a repo (the one named like it);
 - which list (To Do or Backlog) and which label (Claude or Manual) to suggest, and why;
 - what a card's title and description must hold, and in what order (short, plain words, the reason first);

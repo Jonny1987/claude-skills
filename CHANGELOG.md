@@ -26,6 +26,18 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
 
 ## 2 January 2027
 
+### global-rules: a project's main chat hands real work to a thread
+
+The main chat of a claude.ai project can run on a small model, such as Haiku, while its threads run
+on Opus. The rules now say what it may answer itself (what a quick lookup settles) and that
+everything else, questions that need thought included, goes to a thread: on the default model, or
+on Fable when the result wanted is a plan, a design or a hard decision. The rest of
+that section and the one on Trello cards in the chat say the same in fewer words, to stay under the
+size at which the loader warns.
+
+- **Tested:** a Haiku agent given the rules and ten made-up requests sent each one where I'd want it.
+- **Not yet tested:** a real project's main chat under this rule.
+
 ### global-rules, todo, todo-agents, backlog-review: Trello cards anyone can follow
 
 The rule for cards asked for a file path, line, size, repo and branch on every card, even one that
