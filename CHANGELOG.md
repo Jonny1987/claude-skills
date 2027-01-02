@@ -24,6 +24,19 @@ The two lists below are about `site-review`. For `backlog-review`, see the entry
   no build step, one with a build step and one drawn by a server. Uploading the skill to claude.ai,
   and the branch rename in a real cloud session, are also untried.
 
+## 2 January 2027
+
+### global-rules, todo, todo-agents, backlog-review: Trello cards anyone can follow
+
+The rule for cards asked for a file path, line, size, repo and branch on every card, even one that
+needs no code, so cards were long and hard to read. A card is now short and in plain words: why
+first, then what to do, how, any background, and "Done when". Cards that need code end with a
+"Technical details" section, so a session can still work from them. The rule is in
+`global-rules/rules.md`, where `later` and `wrap` already take it from. `todo`, `todo-agents` and
+`backlog-review` had wording of their own, which now says the same.
+
+- **Not yet tested:** a card written by a new session under this rule.
+
 ## 26 December 2026
 
 ### wrap: finds unanswered questions in a project thread too

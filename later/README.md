@@ -40,7 +40,7 @@ task" and "Trello cards stay out of the chat". They say:
   on the card only);
 - which board belongs to a repo (the one named like it);
 - which list (To Do or Backlog) and which label (Claude or Manual) to suggest, and why;
-- what a card's title and description must hold;
+- what a card's title and description must hold, and in what order (short, plain words, the reason first);
 - to check for an existing card first;
 - that Trello calls go to a helper agent and a card appears in the chat as its name and link.
 

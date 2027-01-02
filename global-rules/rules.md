@@ -30,8 +30,10 @@ When you notice a bug, code smell, or other problem outside the current task:
   - Claude: a session can finish it from the repo with the access it has.
   - Manual: it needs me, for example an account dashboard, credentials or payments, a product or design decision,
     or testing by hand. Split a mixed task into two cards if the parts separate; if not, use Manual and note Claude's part.
-- Card: a short imperative title. The description must make sense to a session that never saw this conversation:
-  the file path and line, what's wrong, a suggested fix, a rough size, how to tell it is done, and the repo and branch.
+- Card: a short imperative title. The description is short, in plain words a non-technical reader who never saw this
+  conversation can follow, and says nothing twice. In order: why (what goes wrong, for whom), what to do, how, any
+  background, "Done when". Only if the task needs code, end with "Technical details": file and line, suggested fix,
+  rough size, repo and branch.
 - Check both lists for an existing card on the same issue first.
 
 ## Picking up work from Trello

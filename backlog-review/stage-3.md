@@ -14,5 +14,5 @@ Read `SKILL.md` beside this file first: the two people, the board, the project's
    - Timing Later, nothing left open: the to-do-later list.
    - Points still open: stays in the backlog list.
    - Decided not to do it: add a comment with the reason, then archive.
-   - A card that says to split into build cards once decided, or whose parts can ship separately: create the new cards in the right list, link them from the old card, and archive the old one if nothing remains.
+   - A card that says to split into build cards once decided, or whose parts can ship separately: create the new cards in the right list, written as the user's global rules say a card is written (short, plain words, the reason first, "Done when", technical details last and only for code), link them from the old card, and archive the old one if nothing remains.
 5. After approval, make the changes and report what moved where.

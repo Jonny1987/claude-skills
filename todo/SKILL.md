@@ -33,6 +33,8 @@ money, anything on a live service. Then park that card, go on with the others, a
 6. Prepare all the picked cards before starting the first.
    A description is adequate when a session that never saw this conversation could finish the card from it: what is wanted
    or wrong, where (file or page), a suggested approach, a rough size, how to tell it is done, and the repo and branch.
+   Write what you add as the user's rules say a card is written: short, in plain words, the reason first, nothing twice,
+   and file paths, size, repo and branch only in a "Technical details" section at the end, when the task needs code.
    Read what you need to find the gaps. Where the user's rules want a plan from another model first, get it now.
    Then ask every open question about all the picked cards in one message, each with the answer you recommend. Ask only
    what you can't settle with a sensible default; if nothing is open, don't ask.
