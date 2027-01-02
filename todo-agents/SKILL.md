@@ -42,6 +42,8 @@ money, anything on a live service. Then park that card, go on with the others, a
 5. Ask which to work on and wait for the pick. Then prepare all the picked cards before starting the first.
    A description is adequate when a session that never saw this conversation could finish the card from it: what is wanted
    or wrong, where (file or page), a suggested approach, a rough size, how to tell it is done, and the repo and branch.
+   Write what you add as the user's rules say a card is written: short, in plain words, the reason first, nothing twice,
+   and file paths, size, repo and branch only in a "Technical details" section at the end, when the task needs code.
    Start one general-purpose subagent to read the code the cards touch. It changes nothing, and returns for each card the
    missing parts of its description and the questions only the user can answer, each with a recommended answer.
    Ask all of those questions in one message, each with the answer you recommend; if there are none, don't ask.
